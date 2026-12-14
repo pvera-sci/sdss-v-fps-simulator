@@ -47,7 +47,7 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
   <p>For teaching. Real numbers cite their source; illustrative parts are marked. 14 stages, about 6 minutes.</p>
-  <span class="tag">Pablo Vera · v23</span>
+  <span class="tag">Pablo Vera · v24</span>
 </header>
 <main>
   <section>
@@ -590,13 +590,21 @@ const SC=[
    ['Daytime work','plug every fiber by hand','none: robots move alone',null],
    ['Planning ahead','months (drill, ship, plug)','minutes: new design any time',null],
    ['Bad weather or Moon','plates fixed to a night','switch to another field',null]];
-  const y0=380,rh=56,c1=40,c2=420,c3=860,c4=1280;
+  const y0=380,rh=56,c1=40,c2=300,c3=560,c4=860;
   if(t>.32){const ha=ease(seg(.32,.35));X.globalAlpha=ha;txt('Before (plates)',c2,y0-12,{s:22,w:600,c:'#4ea8ff'});txt('Now (robots)',c3,y0-12,{s:22,w:600,c:'#7dffb2'});txt('comparison',c4,y0-12,{s:18,c:'#9aa1b2'});X.globalAlpha=1}
   T.forEach(([l,a,b,bar],i)=>{const k=ease(seg(.34+i*.065,.38+i*.065));if(k<=0)return;const y=y0+i*rh;X.globalAlpha=k;
-   const hl=t>.34+i*.065&&t<.4+i*.065;X.fillStyle=hl?'rgba(78,168,255,.12)':i%2?'rgba(255,255,255,.03)':'rgba(255,255,255,.0)';X.fillRect(c1-10,y,1540,rh-4);
-   txt(l,c1,y+35,{s:22,w:600});txt(a,c2,y+35,{s:21,c:'#a9d4ff'});txt(b,c3,y+35,{s:21,c:'#b6ff9e'});
-   if(bar){const [p,r,mx]=bar,bw=260*k;X.fillStyle='#4ea8ff';X.fillRect(c4,y+10,bw*p/mx,14);X.fillStyle='#7dffb2';X.fillRect(c4,y+28,bw*r/mx,14)}
+   const hl=t>.34+i*.065&&t<.4+i*.065;X.fillStyle=hl?'rgba(78,168,255,.12)':i%2?'rgba(255,255,255,.03)':'rgba(255,255,255,.0)';X.fillRect(c1-10,y,1050,rh-4);
+   txt(l,c1,y+35,{s:20,w:600});txt(a,c2,y+35,{s:19,c:'#a9d4ff'});txt(b,c3,y+35,{s:19,c:'#b6ff9e'});
+   if(bar){const [p,r,mx]=bar,bw=190*k;X.fillStyle='#4ea8ff';X.fillRect(c4,y+10,bw*p/mx,14);X.fillStyle='#7dffb2';X.fillRect(c4,y+28,bw*r/mx,14)}
    else{txt('✓',c4,y+36,{s:26,w:600,c:'#7dffb2'})}X.globalAlpha=1});
+  // the sky: plate fields were round, robot fields are hexagons; each appears when it is finished
+  {const sx=1100,sy=385,sw=470,sh=480,hf=v=>{const q=Math.sin(v)*43758.5453;return q-Math.floor(q)};X.fillStyle='#0a0f1c';X.fillRect(sx,sy,sw,sh);X.strokeStyle='#3a4256';X.lineWidth=1;X.strokeRect(sx,sy,sw,sh);
+   for(let i=0;i<180;i++){const s0=stars[i];X.fillStyle=`rgba(255,255,255,${.25+.5*s0.m})`;X.fillRect(sx+(s0.x/14+.5)*sw,sy+(s0.y/8+.5)*sh,1.6,1.6)}
+   X.strokeStyle='#2a3142';X.beginPath();X.moveTo(sx,sy+sh/2);X.lineTo(sx+sw,sy+sh/2);X.stroke();
+   txt('the sky tonight: one shape per field',sx,sy-12,{s:18,c:'#c9cfdc'});txt(`plates (round): ${nP}`,sx+10,sy+24,{s:18,w:600,c:'#4ea8ff'});txt(`robots (hexagons): ${nR}`,sx+10,sy+sh/2+24,{s:18,w:600,c:'#7dffb2'});
+   const pos=(i,top)=>{const nc=top?4:7,nr=top?2:4,c=(i*(top?3:11))%(nc*nr),cx0=c%nc,cy0=Math.floor(c/nc),cw=(sw-60)/nc,chh=(sh/2-70)/nr;return[sx+30+(cx0+.5)*cw+(hf(i*12.99+1)-.5)*cw*.4,sy+(top?50:sh/2+50)+(cy0+.5)*chh+(hf(i*78.23+4)-.5)*chh*.35]};
+   for(let i=0;i<nP;i++){const [x,y]=pos(i,1),fr=i==nP-1&&now<600?.6+.4*Math.sin(t*90):1;X.strokeStyle='#4ea8ff';X.globalAlpha=fr;X.lineWidth=2.5;X.fillStyle='rgba(78,168,255,.12)';X.beginPath();X.arc(x,y,24,0,7);X.fill();X.stroke();X.globalAlpha=1}
+   for(let i=0;i<nR;i++){const [x,y]=pos(i,0),fr=i==nR-1&&now<600?.6+.4*Math.sin(t*90):1;X.strokeStyle='#7dffb2';X.globalAlpha=fr;X.lineWidth=2;X.fillStyle='rgba(125,255,178,.1)';hexPath(x,y,22);X.fill();X.stroke();X.globalAlpha=1}}
   if(t>.88){const a=ease(seg(.88,.92));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(250,120,1100,140);X.strokeStyle='#b6ff9e';X.lineWidth=2;X.strokeRect(250,120,1100,140);
    txt(`The shutter is open about as long, but the robots observe ${Math.round(nR/nP)}× more fields`,800,175,{s:28,w:600,a:'center',c:'#b6ff9e'});txt(`and collect about ${Math.round(nR*798/(nP*300))}× more spectra per night, with no daytime plugging.`,800,222,{s:26,a:'center'});X.globalAlpha=1}
   banner([[0,'One night at du Pont, from dusk to dawn'],[.12,'Plates: each change of field costs 15–20 minutes'],[.22,'Robots: about 3 minutes, so many more fields fit'],[.32,'Side by side, row by row'],[.88,'Result: more fields, more spectra, more flexibility']],t);
@@ -667,13 +675,13 @@ function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This bro
  setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
  const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
  const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v23.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v24.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
  r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
 function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
 $('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v23 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v24 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -683,7 +691,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v23','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v24','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

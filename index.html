@@ -62,6 +62,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 .note::first-line{font-variant:small-caps;letter-spacing:.04em}
 .nv{font-variant:normal;letter-spacing:0}
 #clock{font-variant:normal}
+#cv{cursor:pointer}
 #sub{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;counter-reset:s}
 #sub:empty{display:none}
 #sub li{counter-increment:s;padding:6px 10px 6px 12px;border-left:3px solid var(--line);color:var(--mute);font-size:15px;line-height:1.35;animation:fin 1.4s ease both}
@@ -918,7 +919,11 @@ function setVideo(v,done){video=v;vt=0;ot=0;document.body.classList.toggle('vide
 // Full screen for the animation only (Esc or the button again to leave; double-click also works)
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function toggleFS(){const el=$('stage');try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}
-$('fs').onclick=toggleFS;cv.addEventListener('dblclick',()=>{if(!video)toggleFS()});
+$('fs').onclick=toggleFS;let clickT=0,flash=0;
+cv.addEventListener('click',()=>{clearTimeout(clickT);clickT=setTimeout(()=>{setPlay(!play);flash=1},230)});
+cv.addEventListener('dblclick',()=>{clearTimeout(clickT);if(!video)toggleFS()});
+function drawFlash(dt){if(flash<=0)return;flash-=dt*1.6;const a=Math.max(0,flash),x=W/2,y=H/2;X.globalAlpha=a*.85;X.fillStyle='rgba(8,11,20,.8)';X.beginPath();X.arc(x,y,70,0,7);X.fill();X.fillStyle='#fff';
+ if(play){X.beginPath();X.moveTo(x-22,y-34);X.lineTo(x+34,y);X.lineTo(x-22,y+34);X.closePath();X.fill()}else{X.fillRect(x-26,y-32,18,64);X.fillRect(x+8,y-32,18,64)}X.globalAlpha=1}
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{$('fs').textContent=fsEl()?'✕ Exit full screen':'⛶ Full screen';fit()});
 $('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight'&&e.target.id!='scrub')jump(10);else if(e.key=='ArrowLeft'&&e.target.id!='scrub')jump(-10)});
@@ -932,7 +937,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v49 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v50 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -943,7 +948,8 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  curStep=null;try{SC[st](cl(tt))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v49','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ drawFlash(dt);
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v50','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

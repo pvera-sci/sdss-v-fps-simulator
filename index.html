@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDSS-V FPS simulator</title>
-<meta name="claude:search" content="Step-by-step educational animation with original soft-jazz music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through fifteen stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a stage timeline and a video mode for screen recording. It resembles an instrument explorer or an astronomy explainer video.">
+<meta name="claude:search" content="Step-by-step educational animation with original soft-jazz music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through fifteen stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a seek bar, a stage timeline and full-screen mode. It resembles an instrument explorer or an astronomy explainer video.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,300;1,7..72,400&display=swap" rel="stylesheet">
 <style>
@@ -21,7 +21,12 @@ main{max-width:1400px;margin:0 auto;padding:8px 16px 24px;display:grid;grid-temp
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
 #stage{position:relative;background:#070a12;border-radius:6px;overflow:hidden}
 canvas{display:block;width:100%;aspect-ratio:16/9}
-.bar{height:4px;background:#1d2433}.bar i{display:block;height:100%;background:var(--car);width:0}
+.bar{height:4px;background:#1d2433}
+.seek{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0b0f18;color:#c9cfdc;width:100%}
+.seek button{min-height:36px;padding:0 10px;font-size:14px;background:#161a22;color:#e8eaf0;border-color:#262b36}
+.seek input{flex:1;accent-color:#ff5a66;height:28px;cursor:pointer}
+#clock{font-size:14px;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+#stage:fullscreen .seek,#stage:-webkit-full-screen .seek{width:min(100vw,calc(100vh*16/9))}.bar i{display:block;height:100%;background:var(--car);width:0}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;min-height:44px;padding:0 14px;cursor:pointer}
 button:hover{border-color:var(--pru)}button:focus-visible,select:focus-visible{outline:3px solid var(--pru);outline-offset:2px}
@@ -57,7 +62,7 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 </header>
 <main>
   <section>
-    <div id="stage"><canvas id="cv" width="1600" height="900" aria-label="Animation of the fiber positioning system"></canvas><div class="bar"><i id="prog"></i></div><button id="exit">Exit video mode (Esc)</button></div>
+    <div id="stage"><canvas id="cv" width="1600" height="900" aria-label="Animation of the fiber positioning system"></canvas><div class="bar"><i id="prog"></i></div><div class="seek"><button id="rw" aria-label="Back 10 seconds">⟲ 10 s</button><input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Position in the whole animation"><button id="ff" aria-label="Forward 10 seconds">10 s ⟳</button><span id="clock">0:00 / 0:00</span></div><button id="exit">Exit video mode (Esc)</button></div>
     <div class="ctl">
       <button id="prev" aria-label="Previous stage">◀ Previous</button>
       <button id="play" class="on">Pause</button>
@@ -65,8 +70,6 @@ body.video #exit{display:block}#exit:hover{opacity:1}
       <select id="spd" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
       <button id="mus" class="on">Music: on</button>
       <button id="fs" aria-label="Full screen">⛶ Full screen</button>
-      <button id="vid">Video mode (for recording)</button>
-      <button id="rec" title="Plays the whole video once and saves it as a file (MP4 where the browser supports it, otherwise WebM)">Export video file</button>
     </div>
     <div id="steps"></div>
   </section>
@@ -130,7 +133,7 @@ const S=[
   f:[['GFA cameras','6, 2K × 2K detectors, around the array'],['Guide exposure','15 s per image'],['Find stars','source extraction (sep), up to 50 per camera'],['Identify field','astrometry.net, 5200 index (Gaia)'],['Fallback','direct cross-match with Gaia'],['They correct','RA, Dec, rotation, scale (focus)'],['Software','cherno, a PID control loop']],
   n:'The star fields, quad code, offsets and error curve are illustrative. The steps follow the cherno guider and coordio software (sdss-cherno.readthedocs.io).'},
  {t:'Light enters the fiber',c:'Each robot carries its 3 fibers together at the tip: starlight must land inside a 120 µm core.',
-  x:'The three fibers (APOGEE, BOSS and metrology) travel together in a ferrule at the tip of the β arm, forming a small triangle. Depending on the target, the robot places either its APOGEE fiber (infrared) or its BOSS fiber (optical) on the star: the light must fall inside that 120 µm core, which is 1.3″ on the du Pont sky. Atmospheric turbulence (seeing) blurs the star, so some light always falls outside. From there, the fibers run tens of meters to the spectrographs.',
+  x:'The three fibers (APOGEE, BOSS and metrology) travel together in a ferrule at the tip of the β arm, forming a small triangle. Depending on the target, the robot places either its APOGEE fiber (infrared) or its BOSS fiber (optical) on the star: the light must fall inside that 120 µm core, which is 1.3″ on the du Pont sky. Atmospheric turbulence (seeing) blurs the star, so some light always falls outside. From there, the APOGEE fibers run about 46 m to the spectrograph on the first floor, and the BOSS fibers to the BOSS spectrograph mounted on the telescope.',
   f:[['Fibers per robot','3, together at the β-arm tip'],['Core of each fiber','120 µm = 1.3″ on the sky'],['Fiber spacing','≈ 0.75 mm ≈ 8″'],['BOSS fibers','500 → BOSS spectrograph'],['APOGEE fibers','298 → APOGEE-South'],['One observation','≈ 15 min: 1 BOSS + 2 APOGEE']],
   n:'That the science fibers share a common ferrule is stated in the kaiju paper (Sayres et al. 2021). The ≈ 0.75 mm triangle follows the FPS geometry (coordio; Sayres et al., FPS coordinate systems) and was checked by the du Pont team; the outer ferrule size is drawn approximately. The star size (seeing) is illustrative.'},
  {t:'To the spectrographs',d:48,c:'Two fiber cables carry the light: 298 fibers to APOGEE through MTP connectors, 500 fibers to the BOSS slithead.',
@@ -550,7 +553,7 @@ const SC=[
   txt('APOGEE-South',A[0]+150,A[1]-10,{s:30,w:600,a:'center'});txt('298 fibers · infrared',A[0]+150,A[1]+30,{s:22,a:'center',c:'#ffb0b4'});
   X.fillStyle='#0f1d33';X.fillRect(B[0],B[1]-80,300,160);X.strokeStyle='#4ea8ff';X.strokeRect(B[0],B[1]-80,300,160);
   txt('BOSS',B[0]+150,B[1]-10,{s:30,w:600,a:'center'});txt('500 fibers · optical',B[0]+150,B[1]+30,{s:22,a:'center',c:'#a9d4ff'});
-  txt('tens of meters of fiber',820,640,{s:22,c:'#9aa1b2'});
+  txt('to the spectrographs (next stage)',820,640,{s:22,c:'#9aa1b2'});
  },
  function aespec(t){
   bg();const seg=(a,b)=>cl((t-a)/(b-a));
@@ -786,26 +789,26 @@ const wake=e=>{if(!M.on||e.target.id=='mus')return;if(!M.ctx||M.ctx.state!='runn
 // Try to start right away: works where the browser allows sound without a click (e.g. sites set to "Allow audio").
 try{music(true)}catch(_){}
 for(const ev of['pointerdown','mousedown','click','touchend','keydown'])addEventListener(ev,wake,true);
-function setVideo(v,done){if(!v&&REC)recStop(!!done);video=v;vt=0;ot=0;document.body.classList.toggle('video',v);if(v){show(0);setPlay(true);M.on=true;fresh();mStart();try{$('stage').requestFullscreen?.().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
-$('vid').onclick=()=>setVideo(true);
+function setVideo(v,done){video=v;vt=0;ot=0;document.body.classList.toggle('video',v);if(v){show(0);setPlay(true);M.on=true;fresh();mStart();try{$('stage').requestFullscreen?.().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
+
 // Full screen for the animation only (Esc or the button again to leave; double-click also works)
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function toggleFS(){const el=$('stage');try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}
 $('fs').onclick=toggleFS;cv.addEventListener('dblclick',()=>{if(!video)toggleFS()});
-for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{$('fs').textContent=fsEl()&&!video?'✕ Exit full screen':'⛶ Full screen';fit()});
-// Export: record the canvas and the music while the video plays once, then save the file
-let REC=null;
-function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This browser cannot record video. Try Chrome, Edge or Safari.');return}
- setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
- const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
- const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v34.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
- r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
-function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
-$('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
-addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{$('fs').textContent=fsEl()?'✕ Exit full screen':'⛶ Full screen';fit()});
+$('exit').onclick=()=>setVideo(false);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight'&&e.target.id!='scrub')jump(10);else if(e.key=='ArrowLeft'&&e.target.id!='scrub')jump(-10)});
+// Seek across the whole animation: drag the bar or jump ±10 s
+const DS=()=>S.map(s=>s.d||DUR),TOT=()=>DS().reduce((a,b)=>a+b,0);
+function gNow(){const d=DS();let g=0;for(let i=0;i<st;i++)g+=d[i];return g+tt*d[st]}
+function seek(g){const d=DS();g=cl(g,0,TOT()-.01);let i=0;while(i<S.length-1&&g>=d[i]){g-=d[i];i++}if(i!=st)show(i);tt=g/d[i]}
+function jump(dt){seek(gNow()+dt)}
+const mmss=v=>`${Math.floor(v/60)}:${String(Math.floor(v%60)).padStart(2,'0')}`;let scrubbing=false;
+$('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000*TOT())});$('scrub').addEventListener('change',()=>{scrubbing=false});
+$('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
+function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('P. Vera · v34 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('P. Vera · v35 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -815,8 +818,8 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by P. Vera · v34','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
- $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
+ if(video&&ot>0){titleCard(cl(ot),['Created by P. Vera · v35','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }
 </script>

@@ -431,37 +431,37 @@ const SC=[
     TX(.35,A2,'lit from behind by the FBI',qx,qy+R+66,{s:18,a:'center',c:'#ff7a6e'});X.globalAlpha=a}
    X.globalAlpha=1}
   // D: the reverse path, as a list
-  a=pa(.4,.62);if(a>0){X.globalAlpha=a;TX(.4,a,'Starlight comes in:',P0,190,{s:24,w:600,c:'#ffe9b8'});TX(.41,a,'sky → primary → secondary → focal plane',P0,226,{s:22,c:'#c9cfdc'});
+  a=pa(.4,.65);if(a>0){X.globalAlpha=a;TX(.4,a,'Starlight comes in:',P0,190,{s:24,w:600,c:'#ffe9b8'});TX(.41,a,'sky → primary → secondary → focal plane',P0,226,{s:22,c:'#c9cfdc'});
    TX(.42,a,'FBI light goes out, the same way backwards:',P0,300,{s:24,w:600,c:'#ff7a6e'});
    const L=[['1','leaves the metrology fibers',.43],['2','up to the secondary',.44],['3','down to the primary',.49],['4','a pick-off mirror above the primary catches it',.53],['5','into the Fiber Viewing Camera',.57]];
    L.forEach(([n,l,t0],i)=>{const v=seg(t0,t0+.02);if(v<=0)return;X.globalAlpha=a*v;X.fillStyle='#ff7a6e';X.beginPath();X.arc(P0+16,346+i*46,14,0,7);X.fill();txt(n,P0+16,353+i*46,{s:18,w:600,a:'center',c:'#05070d'});txt(l,P0+44,354+i*46,{s:22,c:'#e8eaf0'})});
-   TX(.585,a,'The whole telescope works as the camera’s lens,',P0,630,{s:22,c:'#ffd166'});TX(.595,a,'so the FVC photographs the focal plane reflected in the primary.',P0,660,{s:22,c:'#ffd166'});
+   TX(.575,a,'The whole telescope works as the camera’s lens,',P0,630,{s:22,c:'#ffd166'});TX(.585,a,'so the FVC photographs the focal plane reflected in the primary.',P0,660,{s:22,c:'#ffd166'});
    X.globalAlpha=1}
   // E1: the fiducials never move
-  a=pa(.6,.73);if(a>0){X.globalAlpha=a;const s=270/330,fx0=P0+PW/2,fy0=470,j=t*40;
+  a=pa(.655,.745);if(a>0){X.globalAlpha=a;const s=270/330,fx0=P0+PW/2,fy0=470,j=t*40;
    const wig=p=>.5+.5*Math.sin(j+p.x*.7+p.y*.3);
    drawRobots(fx0,fy0,s,{u:p=>p.ty=='none'?0:wig(p)*.25+.75,dim:.35});
    const pl=.6+.4*Math.sin(t*70);for(const f of fids){const x=fx0+f.x*s,y=fy0+f.y*s;X.strokeStyle='#fff';X.lineWidth=2;X.strokeRect(x-6,y-6,12,12);X.fillStyle='#ff7a6e';X.shadowColor='#ff7a6e';X.shadowBlur=14*pl;X.beginPath();X.arc(x,y,2.6,0,7);X.fill();X.shadowBlur=0}
-   TX(.61,a,'60 fiducials (□): fixed fibers, no motors, no arms',P0,170,{s:22,w:600,c:'#fff'});
-   TX(.63,a,'each has a metrology fiber lit by the FBI, like the robots;',P0,202,{s:20,c:'#c9cfdc'});TX(.645,a,'but robots move and the fiducials never do',P0,230,{s:20,c:'#c9cfdc'});
-   TX(.67,a,'Their positions on the plate are known in millimetres,',P0,770,{s:20,c:'#ffd166'});TX(.68,a,'so they are the ruler everything else is measured against.',P0,798,{s:20,c:'#ffd166'});
+   TX(.665,a,'60 fiducials (□): fixed fibers, no motors, no arms',P0,170,{s:22,w:600,c:'#fff'});
+   TX(.68,a,'each has a metrology fiber lit by the FBI, like the robots;',P0,202,{s:20,c:'#c9cfdc'});TX(.69,a,'but robots move and the fiducials never do',P0,230,{s:20,c:'#c9cfdc'});
+   TX(.705,a,'Their positions on the plate are known in millimetres,',P0,770,{s:20,c:'#ffd166'});TX(.715,a,'so they are the ruler everything else is measured against.',P0,798,{s:20,c:'#ffd166'});
    X.globalAlpha=1}
   // E2: the FVC image, calibrated with the fiducials
-  a=pa(.73,1.01);if(a>0){X.globalAlpha=a;const ix=P0+40,iy=170,iw=560,ih=420,sc=ih*.46/330,CX=ix+iw/2,CY=iy+ih/2,fix=ease(seg(.76,.84)),img=seg(.84,.92);
+  a=pa(.745,1.01);if(a>0){X.globalAlpha=a;const ix=P0+40,iy=170,iw=560,ih=420,sc=ih*.46/330,CX=ix+iw/2,CY=iy+ih/2,fix=ease(seg(.77,.84)),img=seg(.84,.92);
    X.fillStyle='#000';X.fillRect(ix,iy,iw,ih);X.strokeStyle='#9fd3ff';X.lineWidth=2;X.strokeRect(ix,iy,iw,ih);txt('the FVC image',ix,iy-16,{s:18,c:'#9fd3ff'});
    // raw image: distorted (scale, rotation, pincushion); the fiducial fit removes it
    const W2=(x,y,k)=>{const r2=(x*x+y*y)/(330*330),ro=.06*k,c=Math.cos(ro),s2=Math.sin(ro),d=1+.14*k*r2,m=1+.05*k;return[(x*c-y*s2)*d*m,(x*s2+y*c)*d*m]};
    const kk=1-fix;X.strokeStyle=`rgba(255,209,102,${.3})`;X.lineWidth=1;
    for(let i=-6;i<=6;i++){X.beginPath();for(let q=-6;q<=6;q+=.5){const [x,y]=W2(i*55,q*55,kk);X[q==-6?'moveTo':'lineTo'](CX-x*sc,CY+y*sc)}X.stroke();X.beginPath();for(let q=-6;q<=6;q+=.5){const [x,y]=W2(q*55,i*55,kk);X[q==-6?'moveTo':'lineTo'](CX-x*sc,CY+y*sc)}X.stroke()}
    for(const f of fids){const [x,y]=W2(f.x,f.y,kk),px=CX-x*sc,py=CY+y*sc,kx=CX-f.x*sc,ky=CY+f.y*sc;
-    if(kk>.02&&t>.745){X.strokeStyle='rgba(255,209,102,.8)';X.lineWidth=1.2;X.beginPath();X.arc(kx,ky,6,0,7);X.stroke();X.beginPath();X.moveTo(px,py);X.lineTo(kx,ky);X.stroke()}
+    if(kk>.02&&t>.76){X.strokeStyle='rgba(255,209,102,.8)';X.lineWidth=1.2;X.beginPath();X.arc(kx,ky,6,0,7);X.stroke();X.beginPath();X.moveTo(px,py);X.lineTo(kx,ky);X.stroke()}
     X.strokeStyle='#fff';X.lineWidth=1.6;X.strokeRect(px-4,py-4,8,8);X.fillStyle='#ff7a6e';X.fillRect(px-1.2,py-1.2,2.4,2.4)}
    for(const p of rob){if(p.ord>img)continue;const [qx,qy]=p.ty=='none'?fib(p,0,Math.PI):fib(p,p.a1,p.b1);X.fillStyle='#ff7a6e';X.fillRect(CX-qx*sc-1,CY+qy*sc-1,2.4,2.4)}
    const ly=iy+ih+36;
-   if(t<.84){TX(.745,a,'□ where the fiducials appear   ○ where we know they are',ix,ly,{s:20,c:'#fff'});TX(.765,a,'The fit between them gives scale, rotation and distortion:',ix,ly+30,{s:20,c:'#ffd166'});TX(.775,a,'a map from FVC pixels to millimetres on the focal plane',ix,ly+58,{s:20,c:'#ffd166'})}
+   if(t<.84){TX(.76,a,'□ where the fiducials appear   ○ where we know they are',ix,ly,{s:20,c:'#fff'});TX(.775,a,'The fit between them gives scale, rotation and distortion:',ix,ly+30,{s:20,c:'#ffd166'});TX(.785,a,'a map from FVC pixels to millimetres on the focal plane',ix,ly+58,{s:20,c:'#ffd166'})}
    else{TX(.85,a,'● each robot spot, passed through that map,',ix,ly,{s:20,c:'#ff7a6e'});TX(.86,a,'becomes its real position in millimetres',ix,ly+30,{s:20,c:'#ff7a6e'});TX(.89,a,'If the fiducials moved, the ruler itself would be wrong.',ix,ly+66,{s:20,c:'#ffd166'})}
    X.globalAlpha=a;txt('image mirrored: seen through the telescope, from the sky side',ix+iw,iy+ih+150,{s:16,a:'right',c:'#9aa1b2'});X.globalAlpha=1}
-  banner([[0,'The robots have just moved to a new field'],[.08,'Each robot moves by turning its two motors, α and β'],[.14,'Without the FVC, we do not know where each fiber is'],[.2,'Motor counts only give a blind guess, ≈ 50 µm off'],[.26,'Every robot carries 3 fibers; one is for metrology'],[.31,'The FBI lights the metrology fibers from behind'],[.4,'Their light travels backwards through the telescope'],[.53,'A pick-off mirror sends it to the FVC'],[.6,'The 60 fiducials never move: they are fixed'],[.73,'Fixed and known, they are the FVC\'s ruler'],[.84,'With that ruler, each spot becomes a real position'],[.94,'Now we know where every fiber really is']],t);
+  banner([[0,'The robots have just moved to a new field'],[.08,'Each robot moves by turning its two motors, α and β'],[.14,'Without the FVC, we do not know where each fiber is'],[.2,'Motor counts only give a blind guess, ≈ 50 µm off'],[.26,'Every robot carries 3 fibers; one is for metrology'],[.31,'The FBI lights the metrology fibers from behind'],[.4,'Their light travels backwards through the telescope'],[.53,'A pick-off mirror sends it to the FVC'],[.655,'The 60 fiducials never move: they are fixed'],[.745,'Fixed and known, they are the FVC\'s ruler'],[.84,'With that ruler, each spot becomes a real position'],[.94,'Now we know where every fiber really is']],t);
  },
  function fvcB(t){
   bg();const HR=rob.find(p=>p.ty!='none'&&p.d>30&&p.d<70),T=fib(HR,HR.a1,HR.b1),dl=Math.hypot(HR.ex,HR.ey)||1,ux=HR.ex/dl,uy=HR.ey/dl;
@@ -932,7 +932,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v48 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v49 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -943,7 +943,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  curStep=null;try{SC[st](cl(tt))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v48','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v49','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

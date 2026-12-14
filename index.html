@@ -123,9 +123,9 @@ const S=[
   f:[['Telescope','Irénée du Pont, 2.5 m'],['Site','Las Campanas, Chile'],['Focal ratio','f/7.5'],['FPS installed','August 2022']],
   n:'The optical drawing is schematic: it omits the field corrector and the real mount.'},
  {t:'Back-illumination: light runs backwards',d:50,c:'After moving, the robots only know their position blindly. The FBI lights their fibers from behind and the FVC photographs them through the telescope.',
-  x:'Each robot moves by turning two small motors and only knows how far they turned. That is a blind guess, good to about 50 µm: without the FVC we do not know where the fibers really are on the focal plane. So the Fiber Back Illumination (FBI) system lights the metrology fiber of every robot and the 60 fiducials. That light travels backwards through the telescope (secondary, primary, pick-off mirror) to the Fiber Viewing Camera on the west declination-axis port. The fiducials are fixed fibers with no motors, at known positions on the plate. Because they never move, they are the ruler: comparing where they appear in the image with where they really are gives the scale, rotation and distortion, and turns every robot spot into a true position in millimetres.',
-  f:[['Position without the FVC','unknown; motor counts guess ≈ 50 µm'],['Fiducials','60, fixed, known positions'],['What the fiducials give','pixel → mm map (scale, rotation, distortion)'],['Fibers per robot','3 in one ferrule: APOGEE, BOSS, metrology'],['FVC at du Pont','west declination-axis port'],['Camera','FLI ML50100, 6132 × 8176 CCD, 6 µm pixels'],['Filter','≈ 640 nm (red)']],
-  n:'The ray trace is schematic: the pick-off mirror, FVC and FBI box are not to scale or in their exact positions. Motor counts and the green colour of the FBI light are illustrative (the real light is red, ≈ 640 nm).'},
+  x:'Each robot arm is driven by a small brushless motor with a gearbox; Hall sensors in the motor count its turns from a datum found by driving the arm against a hard stop. That is an estimate through the gearbox, good to about 50 µm: without the FVC we do not know where the fibers really are on the focal plane. So the Fiber Back Illumination (FBI) system lights the metrology fiber of every robot and the 60 fiducials. That light travels backwards through the telescope (secondary, primary, pick-off mirror) to the Fiber Viewing Camera on the west declination-axis port. The fiducials are fixed metrology fibers with no motors, lit by the FBI like the robots, at positions measured beforehand. Because they never move, they are the ruler: comparing where they appear in the image with where they really are gives the scale, rotation and distortion, and turns every robot spot into a true position in millimetres.',
+  f:[['Position without the FVC','Hall-sensor motor counts, ≈ 50 µm'],['Fiducials','60, fixed, known positions'],['What the fiducials give','pixel → mm map (scale, rotation, distortion)'],['Fibers per robot','3 in one ferrule: APOGEE, BOSS, metrology'],['FVC at du Pont','west declination-axis port'],['Camera','FLI ML50100, 6132 × 8176 CCD, 6 µm pixels'],['Filter','≈ 640 nm (red)']],
+  n:'The ray trace is schematic: the pick-off mirror, FVC and FBI box are not to scale or in their exact positions. The motor-count numbers shown are illustrative.'},
  {t:'Measure and correct',d:42,c:'The FVC measures the center of every spot to a few microns and corrects the robots.',
   x:'Each fiber lands on just one or two FVC pixels, but by fitting the shape of the spot its center is found with an error below 3 µm, about forty times finer than a pixel. Without the camera, the robots land within 50 µm of the commanded spot. With the FVC corrections they must end up within 5 µm.',
   f:[['Blind accuracy','< 50 µm'],['FVC measurement','< 3 µm RMS'],['Requirement after correction','5 µm'],['Fiber-to-target goal','≤ 12 µm'],['Fiber core','120 µm']],
@@ -365,13 +365,13 @@ const SC=[
   X.strokeStyle='#4ea8ff';X.globalAlpha=.6;X.beginPath();X.moveTo(cx-78,800);X.lineTo(cx-140,790);X.stroke();X.globalAlpha=1;
   txt('FPS mounted at the Cassegrain focus · BOSS beside it',cx,860,{s:18,a:'center',c:'#c9cfdc'});
   const fbi=ease(seg(.31,.36)),lit=seg(.33,.4);
-  for(let i=-6;i<=6;i++){X.fillStyle=lit>0?`rgba(182,255,158,${lit})`:'#6c7690';X.beginPath();X.arc(cx+i*12,702,3,0,7);X.fill()}
+  for(let i=-6;i<=6;i++){X.fillStyle=lit>0?`rgba(255,122,110,${lit})`:'#6c7690';X.beginPath();X.arc(cx+i*12,702,3,0,7);X.fill()}
   // FBI LED box and its fibers
-  const bx=cx+200,by=760;X.strokeStyle=fbi>0?`rgba(182,255,158,${.35+.5*fbi})`:'#3a4256';X.lineWidth=3;X.beginPath();X.moveTo(bx-60,by+20);X.bezierCurveTo(bx-100,by+20,cx+110,by+40,cx+82,800);X.stroke();
-  X.fillStyle='#1d2433';X.fillRect(bx-60,by,150,44);X.strokeStyle=fbi>0?'#b6ff9e':'#3a4256';X.lineWidth=2;X.strokeRect(bx-60,by,150,44);
-  X.fillStyle=`rgba(182,255,158,${.15+.85*fbi})`;X.shadowColor='#b6ff9e';X.shadowBlur=24*fbi;X.beginPath();X.arc(bx-38,by+22,9,0,7);X.fill();X.shadowBlur=0;
-  txt('FBI LEDs',bx+30,by+29,{s:20,a:'center',c:fbi>0?'#b6ff9e':'#9aa1b2'});
-  if(fbi>0&&t<.42)for(let k=0;k<4;k++){const u=((t*8)+k/4)%1,q=1-u,x=q*q*q*(bx-60)+3*q*q*u*(bx-100)+3*q*u*u*(cx+110)+u*u*u*(cx+82),y=q*q*q*(by+20)+3*q*q*u*(by+20)+3*q*u*u*(by+40)+u*u*u*800;X.fillStyle='#d9ffcc';X.beginPath();X.arc(x,y,4,0,7);X.fill()}
+  const bx=cx+200,by=760;X.strokeStyle=fbi>0?`rgba(255,122,110,${.35+.5*fbi})`:'#3a4256';X.lineWidth=3;X.beginPath();X.moveTo(bx-60,by+20);X.bezierCurveTo(bx-100,by+20,cx+110,by+40,cx+82,800);X.stroke();
+  X.fillStyle='#1d2433';X.fillRect(bx-60,by,150,44);X.strokeStyle=fbi>0?'#ff7a6e':'#3a4256';X.lineWidth=2;X.strokeRect(bx-60,by,150,44);
+  X.fillStyle=`rgba(255,122,110,${.15+.85*fbi})`;X.shadowColor='#ff7a6e';X.shadowBlur=24*fbi;X.beginPath();X.arc(bx-38,by+22,9,0,7);X.fill();X.shadowBlur=0;
+  txt('FBI LEDs',bx+30,by+29,{s:20,a:'center',c:fbi>0?'#ff7a6e':'#9aa1b2'});
+  if(fbi>0&&t<.42)for(let k=0;k<4;k++){const u=((t*8)+k/4)%1,q=1-u,x=q*q*q*(bx-60)+3*q*q*u*(bx-100)+3*q*u*u*(cx+110)+u*u*u*(cx+82),y=q*q*q*(by+20)+3*q*q*u*(by+20)+3*q*u*u*(by+40)+u*u*u*800;X.fillStyle='#ffc2bb';X.beginPath();X.arc(x,y,4,0,7);X.fill()}
   // pick-off mirror and FVC on the west declination-axis port
   X.strokeStyle='#e8eaf0';X.lineWidth=6;X.beginPath();X.moveTo(cx+112,360);X.lineTo(cx+230,242);X.stroke();
   const fvx=cx+470,fvy=300;X.fillStyle='#1d2433';X.beginPath();X.arc(fvx,fvy,92,0,7);X.fill();X.strokeStyle='#3a4256';X.lineWidth=2;X.stroke();
@@ -382,11 +382,11 @@ const SC=[
   const F=[cx,700],ph=seg(.4,.58);
   const rays=[-.85,-.55,.5,.85].map(s=>{const S=[cx+s*45,top+22],P=[cx+s*230,pm];if(s>0){const x=P[0],y=360-(x-(cx+112));return[F,S,P,[x,y],[fvx-84,fvy+(s-.65)*60]]}return[F,S,P,[P[0],60]]});
   if(ph>0)for(const r of rays){const ls=r.slice(1).map((q,i)=>Math.hypot(q[0]-r[i][0],q[1]-r[i][1])),L=ls.reduce((a,b)=>a+b);
-   let rem=L*ph;X.strokeStyle='rgba(182,255,158,.5)';X.lineWidth=2;X.beginPath();X.moveTo(...r[0]);for(let i=0;i<ls.length&&rem>0;i++){const f=cl(rem/ls[i]);X.lineTo(lerp(r[i][0],r[i+1][0],f),lerp(r[i][1],r[i+1][1],f));rem-=ls[i]}X.stroke();
-   const lim=L*ph;for(let k=0;k<6;k++){let d=((t*2.2+k/6)%1)*L;if(d>lim)continue;let i=0;while(d>ls[i]){d-=ls[i];i++}const f=d/ls[i];X.fillStyle='#d9ffcc';X.beginPath();X.arc(lerp(r[i][0],r[i+1][0],f),lerp(r[i][1],r[i+1][1],f),4.5,0,7);X.fill()}}
+   let rem=L*ph;X.strokeStyle='rgba(255,122,110,.5)';X.lineWidth=2;X.beginPath();X.moveTo(...r[0]);for(let i=0;i<ls.length&&rem>0;i++){const f=cl(rem/ls[i]);X.lineTo(lerp(r[i][0],r[i+1][0],f),lerp(r[i][1],r[i+1][1],f));rem-=ls[i]}X.stroke();
+   const lim=L*ph;for(let k=0;k<6;k++){let d=((t*2.2+k/6)%1)*L;if(d>lim)continue;let i=0;while(d>ls[i]){d-=ls[i];i++}const f=d/ls[i];X.fillStyle='#ffc2bb';X.beginPath();X.arc(lerp(r[i][0],r[i+1][0],f),lerp(r[i][1],r[i+1][1],f),4.5,0,7);X.fill()}}
   if(t>.5)txt('some light escapes to the sky',cx-250,128,{s:18,c:'#9aa1b2'});
   // order labels on the path
-  const tag=(n,x,y,a)=>{if(a<=0)return;X.globalAlpha=a;X.fillStyle='#b6ff9e';X.beginPath();X.arc(x,y,15,0,7);X.fill();txt(n,x,y+7,{s:18,w:600,a:'center',c:'#05070d'});X.globalAlpha=1};
+  const tag=(n,x,y,a)=>{if(a<=0)return;X.globalAlpha=a;X.fillStyle='#ff7a6e';X.beginPath();X.arc(x,y,15,0,7);X.fill();txt(n,x,y+7,{s:18,w:600,a:'center',c:'#05070d'});X.globalAlpha=1};
   tag('1',cx+128,700,seg(.4,.42));tag('2',cx+80,top+20,seg(.44,.46));tag('3',cx+200,630,seg(.49,.51));tag('4',cx+190,300,seg(.53,.55));tag('5',fvx,fvy-112,seg(.57,.59));
 
   // ---- right panel: what is happening at the focal plane ----
@@ -404,7 +404,7 @@ const SC=[
    txt('robot seen from the sky (enlarged)',P0,150,{s:20,c:'#c9cfdc'});
    const st=Math.round(lerp(18210,24876,mv)),sb=Math.round(lerp(40102,31544,mv));
    if(t>.14){X.globalAlpha=a*seg(.14,.16);txt('Without the FVC we do not know where the fiber is.',P0,200,{s:22,w:600,c:'#ff8a93'});
-    if(t>.2){X.globalAlpha=a*seg(.2,.22);txt('The robot only knows how far its motors turned:',P0,236,{s:20,c:'#e8eaf0'});txt(`α motor ${st.toLocaleString('en')} counts   β motor ${sb.toLocaleString('en')} counts`,P0,266,{s:20,c:'#ffd166'});txt('a blind guess, not a measurement',P0,296,{s:20,c:'#c9cfdc'})}X.globalAlpha=a}
+    if(t>.2){X.globalAlpha=a*seg(.2,.22);txt('Hall sensors count motor turns from a hard-stop datum:',P0,236,{s:20,c:'#e8eaf0'});txt(`α motor ${st.toLocaleString('en')} counts   β motor ${sb.toLocaleString('en')} counts`,P0,266,{s:20,c:'#ffd166'});txt('an estimate through the gearbox, not a view of the fiber',P0,296,{s:20,c:'#c9cfdc'})}X.globalAlpha=a}
    // uncertainty cloud around the tip
    if(t>.14&&t<.31){const ua=seg(.14,.17);X.globalAlpha=a*ua;X.fillStyle='rgba(255,90,102,.16)';X.beginPath();X.arc(fx,fy,62,0,7);X.fill();X.strokeStyle='#ff5a66';X.setLineDash([7,7]);X.lineWidth=2.5;X.beginPath();X.arc(fx,fy,62,0,7);X.stroke();X.setLineDash([]);
     for(let i=0;i<3;i++){const g=t*6+i*2.1;txt('?',fx+40*Math.cos(g),fy+40*Math.sin(g)+8,{s:24,w:600,a:'center',c:'#ff8a93'})}
@@ -412,26 +412,26 @@ const SC=[
    // ferrule close-up with the three fibers
    if(t>.26){const fa=seg(.26,.29),qx=P0+PW-140,qy=420,R=100;X.globalAlpha=a*fa;X.strokeStyle='#5d6a85';X.lineWidth=1.5;X.setLineDash([5,5]);X.beginPath();X.moveTo(fx,fy);X.lineTo(qx-R*.7,qy+R*.7);X.stroke();X.setLineDash([]);
     X.fillStyle='#141a28';X.beginPath();X.arc(qx,qy,R,0,7);X.fill();X.strokeStyle='#8a93a8';X.lineWidth=2;X.stroke();
-    const on=seg(.32,.36),pulse=.75+.25*Math.sin(t*90),F3=[[0,-44,'#b6ff9e','metrology'],[-40,26,'#ff5a5f','APOGEE'],[40,26,'#4ea8ff','BOSS']];
+    const on=seg(.32,.36),pulse=.75+.25*Math.sin(t*90),F3=[[0,-44,'#ff7a6e','metrology'],[-40,26,'#ff5a5f','APOGEE'],[40,26,'#4ea8ff','BOSS']];
     for(const [dx,dy,c,l] of F3){const m=l=='metrology';X.fillStyle=m&&on>0?c:'#2a3142';if(m&&on>0){X.shadowColor=c;X.shadowBlur=30*on*pulse}X.beginPath();X.arc(qx+dx,qy+dy,17,0,7);X.fill();X.shadowBlur=0;X.strokeStyle=c;X.lineWidth=3;X.stroke()}
-    txt('metrology',qx,qy-74,{s:18,a:'center',c:'#b6ff9e'});txt('APOGEE',qx-44,qy+70,{s:18,a:'center',c:'#ff8a93'});txt('BOSS',qx+48,qy+70,{s:18,a:'center',c:'#4ea8ff'});
+    txt('metrology',qx,qy-74,{s:18,a:'center',c:'#ff7a6e'});txt('APOGEE',qx-44,qy+70,{s:18,a:'center',c:'#ff8a93'});txt('BOSS',qx+48,qy+70,{s:18,a:'center',c:'#4ea8ff'});
     txt('the ferrule at the β tip',qx,qy+R+40,{s:18,a:'center',c:'#c9cfdc'});
-    if(on>0){X.globalAlpha=a*on;txt('lit from behind by the FBI',qx,qy+R+66,{s:18,a:'center',c:'#b6ff9e'})}X.globalAlpha=a}
+    if(on>0){X.globalAlpha=a*on;txt('lit from behind by the FBI',qx,qy+R+66,{s:18,a:'center',c:'#ff7a6e'})}X.globalAlpha=a}
    X.globalAlpha=1}
   // D: the reverse path, as a list
   a=pa(.4,.62);if(a>0){X.globalAlpha=a;txt('Starlight comes in:',P0,190,{s:24,w:600,c:'#ffe9b8'});txt('sky → primary → secondary → focal plane',P0,226,{s:22,c:'#c9cfdc'});
-   txt('FBI light goes out, the same way backwards:',P0,300,{s:24,w:600,c:'#b6ff9e'});
+   txt('FBI light goes out, the same way backwards:',P0,300,{s:24,w:600,c:'#ff7a6e'});
    const L=[['1','leaves the metrology fibers',.4],['2','up to the secondary',.44],['3','down to the primary',.49],['4','a pick-off mirror catches it',.53],['5','into the Fiber Viewing Camera',.57]];
-   L.forEach(([n,l,t0],i)=>{const v=seg(t0,t0+.02);if(v<=0)return;X.globalAlpha=a*v;X.fillStyle='#b6ff9e';X.beginPath();X.arc(P0+16,346+i*46,14,0,7);X.fill();txt(n,P0+16,353+i*46,{s:18,w:600,a:'center',c:'#05070d'});txt(l,P0+44,354+i*46,{s:22,c:'#e8eaf0'})});
+   L.forEach(([n,l,t0],i)=>{const v=seg(t0,t0+.02);if(v<=0)return;X.globalAlpha=a*v;X.fillStyle='#ff7a6e';X.beginPath();X.arc(P0+16,346+i*46,14,0,7);X.fill();txt(n,P0+16,353+i*46,{s:18,w:600,a:'center',c:'#05070d'});txt(l,P0+44,354+i*46,{s:22,c:'#e8eaf0'})});
    if(t>.58){X.globalAlpha=a*seg(.58,.6);txt('The whole telescope works as the camera’s lens,',P0,630,{s:22,c:'#ffd166'});txt('so the FVC sees the focal plane through the sky optics.',P0,660,{s:22,c:'#ffd166'})}
    X.globalAlpha=1}
   // E1: the fiducials never move
   a=pa(.6,.73);if(a>0){X.globalAlpha=a;const s=270/330,fx0=P0+PW/2,fy0=470,j=t*40;
    const wig=p=>.5+.5*Math.sin(j+p.x*.7+p.y*.3);
    drawRobots(fx0,fy0,s,{u:p=>p.ty=='none'?0:wig(p)*.25+.75,dim:.35});
-   const pl=.6+.4*Math.sin(t*70);for(const f of fids){X.strokeStyle='#fff';X.lineWidth=2;X.shadowColor='#fff';X.shadowBlur=14*pl;X.strokeRect(fx0+f.x*s-6,fy0+f.y*s-6,12,12);X.shadowBlur=0}
+   const pl=.6+.4*Math.sin(t*70);for(const f of fids){const x=fx0+f.x*s,y=fy0+f.y*s;X.strokeStyle='#fff';X.lineWidth=2;X.strokeRect(x-6,y-6,12,12);X.fillStyle='#ff7a6e';X.shadowColor='#ff7a6e';X.shadowBlur=14*pl;X.beginPath();X.arc(x,y,2.6,0,7);X.fill();X.shadowBlur=0}
    txt('60 fiducials (□): fixed fibers, no motors, no arms',P0,170,{s:22,w:600,c:'#fff'});
-   txt('robots can move; the fiducials never do',P0,202,{s:20,c:'#c9cfdc'});
+   txt('each has a metrology fiber lit by the FBI, like the robots;',P0,202,{s:20,c:'#c9cfdc'});txt('but robots move and the fiducials never do',P0,230,{s:20,c:'#c9cfdc'});
    if(t>.66){X.globalAlpha=a*seg(.66,.68);txt('Their positions on the plate are known in millimetres,',P0,770,{s:20,c:'#ffd166'});txt('so they are the ruler everything else is measured against.',P0,798,{s:20,c:'#ffd166'})}
    X.globalAlpha=1}
   // E2: the FVC image, calibrated with the fiducials
@@ -443,11 +443,11 @@ const SC=[
    for(let i=-6;i<=6;i++){X.beginPath();for(let q=-6;q<=6;q+=.5){const [x,y]=W2(i*55,q*55,kk);X[q==-6?'moveTo':'lineTo'](CX-x*sc,CY+y*sc)}X.stroke();X.beginPath();for(let q=-6;q<=6;q+=.5){const [x,y]=W2(q*55,i*55,kk);X[q==-6?'moveTo':'lineTo'](CX-x*sc,CY+y*sc)}X.stroke()}
    for(const f of fids){const [x,y]=W2(f.x,f.y,kk),px=CX-x*sc,py=CY+y*sc,kx=CX-f.x*sc,ky=CY+f.y*sc;
     if(kk>.02&&t>.745){X.strokeStyle='rgba(255,209,102,.8)';X.lineWidth=1.2;X.beginPath();X.arc(kx,ky,6,0,7);X.stroke();X.beginPath();X.moveTo(px,py);X.lineTo(kx,ky);X.stroke()}
-    X.strokeStyle='#fff';X.lineWidth=1.6;X.strokeRect(px-4,py-4,8,8)}
-   for(const p of rob){if(p.ord>img)continue;const [qx,qy]=p.ty=='none'?fib(p,0,Math.PI):fib(p,p.a1,p.b1);X.fillStyle='#b6ff9e';X.fillRect(CX-qx*sc-1,CY+qy*sc-1,2.4,2.4)}
+    X.strokeStyle='#fff';X.lineWidth=1.6;X.strokeRect(px-4,py-4,8,8);X.fillStyle='#ff7a6e';X.fillRect(px-1.2,py-1.2,2.4,2.4)}
+   for(const p of rob){if(p.ord>img)continue;const [qx,qy]=p.ty=='none'?fib(p,0,Math.PI):fib(p,p.a1,p.b1);X.fillStyle='#ff7a6e';X.fillRect(CX-qx*sc-1,CY+qy*sc-1,2.4,2.4)}
    const ly=iy+ih+36;
    if(t<.84){txt('□ where the fiducials appear   ○ where we know they are',ix,ly,{s:20,c:'#fff'});txt('The fit between them gives scale, rotation and distortion:',ix,ly+30,{s:20,c:'#ffd166'});txt('a map from FVC pixels to millimetres on the focal plane',ix,ly+58,{s:20,c:'#ffd166'})}
-   else{X.globalAlpha=a*seg(.84,.86);txt('● each robot spot, passed through that map,',ix,ly,{s:20,c:'#b6ff9e'});txt('becomes its real position in millimetres',ix,ly+30,{s:20,c:'#b6ff9e'});txt('If the fiducials moved, the ruler itself would be wrong.',ix,ly+66,{s:20,c:'#ffd166'})}
+   else{X.globalAlpha=a*seg(.84,.86);txt('● each robot spot, passed through that map,',ix,ly,{s:20,c:'#ff7a6e'});txt('becomes its real position in millimetres',ix,ly+30,{s:20,c:'#ff7a6e'});txt('If the fiducials moved, the ruler itself would be wrong.',ix,ly+66,{s:20,c:'#ffd166'})}
    X.globalAlpha=a;txt('image mirrored: seen through the telescope, from the sky side',ix+iw,iy+ih+150,{s:16,a:'right',c:'#9aa1b2'});X.globalAlpha=1}
   banner([[0,'The robots have just moved to a new field'],[.08,'Each robot moves by turning its two motors, α and β'],[.14,'Without the FVC, we do not know where each fiber is'],[.2,'Motor counts only give a blind guess, ≈ 50 µm off'],[.26,'Every robot carries 3 fibers; one is for metrology'],[.31,'The FBI lights the metrology fibers from behind'],[.4,'Their light travels backwards through the telescope'],[.53,'A pick-off mirror sends it to the FVC'],[.6,'The 60 fiducials never move: they are fixed'],[.73,'Fixed and known, they are the FVC\'s ruler'],[.84,'With that ruler, each spot becomes a real position'],[.94,'Now we know where every fiber really is']],t);
  },
@@ -919,7 +919,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v42 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v43 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -929,7 +929,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v42','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v43','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

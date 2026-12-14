@@ -15,7 +15,7 @@ An educational, step-by-step animation of the SDSS-V robotic Focal Plane System 
 11. Dispersing the light (BOSS and APOGEE)
 12. Collecting the data
 
-Open `index.html` in a browser. "Video mode" plays every stage full screen with captions, ready for screen recording. "Music" plays an original classical-style piano prelude with soft strings, generated live in the browser (it also starts with video mode).
+Open `index.html` in a browser. "Video mode" plays every stage full screen with captions, ready for screen recording. "Music" plays an original classical-style piano prelude with soft strings over a space-like ambience, generated live in the browser (it also starts with video mode).
 
 Real numbers cite their source on the page; illustrative parts are marked as simplifications.
 
@@ -28,4 +28,4 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v8 · December 2026
+Created by Pablo Vera · v9 · December 2026

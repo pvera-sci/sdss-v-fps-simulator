@@ -46,8 +46,8 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <body>
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
-  <p>For teaching. Real numbers cite their source; illustrative parts are marked. 12 stages, about 3 minutes.</p>
-  <span class="tag">Pablo Vera · v8</span>
+  <p>For teaching. Real numbers cite their source; illustrative parts are marked. 12 stages, about 3½ minutes.</p>
+  <span class="tag">Pablo Vera · v9</span>
 </header>
 <main>
   <section>
@@ -91,7 +91,7 @@ const S=[
   x:'Each robot can only reach a small patch around its own axis. The design gives every robot a science target, a blank piece of sky (to subtract the sky glow) or a standard star (for flux calibration). Only 298 robots have an APOGEE fiber connected; every robot has a BOSS fiber.',
   f:[['Robots','500 in a hexagonal array'],['Fibers per robot','3: APOGEE, BOSS and metrology'],['APOGEE connected','298'],['Fixed fiducials','60'],['Reach of each robot','7.6 to 22.4 mm from its axis'],['Calibration (example)','≈ 150 of 500 robots']],
   n:'The mix of target types and which robots carry APOGEE are simplified; the real pattern is fixed and different.'},
- {t:'Moving without collisions',c:'The robots unfold along paths that avoid hitting their neighbors.',
+ {t:'Moving without collisions',d:32,c:'The robots unfold along paths that avoid hitting their neighbors.',
   x:'Each robot has two arms: α rotates about the robot axis and β carries the fibers at its tip. Neighboring β arms can collide, so the kaiju software computes safe paths from the folded position to the targets. Reconfiguring takes about 3 minutes; swapping a drilled aluminum plug plate used to take 15 to 20.',
   f:[['α arm','7.4 mm'],['β arm','15 mm long, ≈ 3 mm wide'],['Reconfiguration','≈ 3 min'],['Before (plug plates)','≈ 15–20 min per change'],['Software','kaiju']],
   n:'In the main view all robots move at once along smooth paths. The magnifier shows the idea of kaiju with one real conflict from this drawing: a robot waits until its neighbor has passed. The real kaiju plans every path and checks every pair of β arms.'},
@@ -434,19 +434,26 @@ const hz=n=>440*2**((n-69)/12);
 // Original piece in classical style: broken-chord prelude for piano with soft strings
 const CH=[[48,52,55,60,64],[48,52,57,60,64],[48,50,57,62,65],[47,50,55,62,65],[48,52,55,60,64],[48,53,57,60,64],[41,50,57,62,65],[43,50,55,59,65],
  [45,52,57,60,64],[43,52,55,59,64],[41,53,57,60,64],[38,53,57,60,65],[43,52,55,60,64],[43,50,55,60,65],[43,50,55,59,65],[36,52,55,60,64]];
-const SX=.21,BAR=16*SX;
+const SX=.3,BAR=16*SX;
 function mInit(){const c=new (window.AudioContext||window.webkitAudioContext)();M.ctx=c;
  M.out=c.createGain();M.out.gain.value=0;const comp=c.createDynamicsCompressor();M.out.connect(comp);comp.connect(c.destination);
- const len=c.sampleRate*3,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**4}
- M.rev=c.createConvolver();M.rev.buffer=ir;const wet=c.createGain();wet.gain.value=.45;M.rev.connect(wet);wet.connect(M.out);
- M.dry=c.createGain();M.dry.gain.value=.8;M.dry.connect(M.out);M.dry.connect(M.rev)}
+ const len=c.sampleRate*6,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2.5}
+ M.rev=c.createConvolver();M.rev.buffer=ir;const wet=c.createGain();wet.gain.value=.65;M.rev.connect(wet);wet.connect(M.out);
+ M.dry=c.createGain();M.dry.gain.value=.8;M.dry.connect(M.out);M.dry.connect(M.rev);
+ // space ambience: deep drone, slowly sweeping 'cosmic wind' and a faint high shimmer
+ for(const [n,v] of [[24,.05],[31,.03],[36,.02]]){const o=c.createOscillator(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain();o.frequency.value=hz(n);g.gain.value=v;l.frequency.value=.05+n/1000;lg.gain.value=v*.6;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(M.rev);g.connect(M.out);o.start();l.start()}
+ const nb=c.createBuffer(1,c.sampleRate*4,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=6;bp.frequency.value=500;
+ const sw=c.createOscillator(),sg=c.createGain();sw.frequency.value=.03;sg.gain.value=350;sw.connect(sg);sg.connect(bp.frequency);const ng=c.createGain();ng.gain.value=.05;
+ ns.connect(bp);bp.connect(ng);ng.connect(M.rev);ns.start();sw.start()}
+function shimmer(n,t){const c=M.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+1.5);g.gain.exponentialRampToValueAtTime(.0004,t+7);o.connect(g);g.connect(M.rev);o.start(t);o.stop(t+7.2)}
 function piano(n,t,v){const c=M.ctx,g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=2200+n*10;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(v*.35,t+.4);g.gain.exponentialRampToValueAtTime(.0004,t+3.2);g.connect(f);f.connect(M.dry);
  [[1,1],[2,.45],[3,.18],[4,.09]].forEach(([h,a])=>{const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=hz(n)*h*(1+.0004*h*h);og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+3.3)})}
 function strings(notes,t,d){const c=M.ctx;for(const n of notes)for(const det of[-5,5]){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.value=hz(n);o.detune.value=det;f.type='lowpass';f.frequency.value=900;
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.011,t+1.2);g.gain.setValueAtTime(.011,t+d-.4);g.gain.linearRampToValueAtTime(0,t+d+.8);o.connect(f);f.connect(g);g.connect(M.dry);o.start(t);o.stop(t+d+1)}}
 function mTick(){const c=M.ctx;while(M.next<c.currentTime+1){const t=M.next,ch=CH[M.ci%CH.length],pat=[0,1,2,3,4,2,3,4];
  for(let i=0;i<16;i++){const k=pat[i%8];piano(ch[k],t+i*SX+(Math.random()-.5)*.012,k==0?.11:k==1?.075:.06)}
- strings([ch[0]-12,ch[0]],t,BAR);M.ci++;M.next+=BAR*(M.ci%CH.length==0?1.25:1)}}
+ strings([ch[0]-12,ch[0]],t,BAR);if(Math.random()<.6)shimmer([84,88,91,93,96][Math.floor(Math.random()*5)],t+Math.random()*BAR*.6);M.ci++;M.next+=BAR*(M.ci%CH.length==0?1.25:1)}}
 function music(v){try{if(v&&!M.ctx)mInit();if(!M.ctx)return;const c=M.ctx,g=M.out.gain;M.on=v;
  if(v){c.resume();if(!M.timer){M.next=c.currentTime+.1;M.timer=setInterval(mTick,250);mTick()}g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(.9,c.currentTime,1.2)}
  else{g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(0,c.currentTime,.6);setTimeout(()=>{if(!M.on&&M.timer){clearInterval(M.timer);M.timer=null}},3000)}
@@ -456,17 +463,17 @@ function setVideo(v){video=v;vt=0;ot=0;document.body.classList.toggle('video',v)
 $('vid').onclick=()=>setVideo(true);$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v8 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v9 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 let last=performance.now();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(video&&play&&vt<4){vt+=dt;X.setTransform(cv.width/W,0,0,cv.height/H,0,0);titleCard(cl(Math.min(vt,4-vt)),['SDSS-V · du Pont Telescope · Las Campanas','From field to spectrum','The robotic Focal Plane System (FPS)'],1);requestAnimationFrame(frame);return}
- if(play){tt+=dt*spd/DUR;if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>3&&M.on&&ot-dt<=3)music(false);if(ot>6){setVideo(false);setPlay(false)}}else{tt=1;setPlay(false)}}}
+ if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>3&&M.on&&ot-dt<=3)music(false);if(ot>6){setVideo(false);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v8','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v9','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

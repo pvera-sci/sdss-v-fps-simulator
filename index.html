@@ -134,9 +134,9 @@ const S=[
   f:[['Fibers per robot','3, together at the β-arm tip'],['Core of each fiber','120 µm = 1.3″ on the sky'],['Fiber spacing','≈ 0.75 mm ≈ 8″'],['BOSS fibers','500 → BOSS spectrograph'],['APOGEE fibers','298 → APOGEE-South'],['One observation','≈ 15 min: 1 BOSS + 2 APOGEE']],
   n:'That the science fibers share a common ferrule is stated in the kaiju paper (Sayres et al. 2021). The ≈ 0.75 mm triangle follows the FPS geometry (coordio; Sayres et al., FPS coordinate systems) and was checked by the du Pont team; the outer ferrule size is drawn approximately. The star size (seeing) is illustrative.'},
  {t:'To the spectrographs',d:48,c:'Two fiber cables carry the light: 298 fibers to APOGEE through MTP connectors, 500 fibers to the BOSS slithead.',
-  x:'The APOGEE fibers leave the FPS through a gang connector that joins all of them at once: ten MTP connectors, each a ferrule with 32 positions of which 30 carry fibers. About 46 m of fiber run to the APOGEE spectrograph, which works cold and in vacuum: the fibers enter its cryostat through sealed feedthroughs and line up on a pseudo-slit; a VPH grating disperses the light onto three infrared detectors. The BOSS fibers end on a slithead, where 500 fiber ends form the slit. A collimator sends the light to a dichroic that splits it near 600 nm into a blue and a red camera, each with a 4K × 4K CCD.',
-  f:[['APOGEE connector','gang connector, 10 MTPs × 30 fibers'],['APOGEE fiber run','≈ 46 m (APOGEE design)'],['APOGEE detectors','3 H2RG, 2048 × 2048, 18 µm pixels'],['APOGEE grating','VPH, ≈ 1,009 lines/mm'],['BOSS fibers','500 on one slithead'],['BOSS split','dichroic ≈ 600 nm'],['BOSS cameras','blue ≈ 360–635 nm, red ≈ 565–1000 nm; 4K × 4K CCDs, 15 µm']],
-  n:'The layout is schematic and not to scale. APOGEE numbers come from Wilson et al. 2019 (APOGEE spectrographs) and US Conec 2022; the 46 m length is the APOGEE design value, and the length at du Pont may differ. BOSS numbers come from the APO SDSS BOSS page (Smee et al. 2013).'},
+  x:'The APOGEE fibers leave the FPS through a gang connector that joins all of them at once: ten MTP connectors, each a ferrule with 32 positions of which 30 carry fibers, for 300 fibers: 298 science fibers plus 2 that carry light from the Fabry-Pérot interferometer (FPI) used for calibration. About 46 m of fiber run down to the APOGEE spectrograph on the first floor of the du Pont building, which works cold and in vacuum: the fibers enter its cryostat through sealed feedthroughs and line up on a pseudo-slit; a VPH grating disperses the light onto three infrared detectors. The BOSS spectrograph is mounted on the telescope next to the FPS; its fibers end on a slithead, where 500 fiber ends form the slit. A collimator sends the light to a dichroic that splits it near 600 nm into a blue and a red camera, each with a 4K × 4K CCD.',
+  f:[['APOGEE connector','gang connector, 10 MTPs × 30 fibers'],['APOGEE fibers','298 science + 2 FPI'],['APOGEE location','first floor of the du Pont building, ≈ 46 m of fiber'],['BOSS location','on the telescope, next to the FPS'],['APOGEE detectors','3 H2RG, 2048 × 2048, 18 µm pixels'],['APOGEE grating','VPH, ≈ 1,009 lines/mm'],['BOSS fibers','500 on one slithead'],['BOSS split','dichroic ≈ 600 nm'],['BOSS cameras','blue ≈ 360–635 nm, red ≈ 565–1000 nm; 4K × 4K CCDs, 15 µm']],
+  n:'The layout is schematic and not to scale. APOGEE numbers come from Wilson et al. 2019 (APOGEE spectrographs) and US Conec 2022; the 46 m length, the 2 FPI fibers and the location of both spectrographs were confirmed by the du Pont team. BOSS numbers come from the APO SDSS BOSS page (Smee et al. 2013).'},
  {t:'Dispersing the light',c:'The spectrographs spread the light by color across the detectors.',
   x:'The fibers are lined up along a slit. A diffraction grating spreads the light and each fiber leaves a trace on the detector: color along one direction, fiber number along the other. The bright horizontal lines are emission from the night sky.',
   f:[['BOSS','≈ 360–1040 nm, R ≈ 2000, 2 arms'],['APOGEE','1.51–1.70 µm (H band), R ≈ 22,500'],['APOGEE detectors','3 infrared chips']],
@@ -577,13 +577,13 @@ const SC=[
   half(425-gap/2,'cable side',0);half(455+gap/2,'spectrograph side',1);
   if(t>.27&&t<.3){X.fillStyle=`rgba(255,240,200,${1-seg(.27,.3)})`;X.beginPath();X.arc(455,200,40,0,7);X.fill()}
   L('gang connector',455,148,{s:18,a:'center',c:'#ffb0b4'});
-  if(z>2.5){L('10 MTP connectors per side',455,262,{s:15,a:'center',c:'#ffb0b4'});L('each MTP: 4 × 8 = 32 positions, 30 fibers',455,280,{s:15,a:'center',c:'#c9cfdc'})}
+  if(z>2.5){L('10 MTP connectors per side',455,262,{s:15,a:'center',c:'#ffb0b4'});L('each MTP: 4 × 8 = 32 positions, 30 fibers',455,280,{s:15,a:'center',c:'#c9cfdc'});L('300 = 298 science fibers + 2 FPI calibration fibers',455,298,{s:15,a:'center',c:'#ffd166'})}
   L('≈ 46 m of fiber',800,185,{s:18,a:'center',c:'#ffb0b4'});
   pulses(PA1,'#ffb0b4',1.2,t<.62||t>.86?1:.35);pulses(PA2,'#ffb0b4',1,t>.28&&(t<.62||t>.86)?1:t>.28?.35:0);
   // ---------- APOGEE cryostat
   const C0=1135,C1=75,CW=420,CH=290;X.fillStyle='#10131f';X.strokeStyle='#8fb7ff';X.lineWidth=lw(3);X.beginPath();X.roundRect?X.roundRect(C0,C1,CW,CH,22):X.rect(C0,C1,CW,CH);X.fill();X.stroke();
   X.strokeStyle='rgba(143,183,255,.35)';X.lineWidth=lw(1.5);X.beginPath();X.roundRect?X.roundRect(C0+10,C1+10,CW-20,CH-20,16):X.rect(C0+10,C1+10,CW-20,CH-20);X.stroke();
-  L('APOGEE-South cryostat',C0+CW/2,C1-26,{s:20,w:600,a:'center',c:'#ffb0b4'});L('cooled with liquid nitrogen, in vacuum',C0+CW/2,C1-8,{s:15,a:'center',c:'#8fb7ff'});
+  L('APOGEE-South cryostat',C0+CW/2,C1-26,{s:20,w:600,a:'center',c:'#ffb0b4'});L('first floor of the du Pont building · cooled with liquid nitrogen, in vacuum',C0+CW/2,C1-8,{s:14,a:'center',c:'#8fb7ff'});
   X.fillStyle='#5b6478';X.fillRect(C0-6,205,16,20);L('sealed feedthrough',C0+2,245,{s:12,a:'center',c:'#c9cfdc'});
   // pseudo-slit made of 10 v-groove blocks
   for(let b=0;b<10;b++){const y=C1+40+b*21;X.fillStyle='#4a2730';X.fillRect(C0+30,y,10,18);for(let f=0;f<6;f++){X.fillStyle='#ff8a93';X.fillRect(C0+40,y+1.5+f*2.8,1.6,1.4)}}
@@ -603,7 +603,7 @@ const SC=[
   const PB=[[180,478],[300,640],[480,720],[600,720]];line(PB,'#1e4c80',7);pulses(PB,'#a9d4ff',1.2,t>.56||t<.1?1:.35);
   const sx=610,sy=720;X.fillStyle='#14233b';X.beginPath();X.moveTo(sx-10,sy-60);X.quadraticCurveTo(sx+8,sy,sx-10,sy+60);X.lineTo(sx-22,sy+60);X.quadraticCurveTo(sx-4,sy,sx-22,sy-60);X.fill();
   for(let i=0;i<40;i++){const u=i/39,y=sy-56+u*112,x=sx-10+8*(1-(2*u-1)**2)*1+1;X.fillStyle=t>.6?'#e8f2ff':'#6fb0ff';X.beginPath();X.arc(x,y,1.1,0,7);X.fill()}
-  L('slithead',sx-10,sy+82,{s:16,a:'center',c:'#a9d4ff'});if(z>2)L('500 fiber ends in one curved line (40 drawn)',sx-10,sy+100,{s:12,a:'center',c:'#c9cfdc'});
+  L('slithead',sx-10,sy+82,{s:16,a:'center',c:'#a9d4ff'});L('BOSS is mounted on the telescope, next to the FPS',820,860,{s:16,a:'center',c:'#a9d4ff'});if(z>2)L('500 fiber ends in one curved line (40 drawn)',sx-10,sy+100,{s:12,a:'center',c:'#c9cfdc'});
   const colx=840,dx=1000,dy=720,wb=seg(.63,.68),sp=seg(.72,.78);
   X.strokeStyle='#c9cfdc';X.lineWidth=lw(4);X.beginPath();X.arc(colx+170,sy,180,Math.PI*.92,Math.PI*1.08);X.stroke();L('collimator',colx,sy+82,{s:16,a:'center',c:'#a9d4ff'});
   if(wb>0){const g=X.createLinearGradient(sx,0,dx,0);g.addColorStop(0,'rgba(255,255,255,.0)');g.addColorStop(.3,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,.6)');X.fillStyle=g;X.globalAlpha=wb;
@@ -619,7 +619,7 @@ const SC=[
   camBox(dx-75,dy-345,'#6fb0ff','blue camera','≈ 360–635 nm',1);camBox(dx+258,dy-60,'#ff8a74','red camera','≈ 565–1000 nm',0);
   X.restore();
   if(z<1.2)txt('schematic, not to scale',W-30,H-24,{s:16,a:'right',c:'#5d6a85'});
-  banner([[0,'Every robot sends its light down two fiber cables'],[.07,'At the FPS: 298 APOGEE fibers and 500 BOSS fibers'],[.17,'APOGEE: a gang connector mates 300 fibers at once'],[.31,'About 46 m of fiber to the APOGEE spectrograph'],[.4,'Through a sealed wall into the cold: slit → grating → 3 detectors'],[.56,'BOSS: the fibers end on a curved slithead'],[.68,'A collimator sends the light to a dichroic'],[.74,'Blue is reflected, red passes through'],[.8,'Two cameras record the blue and red halves'],[.88,'Both spectrographs record during the whole exposure']],t);
+  banner([[0,'Every robot sends its light down two fiber cables'],[.07,'At the FPS: 298 APOGEE fibers and 500 BOSS fibers'],[.17,'APOGEE: a gang connector mates 300 fibers at once'],[.31,'About 46 m of fiber down to APOGEE, on the first floor'],[.4,'Through a sealed wall into the cold: slit → grating → 3 detectors'],[.56,'BOSS rides on the telescope: the fibers end on its slithead'],[.68,'A collimator sends the light to a dichroic'],[.74,'Blue is reflected, red passes through'],[.8,'Two cameras record the blue and red halves'],[.88,'Both spectrographs record during the whole exposure']],t);
  },
  function dispersar(t){
   bg();const ex=cl(t/.9),mins=Math.round(ex*15);
@@ -799,13 +799,13 @@ function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This bro
  setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
  const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
  const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v33.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v34.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
  r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
 function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
 $('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('P. Vera · v33 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('P. Vera · v34 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -815,7 +815,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by P. Vera · v33','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by P. Vera · v34','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

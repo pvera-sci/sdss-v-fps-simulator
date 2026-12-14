@@ -117,7 +117,7 @@ const S=[
   x:'Each fiber lands on just one or two FVC pixels, but by fitting the shape of the spot its center is found with an error below 3 µm, about forty times finer than a pixel. Without the camera, the robots land within 50 µm of the commanded spot. With the FVC corrections they must end up within 5 µm.',
   f:[['Blind accuracy','< 50 µm'],['FVC measurement','< 3 µm RMS'],['Requirement after correction','5 µm'],['Fiber-to-target goal','≤ 12 µm'],['Fiber core','120 µm']],
   n:'The number of iterations and the intermediate value (15 µm) are illustrative. The starting value, the measurement precision and the requirement come from the papers.'},
- {t:'Why 5 µm?',c:'The requirement is the largest allowed offset between the fiber center and the star: at 5 µm almost no light is lost.',
+ {t:'Why 5 µm?',d:30,c:'The requirement is the largest allowed offset between the fiber center and the star: at 5 µm almost no light is lost.',
   x:'"A 5 µm requirement" means that, after the FVC corrections, the center of each fiber may be no more than 5 µm from the point where the star should land. Why so strict? The star image is a blur (because of seeing) roughly the size of the fiber. If the fiber is off-center, part of that blur falls outside the core and the light is lost. With a 5 µm error less than 1% is lost; with the 50 µm of an uncorrected robot, more than a third would be lost.',
   f:[['5 µm error (requirement)','≈ 99.6% of the light'],['25 µm error','≈ 90%'],['50 µm error (no FVC)','≈ 64%'],['Assumed seeing','1″ ≈ 91 µm at the focal plane']],
   n:'Percentages computed for a star with a Gaussian 1″ FWHM profile on a 120 µm core, relative to a perfectly centered fiber. It is a simple model that ignores diffraction and guiding errors.'},
@@ -209,7 +209,7 @@ function drawRobots(cx,cy,s,o){
  }
  for(const f of fids){X.fillStyle=metro?'#fff':'#c9cfdc';if(metro){X.shadowColor='#fff';X.shadowBlur=12}X.fillRect(cx+f.x*s-3,cy+f.y*s-3,6,6);X.shadowBlur=0}
 }
-function legend(x,y,items){let xx=x;for(const [c,l] of items){X.fillStyle=c;X.beginPath();X.arc(xx+8,y-8,8,0,7);X.fill();txt(l,xx+24,y,{s:22,c:'#c9cfdc'});X.font='22px Literata';xx+=X.measureText(l).width+60}}
+function legend(x,y,items){let xx=x;for(const [c,l] of items){X.fillStyle=c;X.beginPath();X.arc(xx+8,y-8,8,0,7);X.fill();txt(l,xx+24,y,{s:22,c:'#c9cfdc'});xx+=X.measureText(l).width+60}}
 // escenas
 // guide-camera star fields (illustrative), own RNG so the rest of the drawing is unchanged
 const grnd=(()=>{let q=99;return()=>{q=(q*16807)%2147483647;return q/2147483647}})();
@@ -233,11 +233,17 @@ function drawIndex(x,y,w,h,k){X.fillStyle='rgba(8,11,20,.9)';X.fillRect(x,y,w,h)
  if(k<1){const j=Math.floor(k*14),hx=px+((j*37)%10)/10*pw*.8+pw*.1,hy=py+((j*53)%7)/7*ph*.8+ph*.1;X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(hx-40,hy-40,80,80);txt('searching…',x+w/2,y+h-50,{s:22,a:'center',c:'#ffd166'})}
  else{X.strokeStyle='#ffd166';X.lineWidth=3;X.beginPath();[0,1,2,3,0,2,1,3].forEach((j,i)=>{i%2?X.lineTo(...Q[j]):X.moveTo(...Q[j])});X.stroke();txt('match! the field is identified',x+w/2,y+h-50,{s:22,w:600,a:'center',c:'#b6ff9e'})}
  txt('quad code ≈ (0.31, 0.72, 0.44, 0.58)',x+w/2,y+h-18,{s:18,a:'center',c:'#9aa1b2'})}
+// fraction of a Gaussian star (1" FWHM = 91 µm) inside a 120 µm core at a given offset, relative to centered
+const EE5=(()=>{const sg=38.8,R=60,tab=[];const f=d=>{let s=0;for(let x=-R;x<=R;x+=2)for(let y=-R;y<=R;y+=2)if(x*x+y*y<=R*R)s+=Math.exp(-((x-d)**2+y*y)/(2*sg*sg));return s};const f0=f(0);for(let d=0;d<=80;d++)tab.push(100*f(d)/f0);return d=>{const i=Math.min(79,Math.floor(d)),k=d-i;return lerp(tab[i],tab[i+1],k)}})();
+// Real spectra: if data/spectra.json exists next to the page (see tools/make_spectra_json.py), stage 13 shows them
+let REAL={};try{fetch('data/spectra.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j)REAL=j}).catch(()=>{})}catch(_){}
+function realF(sp,x0,x1){if(!sp.n){const f=sp.flux.filter(Number.isFinite).slice().sort((a,b)=>a-b);sp.n=[f[Math.floor(f.length*.01)],f[Math.floor(f.length*.995)]]}
+ return u=>{const l=x0+u*(x1-x0),L=sp.lam;if(l<L[0]||l>L[L.length-1])return NaN;let a=0,b=L.length-1;while(b-a>1){const m=(a+b)>>1;L[m]<l?a=m:b=m}const v=lerp(sp.flux[a],sp.flux[b],(l-L[a])/((L[b]-L[a])||1));return Number.isFinite(v)?cl((v-sp.n[0])/(sp.n[1]-sp.n[0])*.95,0,1):NaN}}
 function banner(C,t){let ci=0;for(let i=0;i<C.length;i++)if(t>=C[i][0])ci=i;const ca=cl((t-C[ci][0])/.02);
  X.globalAlpha=ca;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(30,24,900,58);txt(`${ci+1}. ${C[ci][1]}`,48,64,{s:28,w:600,c:ci==C.length-1?'#b6ff9e':'#e8eaf0'});X.globalAlpha=1}
 const SC=[
  function campo(t){
-  bg();const z=lerp(70,330,ease(cl(t/.45))),cx=W/2,cy=H/2;
+  bg();const z=lerp(120,330,ease(cl(t/.45))),cx=W/2,cy=H/2;
   for(const s of stars){const x=cx+s.x*z,y=cy+s.y*z;if(x<0||x>W||y<0||y>H)continue;const r=.6+s.m*2.6*Math.sqrt(z/120);X.fillStyle=s.c<.3?'#ffd9b0':s.c<.6?'#fff':'#cfe0ff';X.globalAlpha=.35+s.m*.65;X.beginPath();X.arc(x,y,r,0,7);X.fill()}
   X.globalAlpha=1;for(const g of gals){const x=cx+g.x*z,y=cy+g.y*z;X.save();X.translate(x,y);X.rotate(g.a);X.fillStyle='rgba(220,200,255,.25)';X.beginPath();X.ellipse(0,0,g.s*z,g.s*z*.4,0,0,7);X.fill();X.restore()}
   const R=315/329*z;X.strokeStyle='#ff5a66';X.lineWidth=3;hexPath(cx,cy,R*1.03);X.stroke();
@@ -390,19 +396,39 @@ const SC=[
   if(z>.3)txt('error drawn ~40× larger so it can be seen',40,H-30,{s:20,c:'#9aa1b2'});
  },
  function porque(t){
-  bg();const u=1.6,sg=38.8*u,ds=[0,5,25,50],pc=[100,99.6,90,64],cy=400;
-  txt('The star stays put; the fiber is slightly off. How much light still gets in?',W/2,90,{s:28,a:'center',w:600});
-  ds.forEach((d,i)=>{const a=cl((t-.05-i*.18)/.12);if(!a)return;X.globalAlpha=a;const cx=230+i*380;
-   const g=X.createRadialGradient(cx,cy,0,cx,cy,3*sg);g.addColorStop(0,'rgba(255,236,190,.95)');g.addColorStop(.33,'rgba(255,214,150,.5)');g.addColorStop(.66,'rgba(255,200,130,.1)');g.addColorStop(1,'rgba(255,200,130,0)');
-   X.fillStyle=g;X.beginPath();X.arc(cx,cy,3*sg,0,7);X.fill();
-   const fx=cx+d*u;X.strokeStyle=i==1?'#b6ff9e':i==3?'#ff5a66':'#4ea8ff';X.lineWidth=4;X.beginPath();X.arc(fx,cy,60*u,0,7);X.stroke();
-   X.fillStyle='#fff';X.beginPath();X.arc(cx,cy,4,0,7);X.fill();
-   if(d){X.strokeStyle='#fff';X.lineWidth=2;X.beginPath();X.moveTo(cx,cy+130);X.lineTo(fx,cy+130);X.stroke();X.beginPath();X.moveTo(cx,cy+122);X.lineTo(cx,cy+138);X.moveTo(fx,cy+122);X.lineTo(fx,cy+138);X.stroke()}
-   txt(d?`${d} µm offset`:'centered fiber',cx,cy+175,{s:26,a:'center'});
-   txt(i==1?'the requirement':i==3?'uncorrected robot':i==2?'':'',cx,cy+207,{s:22,a:'center',c:i==1?'#b6ff9e':'#ff8a93'});
-   X.fillStyle='#1d2433';X.fillRect(cx-150,cy+240,300,22);X.fillStyle=i==3?'#ff5a66':i==1?'#b6ff9e':'#4ea8ff';X.fillRect(cx-150,cy+240,300*pc[i]/100,22);
-   txt(`${pc[i]}%`,cx,cy+305,{s:40,a:'center',w:600});X.globalAlpha=1});
-  txt('light captured relative to a centered fiber · 1″ seeing · 120 µm core',W/2,H-40,{s:20,a:'center',c:'#9aa1b2'});
+  bg();const K=[[0,0],[.08,0],[.16,5],[.21,5],[.3,25],[.35,25],[.45,50],[.57,50],[.66,15],[.72,15],[.81,5],[1,5]];
+  let d=0;for(let i=0;i<K.length-1;i++)if(t>=K[i][0]&&t<=K[i+1][0]){d=lerp(K[i][1],K[i+1][1],ease((t-K[i][0])/(K[i+1][0]-K[i][0])||0))}
+  const pct=EE5(d),u=3.1,cx=470,cy=480,R=60*u,sg=38.8*u,fx=cx+d*u;
+  // the star image (seeing blur) stays put
+  const g=X.createRadialGradient(cx,cy,0,cx,cy,3*sg);g.addColorStop(0,'rgba(255,238,195,1)');g.addColorStop(.33,'rgba(255,216,150,.55)');g.addColorStop(.66,'rgba(255,200,130,.12)');g.addColorStop(1,'rgba(255,200,130,0)');
+  X.fillStyle=g;X.beginPath();X.arc(cx,cy,3*sg,0,7);X.fill();
+  // light outside the core is lost: dim it
+  X.beginPath();X.arc(cx,cy,3*sg,0,Math.PI*2);X.moveTo(fx+R,cy);X.arc(fx,cy,R,0,Math.PI*2,true);{const dg=X.createRadialGradient(cx,cy,0,cx,cy,3*sg);dg.addColorStop(0,'rgba(5,7,13,.62)');dg.addColorStop(.6,'rgba(5,7,13,.45)');dg.addColorStop(1,'rgba(5,7,13,0)');X.fillStyle=dg;}X.fill('evenodd');
+  const ok=d<=5.5,col=ok?'#b6ff9e':d<30?'#ffd166':'#ff5a66';
+  X.strokeStyle=col;X.lineWidth=5;X.beginPath();X.arc(fx,cy,R,0,7);X.stroke();
+  X.fillStyle='#fff';X.beginPath();X.arc(cx,cy,5,0,7);X.fill();X.strokeStyle=col;X.lineWidth=2;X.beginPath();X.moveTo(fx-12,cy);X.lineTo(fx+12,cy);X.moveTo(fx,cy-12);X.lineTo(fx,cy+12);X.stroke();
+  txt('star',cx-22,cy-22,{s:18,a:'right',c:'#ffe9b8'});txt('fiber core: 120 µm',fx,cy-R-18,{s:22,a:'center',c:col});
+  // offset ruler
+  X.strokeStyle='#fff';X.lineWidth=2;const ry=cy+R+50;X.beginPath();X.moveTo(cx,ry-10);X.lineTo(cx,ry+10);X.moveTo(fx,ry-10);X.lineTo(fx,ry+10);X.moveTo(cx,ry);X.lineTo(fx,ry);X.stroke();
+  txt(`offset ${d.toFixed(d<10?1:0)} µm`,Math.max(cx,fx)+16,ry+8,{s:26,w:600});
+  if(d>.5)txt(`= ${(d/50*.5).toFixed(2)}″ on the sky`,Math.max(cx,fx)+16,ry+40,{s:20,c:'#9aa1b2'});
+  // the FVC steps in
+  if(t>.57&&t<.84){const a=cl((t-.57)/.03)*cl((.84-t)/.03);X.globalAlpha=a;X.fillStyle='#2a3142';X.fillRect(140,150,150,56);X.fillStyle='#9fd3ff';X.beginPath();X.arc(140,178,14,0,7);X.fill();txt('FVC',215,188,{s:24,w:600,a:'center'});
+   if((t>.58&&t<.6)||(t>.72&&t<.74)){X.fillStyle='rgba(255,255,255,.18)';X.fillRect(0,0,W,H)}txt(t<.72?'measure → correct':'measure again → correct again',305,188,{s:22,c:'#9fd3ff'});X.globalAlpha=1}
+  // right: light curve with a live dot
+  const gx=930,gy=170,gw=600,gh=330,xd=v=>gx+v/60*gw,yp=v=>gy+gh-(v-50)/50*gh;
+  X.strokeStyle='#3a4256';X.lineWidth=1.5;X.strokeRect(gx,gy,gw,gh);txt('light captured vs. offset',gx,gy-16,{s:22,c:'#c9cfdc'});
+  for(const v of[0,10,20,30,40,50,60]){txt(v,xd(v),gy+gh+24,{s:16,a:'center',c:'#9aa1b2'})}txt('offset (µm)',gx+gw,gy+gh+50,{s:18,a:'right',c:'#9aa1b2'});
+  for(const v of[50,75,100]){txt(v+'%',gx-8,yp(v)+6,{s:16,a:'right',c:'#9aa1b2'})}
+  X.strokeStyle='#ffd166';X.lineWidth=3;X.beginPath();for(let v=0;v<=60;v+=.5){const x=xd(v),y=yp(EE5(v));v?X.lineTo(x,y):X.moveTo(x,y)}X.stroke();
+  for(const [v,l,c] of [[5,'5 µm: requirement','#b6ff9e'],[25,'25 µm','#ffd166'],[50,'50 µm: no FVC','#ff8a93']]){X.strokeStyle=c;X.setLineDash([4,5]);X.lineWidth=1.5;X.beginPath();X.moveTo(xd(v),gy);X.lineTo(xd(v),gy+gh);X.stroke();X.setLineDash([]);txt(l,xd(v)+6,gy+22+(v==25?24:0),{s:16,c})}
+  X.fillStyle=col;X.beginPath();X.arc(xd(d),yp(pct),10,0,7);X.fill();X.strokeStyle='#fff';X.lineWidth=2;X.stroke();
+  // big live readout
+  txt('light into the fiber',gx,600,{s:22,c:'#c9cfdc'});txt(`${pct.toFixed(1)}%`,gx,680,{s:72,w:600,c:col});
+  X.fillStyle='#1d2433';X.fillRect(gx,710,gw,26);X.fillStyle=col;X.fillRect(gx,710,gw*pct/100,26);
+  txt(`lost: ${(100-pct).toFixed(1)}%`,gx+gw,680,{s:26,a:'right',c:'#9aa1b2'});
+  txt('1″ seeing (Gaussian) · 120 µm core · relative to a centered fiber',gx,780,{s:18,c:'#9aa1b2'});
+  banner([[0,'A perfectly centered fiber catches the most light'],[.08,'5 µm off: almost nothing is lost'],[.21,'25 µm off: one tenth of the light is lost'],[.35,'50 µm off, a robot without FVC: over a third lost'],[.57,'The FVC measures the offset and corrects it'],[.81,'Back within 5 µm: 99.6% of the light. That is why 5 µm']],t);
  },
  function escala(t){
   bg();const u=3,cx=420,cy=430;const a1=cl(t/.15),a2=cl((t-.2)/.15),a3=cl((t-.4)/.15),a4=cl((t-.6)/.2);
@@ -435,11 +461,11 @@ const SC=[
   // thumbnails of the six star fields
   const big=ease(seg(.2,.25)),th=(1-big);
   const box=k=>{const c=k%3,r=Math.floor(k/3);let x=640+c*305,y=140+r*305,w=280;if(k==0){x=lerp(x,620,big);y=lerp(y,140,big);w=lerp(w,520,big)}return[x,y,w]};
-  const fieldA=t<.64?ease(seg(.07,.12)):1-ease(seg(.64,.67));
+  const fieldA=t<.64?ease(seg(.02,.07)):1-ease(seg(.64,.67));
   if(fieldA>0)for(let k=0;k<6;k++){if(k&&th<=0)continue;const [x,y,w]=box(k);X.globalAlpha=fieldA*(k?th:1);
-   const exp=ease(seg(.1+k*.012,.17+k*.012));drawField(k,x,y,w,exp,k?{}:{det:seg(.26,.34),quad:seg(.37,.42),gaia:seg(.52,.56),off:off(0)});
+   const exp=ease(seg(.05+k*.012,.12+k*.012));drawField(k,x,y,w,exp,k?{}:{det:seg(.26,.34),quad:seg(.37,.42),gaia:seg(.52,.56),off:off(0)});
    txt(`GFA ${k+1}`,x+8,y+24,{s:18,c:'#ffd166'});X.globalAlpha=1;
-   if(t<.2&&t>.08){const [gx,gy]=gp[k];X.strokeStyle='rgba(255,209,102,.25)';X.lineWidth=1;X.beginPath();X.moveTo(gx,gy);X.lineTo(x,y+w/2);X.stroke()}}
+   if(t<.2&&t>.03){const [gx,gy]=gp[k];X.strokeStyle='rgba(255,209,102,.25)';X.lineWidth=1;X.beginPath();X.moveTo(gx,gy);X.lineTo(x,y+w/2);X.stroke()}}
   if(t>.13&&t<.2)txt('each camera sees a small patch of real sky around the field',640,770,{s:22,c:'#c9cfdc'});
   // source extraction readout
   if(t>.26&&t<.64){const n=Math.round(GF[0].length*cl(seg(.26,.34)));txt(`stars found: ${Math.min(n,GF[0].length)}`,620,700,{s:24,w:600,c:'#4ea8ff'});txt('sep keeps the 50 brightest at most; each center is fitted',620,732,{s:20,c:'#c9cfdc'})}
@@ -468,7 +494,7 @@ const SC=[
    X.strokeStyle='#4ea8ff';X.lineWidth=3;X.beginPath();X.arc(fx,fy,R,0,7);X.stroke();txt('fiber core (120 µm)',fx+R+24,fy-8,{s:20,c:'#4ea8ff'});txt('star image',fx+R+24,fy+22,{s:20,c:'#ffe9b8'});
    txt(gn<3?'telescope and rotator nudged after each exposure':'stars stay in their fibers for the whole ≈ 15 min',1100,fy+4,{s:22,c:gn<3?'#ffd166':'#b6ff9e'});X.globalAlpha=1}
   // step captions
-  const C=[[0,'Six guide cameras (GFA) sit around the robots'],[.07,'Each one photographs a patch of sky: a star field'],[.2,'Let\'s follow GFA 1'],[.26,'Source extraction: find every star and its center'],[.36,'Astrometry: recognize the star pattern (astrometry.net)'],[.52,'Compare with Gaia: the exact sky position of each star'],[.6,'Every camera gives an offset arrow'],[.66,'Together they give shift, rotation and scale'],[.78,'Correct the telescope and rotator, then repeat'],[.9,'Guiding keeps every star on its fiber']];
+  const C=[[0,'Six guide cameras (GFA) sit around the robots'],[.03,'Each one photographs a patch of sky: a star field'],[.2,'Let\'s follow GFA 1'],[.26,'Source extraction: find every star and its center'],[.36,'Astrometry: recognize the star pattern (astrometry.net)'],[.52,'Compare with Gaia: the exact sky position of each star'],[.6,'Every camera gives an offset arrow'],[.66,'Together they give shift, rotation and scale'],[.78,'Correct the telescope and rotator, then repeat'],[.9,'Guiding keeps every star on its fiber']];
   let ci=0;for(let i=0;i<C.length;i++)if(t>=C[i][0])ci=i;const ca=cl((t-C[ci][0])/.02);
   X.globalAlpha=ca;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(30,24,900,58);txt(`${ci+1}. ${C[ci][1]}`,48,64,{s:28,w:600,c:ci==C.length-1?'#b6ff9e':'#e8eaf0'});X.globalAlpha=1;
   if(t>.36&&t<.66)txt('cherno software · offsets drawn larger so they can be seen',40,H-30,{s:20,c:'#9aa1b2'});
@@ -542,7 +568,7 @@ const SC=[
     v=arcA>0?lerp(ov+sv,arc(l)*1.4,arcA):ov+sv;const r=Math.round(lerp(90,255,p)),b=Math.round(lerp(255,90,p));X.fillStyle=`rgba(${r},190,${b},${cl(v*.8)})`;X.fillRect(tx(i,p)-2,iy+k,5,4)}
   if(clean<1){X.strokeStyle=`rgba(255,255,255,${1-clean})`;X.lineWidth=2;for(let j=0;j<9;j++){const x=ix+((j*137)%iw),y=iy+((j*251)%ih);X.beginPath();X.moveTo(x,y);X.lineTo(x+8+j%3*5,y+5);X.stroke()}}
   X.restore();X.strokeStyle='#4ea8ff';X.lineWidth=2;X.strokeRect(ix,iy,iw,ih);
-  txt(arcA>.5?'arc-lamp frame (same detector)':'BOSS raw frame: one column per fiber',ix,iy-14,{s:20,c:'#a9d4ff'});txt('wavelength ↓',ix+iw+8,iy+ih,{s:18,c:'#9aa1b2'});
+  txt(arcA>.5?'arc-lamp frame (same detector)':'BOSS raw frame (40 of 500 fibers shown)',ix,iy-14,{s:20,c:'#a9d4ff'});txt('wavelength ↓',ix+iw+8,iy+ih,{s:18,c:'#9aa1b2'});
   if(t<.1)txt('cosmic rays, detector offset and noise',ix,iy+ih+34,{s:20,c:'#ff8a93'});
   // the extraction box on our fiber
   const ex=seg(.22,.36);if(t>.2){X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();for(let k=0;k<=ih;k+=10){const x=tx(hero,k/ih);k?X.lineTo(x-9,iy+k):X.moveTo(x-9,iy+k)}X.stroke();X.beginPath();for(let k=0;k<=ih;k+=10){const x=tx(hero,k/ih);k?X.lineTo(x+9,iy+k):X.moveTo(x+9,iy+k)}X.stroke();
@@ -557,6 +583,7 @@ const SC=[
   txt(wl<.5?'pixel →':'wavelength (nm) →',px+pw,py+ph+(wl<.5?28:54),{s:20,a:'right',c:'#9aa1b2'});
   if(wl>.5){for(const v of[400,500,600,700,800,900]){const x=px+(v-360)/680*pw;X.fillStyle='#3a4256';X.fillRect(x,py+ph,1,8);txt(v,x,py+ph+28,{s:16,a:'center',c:'#9aa1b2'})}}
   txt(fl>.5?'flux (calibrated)':'counts',px,py-14,{s:20,c:'#c9cfdc'});
+  if(t<.22)txt('the spectrum of one fiber will be built here',px+pw/2,py+ph/2,{s:22,a:'center',c:'#5d6a85'});
   // lower right panel changes with the step
   const lx=650,ly=600,lw=880,lh=210;
   if(t>.38&&t<.58){const a=ease(seg(.38,.41))*(1-ease(seg(.55,.58)));X.globalAlpha=a;X.strokeStyle='#3a4256';X.strokeRect(lx,ly,lw,lh);
@@ -567,15 +594,16 @@ const SC=[
    txt('instrument response, measured on standard stars (F-type) observed at the same time',lx,ly-12,{s:20,c:'#ff8a93'});X.globalAlpha=1}
   if(t>.86){const a=ease(seg(.86,.9));X.globalAlpha=a;for(const [c,nm,dy] of [[387.2,'C IV',0],[477.2,'C III]',0],[699.5,'Mg II',0]]){const x=px+(c-360)/680*pw;X.strokeStyle='#c39bff';X.setLineDash([4,4]);X.beginPath();X.moveTo(x,py+20);X.lineTo(x,py+ph);X.stroke();X.setLineDash([]);txt(nm,x+6,py+40,{s:20,c:'#c39bff'})}
    txt('redshift fit: z ≈ 1.5 (lines at 1 + z = 2.5× their lab wavelength)',lx,ly+40,{s:24,w:600,c:'#e8eaf0'});txt('pipelines: idlspec2d (BOSS) · apogee_drp (APOGEE), one spectrum per fiber, 500 per field',lx,ly+80,{s:20,c:'#c9cfdc'});X.globalAlpha=1}
-  banner([[0,'The raw image: 500 traces, sky lines, cosmic rays'],[.1,'Remove detector offset, cosmic rays and pixel differences'],[.2,'Trace one fiber and add up its light row by row'],[.38,'Wavelength calibration with an arc lamp'],[.55,'Subtract the glow of the night sky'],[.7,'Flux calibration with standard stars'],[.86,'A calibrated spectrum: the quasar at z ≈ 1.5']],t);
+  banner([[0,'The raw image: one trace per fiber, sky lines, cosmic rays'],[.1,'Remove detector offset, cosmic rays and pixel differences'],[.2,'Trace one fiber and add up its light row by row'],[.38,'Wavelength calibration with an arc lamp'],[.55,'Subtract the glow of the night sky'],[.7,'Flux calibration with standard stars'],[.86,'A calibrated spectrum: the quasar at z ≈ 1.5']],t);
  },
  function datos(t){
   bg();const k=cl(t/.7);
   const plot=(x,y,w,h,f,c,lab,l0,l1)=>{X.strokeStyle='#3a4256';X.lineWidth=1.5;X.strokeRect(x,y,w,h);X.strokeStyle=c;X.lineWidth=2;X.beginPath();let pen=0;for(let i=0;i<=w*k;i++){const v=f(i/w);if(isNaN(v)){pen=0;continue}const yy=y+h-v*h*.85-h*.05;pen?X.lineTo(x+i,yy):X.moveTo(x+i,yy);pen=1}X.stroke();txt(lab,x,y-14,{s:24,c});txt(l0,x,y+h+28,{s:20,c:'#9aa1b2'});txt(l1,x+w,y+h+28,{s:20,a:'right',c:'#9aa1b2'})};
   const lines=[[.06,.03],[.035,.02],[.17,.03],[.22,.035],[.29,.04],[.43,.03],[.47,.025],[.73,.015],[.75,.015]];
-  plot(80,120,1440,280,u=>{const l=360+u*680;let v=.28*(l/600)**-.9;for(const [c,A,w] of [[387.2,.55,6],[477.2,.25,7],[699.5,.4,9]])v+=A*Math.exp(-(((l-c)/w)**2));return cl(v+.012*Math.sin(u*1300)+.008*Math.sin(u*517))},'#c39bff','BOSS: the quasar (z ≈ 1.5), synthetic spectrum. Broad, redshifted emission lines','360 nm','1040 nm');
-  if(k>.45){txt('C IV',80+(387.2-360)/680*1440,150,{s:20,a:'center',c:'#c39bff'});txt('C III]',80+(477.2-360)/680*1440,215,{s:20,a:'center',c:'#c39bff'})}if(k>.5)txt('Mg II',80+(699.5-360)/680*1440,190,{s:20,a:'center',c:'#c39bff'});
-  plot(80,520,1440,220,u=>{const gap=(u>.36&&u<.39)||(u>.69&&u<.72);if(gap)return NaN;let v=.92;for(let j=0;j<70;j++){const c=(j*0.6180339)%1,d=.2+.6*((j*0.37)%1);v-=d*.35*Math.exp(-(((u-c)/.0018)**2))}return v+.008*Math.sin(u*2000)},'#ffd166','APOGEE: the red giant, synthetic normalized spectrum (Fe, OH, CO… lines)','1.51 µm','1.70 µm');
+  const RB=REAL.boss,RA=REAL.apogee;
+  plot(80,120,1440,280,RB?realF(RB,360,1040):u=>{const l=360+u*680;let v=.28*(l/600)**-.9;for(const [c,A,w] of [[387.2,.55,6],[477.2,.25,7],[699.5,.4,9]])v+=A*Math.exp(-(((l-c)/w)**2));return cl(v+.012*Math.sin(u*1300)+.008*Math.sin(u*517))},'#c39bff',RB?`BOSS: ${RB.name} · real SDSS DR19 spectrum`:'BOSS: the quasar (z ≈ 1.5), synthetic spectrum. Broad, redshifted emission lines','360 nm','1040 nm');
+  if(!RB&&k>.45){txt('C IV',80+(387.2-360)/680*1440,150,{s:20,a:'center',c:'#c39bff'});txt('C III]',80+(477.2-360)/680*1440,215,{s:20,a:'center',c:'#c39bff'})}if(!RB&&k>.5)txt('Mg II',80+(699.5-360)/680*1440,190,{s:20,a:'center',c:'#c39bff'});
+  plot(80,520,1440,220,RA?realF(RA,1.51,1.70):u=>{const gap=(u>.36&&u<.39)||(u>.69&&u<.72);if(gap)return NaN;let v=.92;for(let j=0;j<70;j++){const c=(j*0.6180339)%1,d=.2+.6*((j*0.37)%1);v-=d*.35*Math.exp(-(((u-c)/.0018)**2))}return v+.008*Math.sin(u*2000)},'#ffd166',RA?`APOGEE: ${RA.name} · real SDSS DR19 spectrum`:'APOGEE: the red giant, synthetic normalized spectrum (Fe, OH, CO… lines)','1.51 µm','1.70 µm');
   if(t>.75){const a=cl((t-.75)/.15);X.globalAlpha=a;txt('red giant → velocity, temperature and chemistry · quasar → distance (redshift)',W/2,840,{s:26,a:'center',w:600});X.globalAlpha=1}
  },
  function noche(t){
@@ -687,13 +715,13 @@ function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This bro
  setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
  const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
  const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v28.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v29.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
  r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
 function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
 $('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v28 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v29 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -703,7 +731,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v28','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v29','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

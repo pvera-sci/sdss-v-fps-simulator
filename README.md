@@ -28,4 +28,16 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v28 · December 2026
+Created by Pablo Vera · v29 · December 2026
+
+## Real spectra (optional)
+
+Stage 13 ("Collecting the data") shows synthetic spectra unless `data/spectra.json` contains real ones.
+Download a BOSS `spec-*.fits` and an APOGEE `apStar-*.fits` from the SDSS DR19 Science Archive and run:
+
+```
+python3 tools/make_spectra_json.py --boss spec-XXXX.fits --boss-name "Quasar ..., z = 1.5" \
+    --apogee apStar-XXXX.fits --apogee-name "Red giant 2M..."
+```
+
+Commit the new `data/spectra.json`; the page then labels them "real SDSS DR19 spectrum".

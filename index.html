@@ -133,7 +133,7 @@ const S=[
   x:'The three fibers (APOGEE, BOSS and metrology) travel together in a ferrule at the tip of the β arm, forming a small triangle. Depending on the target, the robot places either its APOGEE fiber (infrared) or its BOSS fiber (optical) on the star: the light must fall inside that 120 µm core, which is 1.3″ on the du Pont sky. Atmospheric turbulence (seeing) blurs the star, so some light always falls outside. From there, the fibers run tens of meters to the spectrographs.',
   f:[['Fibers per robot','3, together at the β-arm tip'],['Core of each fiber','120 µm = 1.3″ on the sky'],['Fiber spacing','≈ 0.75 mm ≈ 8″'],['BOSS fibers','500 → BOSS spectrograph'],['APOGEE fibers','298 → APOGEE-South'],['One observation','≈ 15 min: 1 BOSS + 2 APOGEE']],
   n:'That the science fibers share a common ferrule is stated in the kaiju paper (Sayres et al. 2021). The ≈ 0.75 mm triangle follows the FPS geometry (coordio; Sayres et al., FPS coordinate systems) and was checked by the du Pont team; the outer ferrule size is drawn approximately. The star size (seeing) is illustrative.'},
- {t:'To the spectrographs',d:42,c:'Two fiber cables carry the light: 298 fibers to APOGEE through MTP connectors, 500 fibers to the BOSS slithead.',
+ {t:'To the spectrographs',d:48,c:'Two fiber cables carry the light: 298 fibers to APOGEE through MTP connectors, 500 fibers to the BOSS slithead.',
   x:'The APOGEE fibers leave the FPS through a gang connector that joins all of them at once: ten MTP connectors, each a ferrule with 32 positions of which 30 carry fibers. About 46 m of fiber run to the APOGEE spectrograph, which works cold and in vacuum: the fibers enter its cryostat through sealed feedthroughs and line up on a pseudo-slit; a VPH grating disperses the light onto three infrared detectors. The BOSS fibers end on a slithead, where 500 fiber ends form the slit. A collimator sends the light to a dichroic that splits it near 600 nm into a blue and a red camera, each with a 4K × 4K CCD.',
   f:[['APOGEE connector','gang connector, 10 MTPs × 30 fibers'],['APOGEE fiber run','≈ 46 m (APOGEE design)'],['APOGEE detectors','3 H2RG, 2048 × 2048, 18 µm pixels'],['APOGEE grating','VPH, ≈ 1,009 lines/mm'],['BOSS fibers','500 on one slithead'],['BOSS split','dichroic ≈ 600 nm'],['BOSS cameras','blue ≈ 360–635 nm, red ≈ 565–1000 nm; 4K × 4K CCDs, 15 µm']],
   n:'The layout is schematic and not to scale. APOGEE numbers come from Wilson et al. 2019 (APOGEE spectrographs) and US Conec 2022; the 46 m length is the APOGEE design value, and the length at du Pont may differ. BOSS numbers come from the APO SDSS BOSS page (Smee et al. 2013).'},
@@ -554,53 +554,72 @@ const SC=[
  },
  function aespec(t){
   bg();const seg=(a,b)=>cl((t-a)/(b-a));
-  const pulses=(P,c,sp,on)=>{if(on<=0)return;const ls=[];let L=0;for(let i=1;i<P.length;i++){ls.push(Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));L+=ls[i-1]}
-   X.fillStyle=c;X.globalAlpha=on;for(let k=0;k<10;k++){let d=((t*sp+k/10)%1)*L,i=0;while(i<ls.length-1&&d>ls[i]){d-=ls[i];i++}const f=d/ls[i];X.beginPath();X.arc(lerp(P[i][0],P[i+1][0],f),lerp(P[i][1],P[i+1][1],f),5,0,7);X.fill()}X.globalAlpha=1};
-  const line=(P,c,w,a=1)=>{X.strokeStyle=c;X.lineWidth=w;X.globalAlpha=a;X.beginPath();P.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.stroke();X.globalAlpha=1};
-  const apoA=t<.55?1:.35,bosA=t<.5?.45:1;
-  // the FPS
-  X.fillStyle='#1d2433';hexPath(120,450,62);X.fill();X.strokeStyle='#ff5a66';X.lineWidth=2;hexPath(120,450,62);X.stroke();txt('FPS',120,458,{s:24,w:600,a:'center'});txt('at the telescope',120,540,{s:18,a:'center',c:'#9aa1b2'});
-  // APOGEE branch: FPS → gang connector → long cable → cryostat
-  const PA1=[[175,420],[260,300],[360,210],[420,200]],PA2=[[490,200],[700,200],[900,200],[1130,215]];
-  line(PA1,'#7a2a33',6,apoA);line(PA2,'#7a2a33',6,apoA);
-  X.globalAlpha=apoA;X.fillStyle='#2b1418';X.fillRect(420,150,70,100);X.strokeStyle='#ff5a5f';X.lineWidth=2;X.strokeRect(420,150,70,100);
-  for(let i=0;i<10;i++){const x=427+(i%2)*30,y=156+Math.floor(i/2)*18;X.fillStyle=t>.12&&t<.3&&Math.floor(t*60)%10==i?'#ffd166':'#ff8a93';X.fillRect(x,y,26,13)}
-  txt('gang connector',455,138,{s:18,a:'center',c:'#ffb0b4'});txt('10 MTPs',455,272,{s:16,a:'center',c:'#ffb0b4'});
-  txt(t>.3?'≈ 46 m of fiber':'',800,186,{s:20,a:'center',c:'#ffb0b4'});X.globalAlpha=1;
-  pulses(PA1,'#ffb0b4',1.5,t<.6?1:.4);pulses(PA2,'#ffb0b4',1.2,t>.28&&t<.62?1:t>=.62?.4:0);
-  // the cryostat
-  const cx0=1130,cy0=70,cw=430,ch=300;X.globalAlpha=apoA;X.fillStyle='#14111a';X.strokeStyle='#ff5a5f';X.lineWidth=2;X.beginPath();X.roundRect?X.roundRect(cx0,cy0,cw,ch,24):X.rect(cx0,cy0,cw,ch);X.fill();X.stroke();
-  txt('APOGEE-South cryostat (cold, in vacuum)',cx0+cw/2,cy0-12,{s:20,a:'center',c:'#ffb0b4'});
-  X.fillStyle='#ff8a93';X.fillRect(cx0+30,cy0+40,8,220);txt('pseudo-slit',cx0+34,cy0+285,{s:15,a:'center',c:'#ffb0b4'});
-  X.save();X.translate(cx0+210,cy0+150);X.rotate(.5);X.fillStyle='#3a2f45';X.fillRect(-10,-60,20,120);X.restore();txt('VPH grating',cx0+210,cy0+285,{s:15,a:'center',c:'#ffb0b4'});
-  X.fillStyle='#2a3142';X.beginPath();X.ellipse(cx0+300,cy0+150,14,70,0,0,7);X.fill();txt('camera',cx0+300,cy0+30,{s:15,a:'center',c:'#ffb0b4'});
-  const ir=seg(.42,.55);for(let d=0;d<3;d++){const x=cx0+350,y=cy0+48+d*70;X.fillStyle='#000';X.fillRect(x,y,60,60);X.strokeStyle='#ff8a93';X.lineWidth=1;X.strokeRect(x,y,60,60);
-   if(ir>0)for(let r=0;r<12;r++){X.fillStyle=`rgba(255,120,120,${.7*ir})`;X.fillRect(x+3,y+4+r*4.6,54*ir,1.6)}}
-  txt('3 infrared detectors',cx0+380,cy0+285,{s:15,a:'center',c:'#ffb0b4'});
-  if(t>.4&&t<.6){const a=seg(.4,.44);X.strokeStyle=`rgba(255,140,140,${.7*a})`;X.lineWidth=3;X.beginPath();X.moveTo(cx0+38,cy0+150);X.lineTo(cx0+200,cy0+150);X.lineTo(cx0+300,cy0+110);X.lineTo(cx0+350,cy0+78);X.moveTo(cx0+200,cy0+150);X.lineTo(cx0+300,cy0+150);X.lineTo(cx0+350,cy0+148);X.moveTo(cx0+200,cy0+150);X.lineTo(cx0+300,cy0+190);X.lineTo(cx0+350,cy0+218);X.stroke()}
-  X.globalAlpha=1;
-  // BOSS branch: FPS → slithead → collimator → dichroic → blue and red cameras
-  const PB=[[175,480],[300,640],[500,720],[690,720]];line(PB,'#1e4c80',6,bosA);pulses(PB,'#a9d4ff',1.4,t>.5?1:.4);
-  X.globalAlpha=bosA;const sx=700,sy=720;X.fillStyle='#4ea8ff';X.fillRect(sx,sy-70,8,140);txt('slithead',sx+4,sy+96,{s:16,a:'center',c:'#a9d4ff'});
-  X.strokeStyle='#c9cfdc';X.lineWidth=4;X.beginPath();X.arc(1060,sy,180,Math.PI*.93,Math.PI*1.07);X.stroke();txt('collimator',880,sy+96,{s:16,a:'center',c:'#a9d4ff'});
-  const dx=1010,dy=720;X.strokeStyle='#e8eaf0';X.lineWidth=3;X.beginPath();X.moveTo(dx-34,dy+34);X.lineTo(dx+34,dy-34);X.stroke();txt('dichroic ≈ 600 nm',dx+40,dy+60,{s:16,c:'#c9cfdc'});
-  const sp=seg(.72,.8),cam=seg(.84,.97);
-  if(t>.6){const a=seg(.6,.64);X.lineWidth=10;X.strokeStyle=`rgba(230,230,255,${.5*a})`;X.beginPath();X.moveTo(sx+8,sy);X.lineTo(dx,dy);X.stroke();
-   if(sp>0){X.strokeStyle=`rgba(80,150,255,${.8*sp})`;X.beginPath();X.moveTo(dx,dy);X.lineTo(dx,dy-lerp(0,190,sp));X.stroke();X.strokeStyle=`rgba(255,110,90,${.8*sp})`;X.beginPath();X.moveTo(dx,dy);X.lineTo(dx+lerp(0,250,sp),dy);X.stroke()}}
-  // cameras
-  const camBox=(x,y,c,lab,rng,blue)=>{X.fillStyle='#0f1d33';X.fillRect(x,y,140,110);X.strokeStyle=c;X.lineWidth=2;X.strokeRect(x,y,140,110);txt(lab,x+70,y-30,{s:20,w:600,a:'center',c});txt(rng,x+70,y-8,{s:15,a:'center',c:'#c9cfdc'});
-   X.fillStyle='#000';X.fillRect(x+30,y+15,80,80);if(cam>0)for(let i=0;i<16;i++){const xx=x+33+i*4.8;const gr=X.createLinearGradient(0,y+18,0,y+92);gr.addColorStop(0,blue?'rgba(120,120,255,.9)':'rgba(255,190,80,.9)');gr.addColorStop(1,blue?'rgba(80,220,255,.9)':'rgba(200,40,40,.9)');X.fillStyle=gr;X.fillRect(xx,y+18,1.8,74*cam)}};
-  camBox(dx-70,dy-300,'#6fb0ff','blue camera','≈ 360–635 nm · 4K × 4K CCD',1);camBox(dx+250,dy-55,'#ff8a74','red camera','≈ 565–1000 nm · 4K × 4K CCD',0);
-  X.globalAlpha=1;
-  // close-ups in the middle
-  const zx=560,zy=450;
-  if(t>.12&&t<.32){const a=seg(.12,.15)*(1-seg(.29,.32));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(zx-180,zy-110,360,210);X.strokeStyle='#ff5a5f';X.strokeRect(zx-180,zy-110,360,210);
-   txt('one MTP connector (magnified)',zx,zy-84,{s:18,a:'center',c:'#ffb0b4'});for(let r=0;r<4;r++)for(let c=0;c<8;c++){const n=r*8+c,on=n<30;X.fillStyle=on?'#ff8a93':'#3a2f45';X.beginPath();X.arc(zx-105+c*30,zy-45+r*28,9,0,7);X.fill()}
-   txt('32 positions, 30 fibers used · 10 MTPs = 300 fibers',zx,zy+80,{s:16,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
-  if(t>.55&&t<.72){const a=seg(.55,.58)*(1-seg(.69,.72));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(zx-180,zy-110,360,210);X.strokeStyle='#4ea8ff';X.strokeRect(zx-180,zy-110,360,210);
-   txt('the slithead (magnified)',zx,zy-84,{s:18,a:'center',c:'#a9d4ff'});for(let i=0;i<40;i++){X.fillStyle=i%2?'#a9d4ff':'#6fb0ff';X.beginPath();X.arc(zx-156+i*8,zy-5+Math.sin(i*.08)*4,3,0,7);X.fill()}
-   txt('500 fiber ends in one line (40 shown):',zx,zy+50,{s:16,a:'center',c:'#c9cfdc'});txt('the "slit" of the spectrograph',zx,zy+74,{s:16,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
-  banner([[0,'The fibers leave the telescope in two cables'],[.1,'APOGEE: a gang connector joins 300 fibers at once'],[.28,'About 46 m of fiber to the APOGEE spectrograph'],[.4,'In the cold: slit → grating → 3 infrared detectors'],[.55,'BOSS: the 500 fibers line up on the slithead'],[.7,'A dichroic splits blue from red light'],[.84,'Two cameras record blue and red at the same time']],t);
+  // camera keyframes: [t, centre x, centre y, zoom]
+  const CAM=[[0,800,450,1],[.07,800,450,1],[.13,170,450,2.6],[.17,330,300,1.6],[.22,455,200,3.4],[.31,455,200,3.4],[.37,800,205,1.6],[.43,1345,200,2.3],[.56,1345,200,2.3],[.62,640,720,2.6],[.68,640,720,2.6],[.74,880,690,1.7],[.86,1020,590,1.3],[.93,800,450,1],[1,800,450,1]];
+  let cx=800,cy=450,z=1;for(let i=0;i<CAM.length-1;i++){const [a,x0,y0,z0]=CAM[i],[b,x1,y1,z1]=CAM[i+1];if(t>=a&&t<=b){const k=ease((t-a)/(b-a||1));cx=lerp(x0,x1,k);cy=lerp(y0,y1,k);z=Math.exp(lerp(Math.log(z0),Math.log(z1),k))}}
+  const L=(s,x,y,o={})=>txt(s,x,y,{...o,s:(o.s||18)/z});const lw=w=>w/z;
+  const pulses=(P,c,sp,on,r=5)=>{if(on<=0)return;const ls=[];let Ln=0;for(let i=1;i<P.length;i++){ls.push(Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));Ln+=ls[i-1]}
+   X.fillStyle=c;X.globalAlpha=on;X.shadowColor=c;X.shadowBlur=12;for(let k=0;k<12;k++){let d=((t*sp+k/12)%1)*Ln,i=0;while(i<ls.length-1&&d>ls[i]){d-=ls[i];i++}const f=d/ls[i];X.beginPath();X.arc(lerp(P[i][0],P[i+1][0],f),lerp(P[i][1],P[i+1][1],f),r/Math.sqrt(z),0,7);X.fill()}X.shadowBlur=0;X.globalAlpha=1};
+  const line=(P,c,w)=>{X.strokeStyle=c;X.lineWidth=w;X.beginPath();P.forEach((p,i)=>i?X.lineTo(...p):X.moveTo(...p));X.stroke()};
+  X.save();X.translate(W/2,H/2);X.scale(z,z);X.translate(-cx,-cy);
+  // ---------- FPS with the fibers leaving it
+  X.fillStyle='#1d2433';hexPath(120,450,62);X.fill();X.strokeStyle='#ff5a66';X.lineWidth=lw(2);hexPath(120,450,62);X.stroke();
+  for(let i=0;i<60;i++){const a=i*2.4,r=52*Math.sqrt((i+.5)/60),x=120+r*Math.cos(a),y=450+r*Math.sin(a),ap=i%5<3;X.strokeStyle=ap?'rgba(255,90,95,.55)':'rgba(78,168,255,.55)';X.lineWidth=.6;X.beginPath();X.moveTo(x,y);X.quadraticCurveTo(160,ap?440:460,180,ap?425:478);X.stroke();X.fillStyle='#ffe9b8';X.beginPath();X.arc(x,y,1.1,0,7);X.fill()}
+  L('FPS',120,395,{s:22,w:600,a:'center'});
+  // ---------- APOGEE cable and gang connector
+  const PA1=[[180,425],[260,310],[350,215],[425,200]],PA2=[[485,200],[700,200],[900,200],[1132,215]];
+  line(PA1,'#7a2a33',7);line(PA2,'#7a2a33',7);
+  const gap=lerp(18,0,ease(seg(.23,.28)));// the two halves mate
+  const half=(x,lab,pins)=>{X.fillStyle='#2b1418';X.fillRect(x,160,30,80);X.strokeStyle='#ff5a5f';X.lineWidth=lw(1.5);X.strokeRect(x,160,30,80);
+   for(let m=0;m<10;m++){const mx=x+3+(m%2)*13.5,my=164+Math.floor(m/2)*15;X.fillStyle='#4a2730';X.fillRect(mx,my,10.5,12);
+    for(let r=0;r<4;r++)for(let c=0;c<8;c++){const n=r*8+c;X.fillStyle=n<30?(t>.24?'#ffb0b4':'#ff8a93'):'#2a1a20';X.fillRect(mx+.7+c*1.2,my+2+r*2.2,.8,.8)}
+    if(pins){X.fillStyle='#c9cfdc';X.fillRect(mx+10.5,my+2,1.5,1);X.fillRect(mx+10.5,my+9,1.5,1)}}};
+  half(425-gap/2,'cable side',0);half(455+gap/2,'spectrograph side',1);
+  if(t>.27&&t<.3){X.fillStyle=`rgba(255,240,200,${1-seg(.27,.3)})`;X.beginPath();X.arc(455,200,40,0,7);X.fill()}
+  L('gang connector',455,148,{s:18,a:'center',c:'#ffb0b4'});
+  if(z>2.5){L('10 MTP connectors per side',455,262,{s:15,a:'center',c:'#ffb0b4'});L('each MTP: 4 × 8 = 32 positions, 30 fibers',455,280,{s:15,a:'center',c:'#c9cfdc'})}
+  L('≈ 46 m of fiber',800,185,{s:18,a:'center',c:'#ffb0b4'});
+  pulses(PA1,'#ffb0b4',1.2,t<.62||t>.86?1:.35);pulses(PA2,'#ffb0b4',1,t>.28&&(t<.62||t>.86)?1:t>.28?.35:0);
+  // ---------- APOGEE cryostat
+  const C0=1135,C1=75,CW=420,CH=290;X.fillStyle='#10131f';X.strokeStyle='#8fb7ff';X.lineWidth=lw(3);X.beginPath();X.roundRect?X.roundRect(C0,C1,CW,CH,22):X.rect(C0,C1,CW,CH);X.fill();X.stroke();
+  X.strokeStyle='rgba(143,183,255,.35)';X.lineWidth=lw(1.5);X.beginPath();X.roundRect?X.roundRect(C0+10,C1+10,CW-20,CH-20,16):X.rect(C0+10,C1+10,CW-20,CH-20);X.stroke();
+  L('APOGEE-South cryostat',C0+CW/2,C1-26,{s:20,w:600,a:'center',c:'#ffb0b4'});L('cooled with liquid nitrogen, in vacuum',C0+CW/2,C1-8,{s:15,a:'center',c:'#8fb7ff'});
+  X.fillStyle='#5b6478';X.fillRect(C0-6,205,16,20);L('sealed feedthrough',C0+2,245,{s:12,a:'center',c:'#c9cfdc'});
+  // pseudo-slit made of 10 v-groove blocks
+  for(let b=0;b<10;b++){const y=C1+40+b*21;X.fillStyle='#4a2730';X.fillRect(C0+30,y,10,18);for(let f=0;f<6;f++){X.fillStyle='#ff8a93';X.fillRect(C0+40,y+1.5+f*2.8,1.6,1.4)}}
+  if(z>2)L('pseudo-slit: 10 v-groove blocks × 30 fibers',C0+36,C1+262,{s:13,a:'left',c:'#ffb0b4'});
+  // collimated beam → VPH grating → camera → 3 detectors (false colour for infrared)
+  const gr=[C0+200,C1+145],dets=[[C0+340,C1+40],[C0+340,C1+115],[C0+340,C1+190]],band=['1.51–1.58 µm','1.58–1.64 µm','1.64–1.70 µm'],dcol=['#ff9a9a','#ff6f8a','#d9467a'];
+  const ia=seg(.4,.44);if(ia>0){X.globalAlpha=ia;X.fillStyle='rgba(255,150,150,.25)';X.beginPath();X.moveTo(C0+42,C1+40);X.lineTo(gr[0],gr[1]-45);X.lineTo(gr[0],gr[1]+45);X.lineTo(C0+42,C1+250);X.fill();
+   dets.forEach(([x,y],i)=>{X.fillStyle=dcol[i]+'55';X.beginPath();X.moveTo(gr[0]+5,gr[1]-25+i*25);X.lineTo(x,y);X.lineTo(x,y+60);X.lineTo(gr[0]+5,gr[1]-5+i*25);X.fill()});X.globalAlpha=1}
+  X.save();X.translate(...gr);X.rotate(.45);X.fillStyle='#3a2f55';X.fillRect(-6,-50,12,100);X.strokeStyle='#b9a3ff';X.lineWidth=lw(1);X.strokeRect(-6,-50,12,100);X.restore();
+  L('VPH grating',gr[0],C1+262,{s:13,a:'center',c:'#c9b8ff'});
+  X.fillStyle='rgba(150,170,210,.5)';X.beginPath();X.ellipse(C0+290,C1+145,9,95,0,0,7);X.fill();L('camera',C0+290,C1+262,{s:13,a:'center',c:'#c9cfdc'});
+  const fill=seg(.45,.56);dets.forEach(([x,y],i)=>{X.fillStyle='#000';X.fillRect(x,y,60,60);X.strokeStyle=dcol[i];X.lineWidth=lw(1.5);X.strokeRect(x,y,60,60);
+   for(let r=0;r<14;r++){X.fillStyle=dcol[i];X.globalAlpha=.85;X.fillRect(x+3,y+3+r*4,54*(t>.86?1:fill),1.4);for(let k=0;k<4;k++){X.fillStyle='#000';X.fillRect(x+6+((r*7+k*13+i*5)%50),y+3+r*4,1.2,1.4)}}X.globalAlpha=1;
+   if(z>2)L(band[i],x+64,y+34,{s:11,a:'left',c:dcol[i]})});
+  L('3 H2RG infrared detectors',C0+370,C1+262,{s:13,a:'center',c:'#ffb0b4'});
+  // ---------- BOSS cable, slithead, collimator, dichroic, two cameras
+  const PB=[[180,478],[300,640],[480,720],[600,720]];line(PB,'#1e4c80',7);pulses(PB,'#a9d4ff',1.2,t>.56||t<.1?1:.35);
+  const sx=610,sy=720;X.fillStyle='#14233b';X.beginPath();X.moveTo(sx-10,sy-60);X.quadraticCurveTo(sx+8,sy,sx-10,sy+60);X.lineTo(sx-22,sy+60);X.quadraticCurveTo(sx-4,sy,sx-22,sy-60);X.fill();
+  for(let i=0;i<40;i++){const u=i/39,y=sy-56+u*112,x=sx-10+8*(1-(2*u-1)**2)*1+1;X.fillStyle=t>.6?'#e8f2ff':'#6fb0ff';X.beginPath();X.arc(x,y,1.1,0,7);X.fill()}
+  L('slithead',sx-10,sy+82,{s:16,a:'center',c:'#a9d4ff'});if(z>2)L('500 fiber ends in one curved line (40 drawn)',sx-10,sy+100,{s:12,a:'center',c:'#c9cfdc'});
+  const colx=840,dx=1000,dy=720,wb=seg(.63,.68),sp=seg(.72,.78);
+  X.strokeStyle='#c9cfdc';X.lineWidth=lw(4);X.beginPath();X.arc(colx+170,sy,180,Math.PI*.92,Math.PI*1.08);X.stroke();L('collimator',colx,sy+82,{s:16,a:'center',c:'#a9d4ff'});
+  if(wb>0){const g=X.createLinearGradient(sx,0,dx,0);g.addColorStop(0,'rgba(255,255,255,.0)');g.addColorStop(.3,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,.6)');X.fillStyle=g;X.globalAlpha=wb;
+   X.beginPath();X.moveTo(sx+2,sy-4);X.lineTo(colx,sy-38);X.lineTo(lerp(colx,dx,1),sy-26);X.lineTo(lerp(colx,dx,1),sy+26);X.lineTo(colx,sy+38);X.lineTo(sx+2,sy+4);X.fill();X.globalAlpha=1}
+  X.strokeStyle='#e8eaf0';X.lineWidth=lw(3);X.beginPath();X.moveTo(dx-34,dy+34);X.lineTo(dx+34,dy-34);X.stroke();L('dichroic',dx+46,dy+40,{s:16,c:'#c9cfdc'});L('splits at ≈ 600 nm',dx+46,dy+58,{s:13,c:'#9aa1b2'});
+  if(sp>0){const bl=X.createLinearGradient(dx-26,0,dx+26,0);bl.addColorStop(0,'#7b5cff');bl.addColorStop(.5,'#3fa9ff');bl.addColorStop(1,'#3fe0a0');X.fillStyle=bl;X.globalAlpha=.8;X.fillRect(dx-24,dy-lerp(0,200,sp),48,lerp(0,200,sp)-8);
+   const rd=X.createLinearGradient(0,dy-24,0,dy+24);rd.addColorStop(0,'#ffd34a');rd.addColorStop(.5,'#ff6a3a');rd.addColorStop(1,'#b3123a');X.fillStyle=rd;X.fillRect(dx+8,dy-24,lerp(0,250,sp),48);X.globalAlpha=1}
+  const cam=seg(.78,.88),camBox=(x,y,c,lab,rng,blue)=>{X.fillStyle='#0f1d33';X.fillRect(x,y,150,120);X.strokeStyle=c;X.lineWidth=lw(2);X.strokeRect(x,y,150,120);L(lab,x+75,y-30,{s:20,w:600,a:'center',c});L(rng,x+75,y-10,{s:14,a:'center',c:'#c9cfdc'});
+   X.fillStyle='#000';X.fillRect(x+30,y+15,90,90);const k=t>.86?1:cam;for(let i=0;i<18;i++){const xx=x+33+i*4.8,g=X.createLinearGradient(0,y+18,0,y+102);
+    if(blue){g.addColorStop(0,'#7b5cff');g.addColorStop(.5,'#3fa9ff');g.addColorStop(1,'#3fe0a0')}else{g.addColorStop(0,'#ffd34a');g.addColorStop(.5,'#ff6a3a');g.addColorStop(1,'#b3123a')}
+    X.fillStyle=g;X.fillRect(xx,y+18,1.8,84*k);for(let s2=0;s2<3;s2++){X.fillStyle='rgba(255,255,255,.8)';X.fillRect(xx-.3,y+18+((s2*29+(blue?13:7))%80)*k,2.4,1.2)}}
+   if(z>1.3)L('4K × 4K CCD',x+75,y+138,{s:12,a:'center',c:'#9aa1b2'})};
+  camBox(dx-75,dy-345,'#6fb0ff','blue camera','≈ 360–635 nm',1);camBox(dx+258,dy-60,'#ff8a74','red camera','≈ 565–1000 nm',0);
+  X.restore();
+  if(z<1.2)txt('schematic, not to scale',W-30,H-24,{s:16,a:'right',c:'#5d6a85'});
+  banner([[0,'Every robot sends its light down two fiber cables'],[.07,'At the FPS: 298 APOGEE fibers and 500 BOSS fibers'],[.17,'APOGEE: a gang connector mates 300 fibers at once'],[.31,'About 46 m of fiber to the APOGEE spectrograph'],[.4,'Through a sealed wall into the cold: slit → grating → 3 detectors'],[.56,'BOSS: the fibers end on a curved slithead'],[.68,'A collimator sends the light to a dichroic'],[.74,'Blue is reflected, red passes through'],[.8,'Two cameras record the blue and red halves'],[.88,'Both spectrographs record during the whole exposure']],t);
  },
  function dispersar(t){
   bg();const ex=cl(t/.9),mins=Math.round(ex*15);
@@ -780,13 +799,13 @@ function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This bro
  setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
  const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
  const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v32.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v33.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
  r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
 function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
 $('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('P. Vera · v32 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('P. Vera · v33 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -796,7 +815,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by P. Vera · v32','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by P. Vera · v33','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

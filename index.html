@@ -39,6 +39,7 @@ footer a{color:var(--pru)}
 body.video header,body.video aside,body.video footer,body.video .ctl,body.video #steps{display:none}
 body.video main{grid-template-columns:1fr;max-width:none;padding:0}
 body.video #stage{border-radius:0}
+#hint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(8,11,20,.85);color:#fff;border-color:#4a5268;font-size:16px}#hint[hidden]{display:none}
 #exit{display:none;position:absolute;top:10px;right:10px;opacity:.25;background:#000;color:#fff;border-color:#333}
 body.video #exit{display:block}#exit:hover{opacity:1}
 </style>
@@ -47,11 +48,11 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
   <p>For teaching. Real numbers cite their source; illustrative parts are marked. 12 stages, about 3½ minutes.</p>
-  <span class="tag">Pablo Vera · v14</span>
+  <span class="tag">Pablo Vera · v15</span>
 </header>
 <main>
   <section>
-    <div id="stage"><canvas id="cv" width="1600" height="900" aria-label="Animation of the fiber positioning system"></canvas><div class="bar"><i id="prog"></i></div><button id="exit">Exit video mode (Esc)</button></div>
+    <div id="stage"><canvas id="cv" width="1600" height="900" aria-label="Animation of the fiber positioning system"></canvas><div class="bar"><i id="prog"></i></div><button id="hint" type="button">♪ Click anywhere to start the music</button><button id="exit">Exit video mode (Esc)</button></div>
     <div class="ctl">
       <button id="prev" aria-label="Previous stage">◀ Previous</button>
       <button id="play" class="on">Pause</button>
@@ -459,21 +460,24 @@ const STY={
 };
 function mTick(){const c=M.ctx;while(M.next<c.currentTime+1){const d=STY[M.style].bar(M.next,M.ci);M.ci++;M.next+=d}}
 function setStyle(k){M.style=k;M.ci=0;if(!M.ctx)return;const c=M.ctx,s=STY[k],n=c.currentTime;M.wet.gain.setTargetAtTime(s.wet,n,.5);M.lp.frequency.setTargetAtTime(s.lp,n,.5);M.vinyl.gain.setTargetAtTime(s.vinyl,n,.5);M.next=Math.max(M.next,n+.2)}
-function mStart(){const c=M.ctx;if(!M.on||c.state!='running')return;const n=c.currentTime,g=M.out.gain;g.cancelScheduledValues(n);g.setTargetAtTime(.9,n,.05);if(!M.timer){M.next=n+.03;M.ci=0;M.timer=setInterval(mTick,200);mTick()}}
+function mStart(){const c=M.ctx;if(!c||!M.on||c.state!='running')return;const n=c.currentTime,g=M.out.gain;g.cancelScheduledValues(n);g.setTargetAtTime(.9,n,.05);if(!M.timer){M.next=n+.01;M.ci=0;M.timer=setInterval(mTick,200);mTick()}}
 function music(v){try{if(v&&!M.ctx){mInit();setStyle(M.style);M.ctx.onstatechange=mStart}if(!M.ctx)return;const c=M.ctx,g=M.out.gain;M.on=v;
  if(v){c.resume().then(mStart,()=>{});mStart()}
  else{g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(0,c.currentTime,.3);setTimeout(()=>{if(!M.on&&M.timer){clearInterval(M.timer);M.timer=null}},1500)}
  $('mus').textContent=v?'Music: on':'Music: off';$('mus').classList.toggle('on',v)}catch(e){console.error(e)}}
-$('mus').onclick=()=>music(!M.on);
-// Music is on by default. Browsers only allow sound after a first click or key press, so it starts then.
-music(true);
-const wake=()=>{if(M.on&&M.ctx&&M.ctx.state!='running')M.ctx.resume().then(mStart,()=>{})};
-addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
+$('mus').onclick=()=>{music(!(M.on&&M.ctx&&M.ctx.state=='running'));hint()};
+// Music is on by default. Browsers only allow sound after a first click or key press, so the audio
+// engine is created inside that first gesture (Safari will not unlock one created earlier).
+M.on=true;
+function hint(){const h=$('hint');if(h)h.hidden=!(M.on&&!(M.ctx&&M.ctx.state=='running'))}
+const wake=e=>{if(!M.on||e.target.id=='mus')return;if(!M.ctx){music(true)}else if(M.ctx.state!='running'){M.ctx.resume().then(mStart,()=>{})}mStart();setTimeout(hint,300)};
+for(const ev of['pointerdown','mousedown','click','touchend','keydown'])addEventListener(ev,wake,true);
+setInterval(hint,1000);hint();
 function setVideo(v){video=v;vt=0;ot=0;document.body.classList.toggle('video',v);if(v){show(0);setPlay(true);if(!M.on)music(true);try{$('stage').requestFullscreen?.().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
 $('vid').onclick=()=>setVideo(true);$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v14 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v15 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -483,7 +487,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v14','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v15','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

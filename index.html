@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDSS-V FPS simulator</title>
-<meta name="claude:search" content="Step-by-step educational animation with original soft-jazz music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through twelve stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra. It has playback controls, a stage timeline and a video mode for screen recording. It resembles an instrument explorer or an astronomy explainer video.">
+<meta name="claude:search" content="Step-by-step educational animation with original soft-jazz music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through fourteen stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a stage timeline and a video mode for screen recording. It resembles an instrument explorer or an astronomy explainer video.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
@@ -46,8 +46,8 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <body>
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
-  <p>For teaching. Real numbers cite their source; illustrative parts are marked. 12 stages, about 3½ minutes.</p>
-  <span class="tag">Pablo Vera · v21</span>
+  <p>For teaching. Real numbers cite their source; illustrative parts are marked. 14 stages, about 6 minutes.</p>
+  <span class="tag">Pablo Vera · v22</span>
 </header>
 <main>
   <section>
@@ -59,6 +59,7 @@ body.video #exit{display:block}#exit:hover{opacity:1}
       <select id="spd" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
       <button id="mus" class="on">Music: on</button>
       <button id="vid">Video mode (for recording)</button>
+      <button id="rec" title="Plays the whole video once and saves it as a file (MP4 where the browser supports it, otherwise WebM)">Export video file</button>
     </div>
     <div id="steps"></div>
   </section>
@@ -77,7 +78,9 @@ body.video #exit{display:block}#exit:hover{opacity:1}
   <a href="https://arxiv.org/abs/2507.06989">Kollmeier et al. 2025, SDSS-V</a> ·
   <a href="https://par.nsf.gov/servlets/purl/10465589">Jurgenson et al. 2020, FPS metrology</a> ·
   <a href="https://par.nsf.gov/servlets/purl/10465599">Engelman et al. 2022, high-precision metrology</a> ·
-  <a href="https://arxiv.org/abs/2012.04721">Sayres et al. 2021, kaiju</a>.
+  <a href="https://arxiv.org/abs/2012.04721">Sayres et al. 2021, kaiju</a> ·
+  <a href="https://arxiv.org/abs/2506.15475">arXiv:2506.15475, FPS survey design</a> ·
+  <a href="https://sdss-cherno.readthedocs.io/">cherno guider</a>.
   Arms α = 7.4 mm and β = 15 mm (22.4 mm reach) as in the kaiju design; the exact robot pitch is approximated.
 </footer>
 <script>
@@ -127,10 +130,18 @@ const S=[
   x:'The fibers are lined up along a slit. A diffraction grating spreads the light and each fiber leaves a trace on the detector: color along one direction, fiber number along the other. The bright horizontal lines are emission from the night sky.',
   f:[['BOSS','≈ 360–1040 nm, R ≈ 2000, 2 arms'],['APOGEE','1.51–1.70 µm (H band), R ≈ 22,500'],['APOGEE detectors','3 infrared chips']],
   n:'The traces (50 instead of 500) and the sky-line pattern are illustrative.'},
+ {t:'From raw image to spectrum',d:44,c:'The pipeline turns the raw detector image into one calibrated spectrum per fiber.',
+  x:'The raw frame is not a spectrum yet. The pipeline removes the detector offset and cosmic rays, follows each fiber trace and adds up its light row by row (extraction). An arc lamp with lines at known wavelengths turns pixels into nanometers. The sky glow, measured by the sky fibers, is subtracted, and the standard stars observed at the same time give the instrument response used to calibrate the flux. Finally a redshift fit tells how far away the quasar is.',
+  f:[['BOSS pipeline','idlspec2d'],['APOGEE pipeline','apogee_drp'],['Wavelength reference','arc lamps (Hg, Cd, Ne lines)'],['Sky','sky fibers in every field'],['Flux','standard stars in every field'],['Output','one spectrum per fiber']],
+  n:'The frame, the sky model, the response curve and the quasar spectrum are synthetic. The steps follow the standard SDSS reduction; the arc wavelengths are laboratory values of those elements.'},
  {t:'Collecting the data',c:'The pipeline extracts one spectrum per fiber, and the cycle starts again.',
   x:'The pipelines extract the spectrum of each fiber, subtract the sky using the sky fibers and calibrate the flux with the standards. From these come radial velocities, temperatures, chemical abundances and redshifts. Meanwhile, the robots are already moving to the next field.',
   f:[['Spectra per configuration','up to 500 BOSS + 298 APOGEE'],['Public data','SDSS DR19 (2025)'],['Next field','≈ 3 min reconfiguration']],
-  n:'The spectra shown are synthetic, made to show their typical shape.'}
+  n:'The spectra shown are synthetic, made to show their typical shape.'},
+ {t:'A whole night: then and now',d:40,c:'Plug plates allowed about 9 fields per night; the robots allow about 25 to 30.',
+  x:'With plug plates, every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes, so a night held at most about 9 to 12 plates. With the robots a new configuration takes about 3 minutes and needs no hardware, so a night at du Pont holds about 25 to 30 fields of 15 minutes each.',
+  f:[['Plates per night','typically ≈ 9, at most ≈ 12'],['Plate swap','≈ 15–20 min'],['Plate lead time','months (drill, ship, plug by hand)'],['Robot reconfiguration','≈ 3 min'],['Fields per night (FPS)','≈ 25–30'],['Exposure per field','15 min'],['Lead time (FPS)','minutes']],
+  n:'The night is drawn as 10 hours with fixed blocks; the plate exposure (48 min) and the acquire-and-guide time (3 min) are illustrative. Plate and robot numbers come from Kollmeier et al. 2025 and arXiv:2506.15475.'}
 ];
 const cv=document.getElementById('cv'),X=cv.getContext('2d');
 
@@ -215,6 +226,8 @@ function drawIndex(x,y,w,h,k){X.fillStyle='rgba(8,11,20,.9)';X.fillRect(x,y,w,h)
  if(k<1){const j=Math.floor(k*14),hx=px+((j*37)%10)/10*pw*.8+pw*.1,hy=py+((j*53)%7)/7*ph*.8+ph*.1;X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(hx-40,hy-40,80,80);txt('searching…',x+w/2,y+h-50,{s:22,a:'center',c:'#ffd166'})}
  else{X.strokeStyle='#ffd166';X.lineWidth=3;X.beginPath();[0,1,2,3,0,2,1,3].forEach((j,i)=>{i%2?X.lineTo(...Q[j]):X.moveTo(...Q[j])});X.stroke();txt('match! the field is identified',x+w/2,y+h-50,{s:22,w:600,a:'center',c:'#b6ff9e'})}
  txt('quad code ≈ (0.31, 0.72, 0.44, 0.58)',x+w/2,y+h-18,{s:18,a:'center',c:'#9aa1b2'})}
+function banner(C,t){let ci=0;for(let i=0;i<C.length;i++)if(t>=C[i][0])ci=i;const ca=cl((t-C[ci][0])/.02);
+ X.globalAlpha=ca;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(30,24,900,58);txt(`${ci+1}. ${C[ci][1]}`,48,64,{s:28,w:600,c:ci==C.length-1?'#b6ff9e':'#e8eaf0'});X.globalAlpha=1}
 const SC=[
  function campo(t){
   bg();const z=lerp(70,330,ease(cl(t/.45))),cx=W/2,cy=H/2;
@@ -503,6 +516,51 @@ const SC=[
   txt('bright lines: night-sky emission',80,800,{s:22,c:'#9aa1b2'});
   txt('dark gaps in APOGEE: absorption lines',780,550,{s:22,c:'#9aa1b2'});
  },
+ function reducir(t){
+  bg();const seg=(a,b)=>cl((t-a)/(b-a));
+  const lp=p=>360+680*(p*.9+.1*p*p);// pixel (0..1) -> wavelength, slightly non-linear
+  const qso=l=>{let v=.28*(l/600)**-.9;for(const [c,A,w] of [[387.2,.55,6],[477.2,.25,7],[699.5,.4,9]])v+=A*Math.exp(-(((l-c)/w)**2));return v};
+  const SKL=[[557.7,.55],[589.3,.3],[630,.32],[636.4,.15]];for(let j=0;j<34;j++)SKL.push([705+j*9.7+3*Math.sin(j*1.7),.15+.2*Math.abs(Math.sin(j*2.3))]);
+  const sky=l=>{let v=.06;for(const [c,A] of SKL)v+=A*Math.exp(-(((l-c)/.9)**2));return v};
+  const resp=l=>.2+.8*Math.exp(-(((l-640)/260)**2));
+  const ARC=[[404.7,'Hg'],[435.8,'Hg'],[467.8,'Cd'],[508.6,'Cd'],[546.1,'Hg'],[585.2,'Ne'],[640.2,'Ne'],[703.2,'Ne'],[837.8,'Ne']];
+  const arc=l=>{let v=0;for(const [c] of ARC)v+=Math.exp(-(((l-c)/1.2)**2));return v};
+  // left: the detector image (fibers are columns, wavelength runs downward)
+  const ix=60,iy=130,iw=500,ih=680,n=40,hero=17,arcA=ease(seg(.38,.42))*(1-ease(seg(.53,.57))),clean=ease(seg(.1,.18));
+  X.fillStyle='#000';X.fillRect(ix,iy,iw,ih);X.save();X.beginPath();X.rect(ix,iy,iw,ih);X.clip();
+  X.globalAlpha=.9*(1-clean*.7);X.imageSmoothingEnabled=false;X.drawImage(GN,0,0,120,120,ix,iy,iw,ih);X.imageSmoothingEnabled=true;X.globalAlpha=1;
+  const tx=(i,p)=>ix+12+i*(iw-24)/n+5*Math.sin(p*3+i*.15);
+  for(let i=0;i<n;i++)for(let k=0;k<ih;k+=4){const p=k/ih,l=lp(p),sv=sky(l),ov=i==hero?qso(l)*resp(l):seedv(i)*.5*resp(l),
+    v=arcA>0?lerp(ov+sv,arc(l)*1.4,arcA):ov+sv;const r=Math.round(lerp(90,255,p)),b=Math.round(lerp(255,90,p));X.fillStyle=`rgba(${r},190,${b},${cl(v*.8)})`;X.fillRect(tx(i,p)-2,iy+k,5,4)}
+  if(clean<1){X.strokeStyle=`rgba(255,255,255,${1-clean})`;X.lineWidth=2;for(let j=0;j<9;j++){const x=ix+((j*137)%iw),y=iy+((j*251)%ih);X.beginPath();X.moveTo(x,y);X.lineTo(x+8+j%3*5,y+5);X.stroke()}}
+  X.restore();X.strokeStyle='#4ea8ff';X.lineWidth=2;X.strokeRect(ix,iy,iw,ih);
+  txt(arcA>.5?'arc-lamp frame (same detector)':'BOSS raw frame: one column per fiber',ix,iy-14,{s:20,c:'#a9d4ff'});txt('wavelength ↓',ix+iw+8,iy+ih,{s:18,c:'#9aa1b2'});
+  if(t<.1)txt('cosmic rays, detector offset and noise',ix,iy+ih+34,{s:20,c:'#ff8a93'});
+  // the extraction box on our fiber
+  const ex=seg(.22,.36);if(t>.2){X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();for(let k=0;k<=ih;k+=10){const x=tx(hero,k/ih);k?X.lineTo(x-9,iy+k):X.moveTo(x-9,iy+k)}X.stroke();X.beginPath();for(let k=0;k<=ih;k+=10){const x=tx(hero,k/ih);k?X.lineTo(x+9,iy+k):X.moveTo(x+9,iy+k)}X.stroke();
+   if(ex>0&&ex<1){const y=iy+ex*ih;X.fillStyle='rgba(255,209,102,.6)';X.fillRect(tx(hero,ex)-14,y-3,28,6)}txt('the quasar\'s fiber',tx(hero,0)+14,iy+22,{s:18,c:'#ffd166'})}
+  // right: the one-dimensional spectrum
+  const px=650,py=150,pw=880,ph=360,wl=ease(seg(.47,.53)),sk=ease(seg(.6,.68)),fl=ease(seg(.74,.82));
+  X.strokeStyle='#3a4256';X.lineWidth=1.5;X.strokeRect(px,py,pw,ph);
+  const xAt=p=>px+lerp(p,p*.9+.1*p*p,wl)*pw;
+  const val=p=>{const l=lp(p);let o=qso(l)*resp(l)+sky(l)*(1-sk);if(fl>0)o=lerp(o,qso(l)*resp(l)/lerp(1,resp(l),1)*1,fl)*lerp(1,.75,fl);return o};
+  if(t>.22){const upto=t<.36?ex:1;X.strokeStyle=sk>0&&sk<1?'#c39bff':'#c39bff';X.lineWidth=2;X.beginPath();for(let i=0;i<=pw*upto;i++){const p=i/pw,y=py+ph-cl(val(p)/1.35)*ph*.92-6;i?X.lineTo(xAt(p),y):X.moveTo(xAt(p),y)}X.stroke()}
+  if(t>.56&&t<.7){const a=ease(seg(.56,.6))*(1-ease(seg(.66,.7)));X.globalAlpha=a;X.strokeStyle='#7dffb2';X.lineWidth=1.5;X.beginPath();for(let i=0;i<=pw;i++){const u=i/pw,l=360+680*u,y=py+ph-cl(sky(l)/1.35)*ph*.92-6;i?X.lineTo(px+i,y):X.moveTo(px+i,y)}X.stroke();txt('sky model from ≈ 50 sky fibers (green)',px+10,py+28,{s:20,c:'#7dffb2'});X.globalAlpha=1}
+  txt(wl<.5?'pixel →':'wavelength (nm) →',px+pw,py+ph+(wl<.5?28:54),{s:20,a:'right',c:'#9aa1b2'});
+  if(wl>.5){for(const v of[400,500,600,700,800,900]){const x=px+(v-360)/680*pw;X.fillStyle='#3a4256';X.fillRect(x,py+ph,1,8);txt(v,x,py+ph+28,{s:16,a:'center',c:'#9aa1b2'})}}
+  txt(fl>.5?'flux (calibrated)':'counts',px,py-14,{s:20,c:'#c9cfdc'});
+  // lower right panel changes with the step
+  const lx=650,ly=600,lw=880,lh=210;
+  if(t>.38&&t<.58){const a=ease(seg(.38,.41))*(1-ease(seg(.55,.58)));X.globalAlpha=a;X.strokeStyle='#3a4256';X.strokeRect(lx,ly,lw,lh);
+   X.strokeStyle='#ffe08a';X.lineWidth=2;X.beginPath();for(let i=0;i<=lw;i++){const p=i/lw,y=ly+lh-cl(arc(lp(p)))*lh*.7-8;i?X.lineTo(lx+i,y):X.moveTo(lx+i,y)}X.stroke();
+   const la=seg(.42,.5);ARC.forEach(([c,e],j)=>{if(j/ARC.length>la)return;const p=(-.9+Math.sqrt(.81+.4*(c-360)/680))/.2,x=lx+p*lw;txt(`${e} ${c}`,x,ly+lh*.3-((j%3)*22)+6,{s:15,a:'center',c:'#ffe08a'})});
+   txt('arc lamp: lines at exactly known wavelengths → pixel-to-wavelength map',lx,ly-12,{s:20,c:'#ffe08a'});X.globalAlpha=1}
+  if(t>.7&&t<.86){const a=ease(seg(.7,.73))*(1-ease(seg(.84,.86)));X.globalAlpha=a;X.strokeStyle='#3a4256';X.strokeRect(lx,ly,lw,lh);X.strokeStyle='#ff8a93';X.lineWidth=2.5;X.beginPath();for(let i=0;i<=lw;i++){const l=360+680*i/lw,y=ly+lh-resp(l)*lh*.85-6;i?X.lineTo(lx+i,y):X.moveTo(lx+i,y)}X.stroke();
+   txt('instrument response, measured on standard stars (F-type) observed at the same time',lx,ly-12,{s:20,c:'#ff8a93'});X.globalAlpha=1}
+  if(t>.86){const a=ease(seg(.86,.9));X.globalAlpha=a;for(const [c,nm,dy] of [[387.2,'C IV',0],[477.2,'C III]',0],[699.5,'Mg II',0]]){const x=px+(c-360)/680*pw;X.strokeStyle='#c39bff';X.setLineDash([4,4]);X.beginPath();X.moveTo(x,py+20);X.lineTo(x,py+ph);X.stroke();X.setLineDash([]);txt(nm,x+6,py+40,{s:20,c:'#c39bff'})}
+   txt('redshift fit: z ≈ 1.5 (lines at 1 + z = 2.5× their lab wavelength)',lx,ly+40,{s:24,w:600,c:'#e8eaf0'});txt('pipelines: idlspec2d (BOSS) · apogee_drp (APOGEE), one spectrum per fiber, 500 per field',lx,ly+80,{s:20,c:'#c9cfdc'});X.globalAlpha=1}
+  banner([[0,'The raw image: 500 traces, sky lines, cosmic rays'],[.1,'Remove detector offset, cosmic rays and pixel differences'],[.2,'Trace one fiber and add up its light row by row'],[.38,'Wavelength calibration with an arc lamp'],[.55,'Subtract the glow of the night sky'],[.7,'Flux calibration with standard stars'],[.86,'A calibrated spectrum: the quasar at z ≈ 1.5']],t);
+ },
  function datos(t){
   bg();const k=cl(t/.7);
   const plot=(x,y,w,h,f,c,lab,l0,l1)=>{X.strokeStyle='#3a4256';X.lineWidth=1.5;X.strokeRect(x,y,w,h);X.strokeStyle=c;X.lineWidth=2;X.beginPath();let pen=0;for(let i=0;i<=w*k;i++){const v=f(i/w);if(isNaN(v)){pen=0;continue}const yy=y+h-v*h*.85-h*.05;pen?X.lineTo(x+i,yy):X.moveTo(x+i,yy);pen=1}X.stroke();txt(lab,x,y-14,{s:24,c});txt(l0,x,y+h+28,{s:20,c:'#9aa1b2'});txt(l1,x+w,y+h+28,{s:20,a:'right',c:'#9aa1b2'})};
@@ -511,6 +569,37 @@ const SC=[
   if(k>.45){txt('C IV',80+(387.2-360)/680*1440,150,{s:20,a:'center',c:'#c39bff'});txt('C III]',80+(477.2-360)/680*1440,215,{s:20,a:'center',c:'#c39bff'})}if(k>.5)txt('Mg II',80+(699.5-360)/680*1440,190,{s:20,a:'center',c:'#c39bff'});
   plot(80,520,1440,220,u=>{const gap=(u>.36&&u<.39)||(u>.69&&u<.72);if(gap)return NaN;let v=.92;for(let j=0;j<70;j++){const c=(j*0.6180339)%1,d=.2+.6*((j*0.37)%1);v-=d*.35*Math.exp(-(((u-c)/.0018)**2))}return v+.008*Math.sin(u*2000)},'#ffd166','APOGEE: the red giant, synthetic normalized spectrum (Fe, OH, CO… lines)','1,51 µm','1,70 µm');
   if(t>.75){const a=cl((t-.75)/.15);X.globalAlpha=a;txt('red giant → velocity, temperature and chemistry · quasar → distance (redshift)',W/2,840,{s:26,a:'center',w:600});X.globalAlpha=1}
+ },
+ function noche(t){
+  bg();const seg=(a,b)=>cl((t-a)/(b-a)),clock=seg(.05,.78),now=clock*600;// minutes since dusk (illustrative 10 h night)
+  const tx0=330,tw=1120,xm=m=>tx0+m/600*tw;
+  // hour ticks
+  for(let h=0;h<=10;h++){const x=xm(h*60);X.fillStyle='#2a3142';X.fillRect(x,150,1,300);txt(`${(20+h)%24}:00`,x,140,{s:16,a:'center',c:'#9aa1b2'})}
+  const row=(y,lab,sub,cyc,cols)=>{txt(lab,40,y+26,{s:24,w:600});txt(sub,40,y+54,{s:18,c:'#9aa1b2'});let m=0,nf=0;
+   while(m<600){for(const [d,c] of cyc){const a=m,b=Math.min(600,m+d);if(a<now){X.fillStyle=c;X.fillRect(xm(a),y,Math.max(1,xm(Math.min(b,now))-xm(a)-1),64)}if(c==cols&&b<=now&&b-a==d)nf++;m+=d;if(m>=600)break}}
+   txt(`${nf}`,xm(600)+14,y+44,{s:36,w:600,c:cols});txt('fields',xm(600)+14,y+66,{s:16,c:'#9aa1b2'});return nf};
+  const nP=row(180,'Before: plug plates','SDSS-I to IV',[[18,'#ff5a66'],[48,'#4ea8ff']],'#4ea8ff');
+  const nR=row(330,'Now: robots','SDSS-V FPS',[[3,'#ffb347'],[3,'#6b7385'],[15,'#7dffb2']],'#7dffb2');
+  X.fillStyle='#fff';X.fillRect(xm(now)-1,150,3,260);
+  legend(330,440,[['#ff5a66','plate swap'],['#4ea8ff','plate exposure'],['#ffb347','robot move'],['#6b7385','acquire + guide'],['#7dffb2','15-min exposure']]);
+  // sky: each finished field is a new patch
+  const sx=60,sy=500,sw=800,sh=340;X.fillStyle='#0a0f1c';X.fillRect(sx,sy,sw,sh);X.strokeStyle='#3a4256';X.strokeRect(sx,sy,sw,sh);
+  for(let i=0;i<160;i++){const s=stars[i];X.fillStyle='rgba(255,255,255,.5)';X.fillRect(sx+((s.x/14+.5)*sw),sy+((s.y/8+.5)*sh),1.5,1.5)}
+  txt('the sky tonight (each hexagon is one field)',sx,sy-12,{s:20,c:'#c9cfdc'});
+  const hf=v=>{const q=Math.sin(v)*43758.5453;return q-Math.floor(q)},fpos=(i,nn,dy)=>[sx+60+hf(i*12.99+1)*(sw-120),sy+40+dy+hf(i*78.23+4)*(sh/2-60)];
+  for(let i=0;i<nR;i++){const [x,y]=fpos(i,nR,sh/2-10);X.strokeStyle='#7dffb2';X.lineWidth=2;hexPath(x,y,16);X.stroke()}
+  for(let i=0;i<nP;i++){const [x,y]=fpos(i+50,nP,0);X.strokeStyle='#4ea8ff';X.lineWidth=2;hexPath(x,y,16);X.stroke()}
+  txt('plates',sx+10,sy+26,{s:18,c:'#4ea8ff'});txt('robots',sx+10,sy+sh/2+18,{s:18,c:'#7dffb2'});X.strokeStyle='#2a3142';X.beginPath();X.moveTo(sx,sy+sh/2);X.lineTo(sx+sw,sy+sh/2);X.stroke();
+  // preparation card, then the result
+  const cx=920,cy=500;
+  if(t<.8){X.fillStyle='rgba(8,11,20,.85)';X.fillRect(cx,cy,620,340);X.strokeStyle='#3a4256';X.strokeRect(cx,cy,620,340);txt('Getting ready',cx+20,cy+40,{s:24,w:600});
+   const L=[['#4ea8ff','Plates: designed months ahead, drilled in'],['#4ea8ff','aluminum, shipped, and plugged by hand the day'],['#4ea8ff','before. At most ≈ 9–12 plates in one night.'],['',''],['#7dffb2','Robots: a new design can be made minutes'],['#7dffb2','ahead; the 500 fibers move by themselves.'],['#7dffb2','≈ 25–30 fields in one night.']];
+   L.forEach(([c,s],i)=>{if(seg(.08+i*.04,.12+i*.04)>0)txt(s,cx+20,cy+84+i*34,{s:20,c:c||'#fff'})})}
+  else{const a=ease(seg(.8,.85));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(cx,cy,620,340);X.strokeStyle='#3a4256';X.strokeRect(cx,cy,620,340);txt('Fields in one night',cx+20,cy+40,{s:24,w:600});
+   const bw=k=>k/30*440*ease(seg(.82,.9));X.fillStyle='#4ea8ff';X.fillRect(cx+140,cy+80,bw(nP),60);X.fillStyle='#7dffb2';X.fillRect(cx+140,cy+170,bw(nR),60);
+   txt('plates',cx+20,cy+120,{s:22});txt('robots',cx+20,cy+210,{s:22});txt(`≈ ${nP}`,cx+150+bw(nP),cy+120,{s:22,w:600,c:'#4ea8ff'});txt(`≈ ${nR}`,cx+150+bw(nR),cy+210,{s:22,w:600,c:'#7dffb2'});
+   if(t>.9)txt(`about ${Math.round(nR/nP)}× more fields per night`,cx+20,cy+300,{s:28,w:600,c:'#b6ff9e'});X.globalAlpha=1}
+  banner([[0,'One night at du Pont, from dusk to dawn'],[.06,'Before: one drilled plate per field, swapped by hand'],[.3,'Now: the robots reconfigure in about 3 minutes'],[.55,'Each finished field is a new patch of sky'],[.8,'Result: about 3× more fields per night']],t);
  }
 ];
 const seedvC=[];for(let i=0;i<60;i++)seedvC.push(.4+rnd()*.6);function seedv(i){return seedvC[i%60]}
@@ -528,7 +617,7 @@ $('spd').onchange=e=>spd=+e.target.value;
 const M={ctx:null,on:false,timer:null,next:0,ci:0,style:'jazz'};
 const hz=n=>440*2**((n-69)/12),rr=a=>a[Math.floor(Math.random()*a.length)],hu=()=>(Math.random()-.5)*.02;
 function mInit(){const c=new (window.AudioContext||window.webkitAudioContext)();M.ctx=c;
- M.out=c.createGain();M.out.gain.value=0;const comp=c.createDynamicsCompressor();M.out.connect(comp);comp.connect(c.destination);
+ M.out=c.createGain();M.out.gain.value=0;const comp=c.createDynamicsCompressor();M.comp=comp;M.out.connect(comp);comp.connect(c.destination);
  M.lp=c.createBiquadFilter();M.lp.type='lowpass';M.lp.frequency.value=4000;M.lp.connect(M.out);
  const len=c.sampleRate*5,ir=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
  M.rev=c.createConvolver();M.rev.buffer=ir;M.wet=c.createGain();M.wet.gain.value=.3;M.rev.connect(M.wet);M.wet.connect(M.lp);
@@ -570,21 +659,31 @@ const wake=e=>{if(!M.on||e.target.id=='mus')return;if(!M.ctx||M.ctx.state!='runn
 // Try to start right away: works where the browser allows sound without a click (e.g. sites set to "Allow audio").
 try{music(true)}catch(_){}
 for(const ev of['pointerdown','mousedown','click','touchend','keydown'])addEventListener(ev,wake,true);
-function setVideo(v){video=v;vt=0;ot=0;document.body.classList.toggle('video',v);if(v){show(0);setPlay(true);M.on=true;fresh();mStart();try{$('stage').requestFullscreen?.().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
-$('vid').onclick=()=>setVideo(true);$('exit').onclick=()=>setVideo(false);
+function setVideo(v,done){if(!v&&REC)recStop(!!done);video=v;vt=0;ot=0;document.body.classList.toggle('video',v);if(v){show(0);setPlay(true);M.on=true;fresh();mStart();try{$('stage').requestFullscreen?.().catch(()=>{})}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}}
+$('vid').onclick=()=>setVideo(true);
+// Export: record the canvas and the music while the video plays once, then save the file
+let REC=null;
+function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This browser cannot record video. Try Chrome, Edge or Safari.');return}
+ setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
+ const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+ const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v22.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
+function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
+$('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v21 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v22 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
 let last=performance.now();
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(video&&play&&vt<4){vt+=dt;X.setTransform(cv.width/W,0,0,cv.height/H,0,0);titleCard(cl(Math.min(vt,4-vt)),['SDSS-V · du Pont Telescope · Las Campanas','From field to spectrum','The robotic Focal Plane System (FPS)'],1);requestAnimationFrame(frame);return}
- if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false);setPlay(false)}}else{tt=1;setPlay(false)}}}
+ if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v21','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v22','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

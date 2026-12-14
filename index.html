@@ -47,7 +47,7 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
   <p>For teaching. Real numbers cite their source; illustrative parts are marked. 14 stages, about 6 minutes.</p>
-  <span class="tag">Pablo Vera · v22</span>
+  <span class="tag">Pablo Vera · v23</span>
 </header>
 <main>
   <section>
@@ -138,10 +138,10 @@ const S=[
   x:'The pipelines extract the spectrum of each fiber, subtract the sky using the sky fibers and calibrate the flux with the standards. From these come radial velocities, temperatures, chemical abundances and redshifts. Meanwhile, the robots are already moving to the next field.',
   f:[['Spectra per configuration','up to 500 BOSS + 298 APOGEE'],['Public data','SDSS DR19 (2025)'],['Next field','≈ 3 min reconfiguration']],
   n:'The spectra shown are synthetic, made to show their typical shape.'},
- {t:'A whole night: then and now',d:40,c:'Plug plates allowed about 9 fields per night; the robots allow about 25 to 30.',
-  x:'With plug plates, every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes, so a night held at most about 9 to 12 plates. With the robots a new configuration takes about 3 minutes and needs no hardware, so a night at du Pont holds about 25 to 30 fields of 15 minutes each.',
-  f:[['Plates per night','typically ≈ 9, at most ≈ 12'],['Plate swap','≈ 15–20 min'],['Plate lead time','months (drill, ship, plug by hand)'],['Robot reconfiguration','≈ 3 min'],['Fields per night (FPS)','≈ 25–30'],['Exposure per field','15 min'],['Lead time (FPS)','minutes']],
-  n:'The night is drawn as 10 hours with fixed blocks; the plate exposure (48 min) and the acquire-and-guide time (3 min) are illustrative. Plate and robot numbers come from Kollmeier et al. 2025 and arXiv:2506.15475.'}
+ {t:'A whole night: then and now',d:45,c:'Plug plates allowed a handful of fields per night; the robots allow about 25 to 30.',
+  x:'With plug plates every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes. At du Pont, APOGEE-2S plates held 300 fibers and a standard visit took eight 500 s exposures, so only about 7 fields fit in a night. With the robots a new configuration takes about 3 minutes and needs no hardware: about 25 to 30 fields of 15 minutes each, with 500 BOSS and 298 APOGEE fibers every time. The shutter is open for a similar fraction of the night; the gain is in how many different fields and targets are observed, and in the freedom to change plans.',
+  f:[['Plate swap','≈ 15–20 min'],['Plates per night','typically ≈ 9, at most ≈ 12 (APO)'],['APOGEE plate','300 fibers; visit 8 × 500 s'],['Plate lead time','months (drill, ship, plug by hand)'],['Robot reconfiguration','≈ 3 min'],['Fields per night (FPS)','≈ 25–30 of 15 min'],['Fibers per field (FPS)','500 BOSS + 298 APOGEE']],
+  n:'The night is drawn as 10 hours with fixed blocks; the acquire-and-guide time (3 min) is illustrative, so the counts and percentages are approximate. Sources: Kollmeier et al. 2025, arXiv:2506.15475 and the SDSS-IV APOGEE observing pages.'}
 ];
 const cv=document.getElementById('cv'),X=cv.getContext('2d');
 
@@ -328,6 +328,7 @@ const SC=[
   const ix=1060,iy=500,is=380;X.fillStyle='#000';X.fillRect(ix,iy,is,is*.75);X.strokeStyle='#9fd3ff';X.lineWidth=2;X.strokeRect(ix,iy,is,is*.75);
   const sc=is*.36/330;for(const p of rob){const [fx,fy]=p.ty=='none'?fib(p,0,Math.PI):fib(p,p.a1,p.b1);if(p.ord>img)continue;X.fillStyle='#ff9d94';X.fillRect(ix+is/2+fx*sc-1,iy+is*.375+fy*sc-1,2.2,2.2)}
   for(const f of fids){if(img<.2)continue;X.fillStyle='#fff';X.fillRect(ix+is/2+f.x*sc-2,iy+is*.375+f.y*sc-2,4,4)}
+  if(img<=0)txt('waiting for the light from the fibers…',ix+is/2,iy+is*.375,{s:20,a:'center',c:'#5d6a85'});
   txt('what the FVC sees',ix,iy+is*.75+30,{s:20,c:'#9fd3ff'});
  },
  function fvcB(t){
@@ -508,7 +509,7 @@ const SC=[
   txt(`exposure ${mins}:00 / 15:00 min`,40,60,{s:28,w:600});
   const panel=(x,y,w,h,title,apo)=>{X.fillStyle='#000';X.fillRect(x,y,w,h);X.strokeStyle=apo?'#ff5a5f':'#4ea8ff';X.lineWidth=2;X.strokeRect(x,y,w,h);txt(title,x,y-14,{s:24,c:apo?'#ffb0b4':'#a9d4ff'});
    const n=apo?30:50;
-   if(apo){for(let c=0;c<3;c++){const cx0=x+c*w/3+4,cw=w/3-8;for(let i=0;i<n;i++){const yy=y+10+i*(h-20)/n;for(let k=0;k<cw;k+=2){const ab=(Math.sin(k*.9+i)+Math.sin(k*.37+c*3))>1.3?.25:1;const sky=(k*7+c*31)%97<3?2.2:0;X.fillStyle=`rgba(255,${120+80*ab},${120+80*ab},${cl(ex*(.35*ab+sky*.3+(seedv(i)*.4)))})`;X.fillRect(cx0+k,yy,2,2.2)}}}}
+   if(apo){for(let c=0;c<3;c++){const cx0=x+c*w/3+4,cw=w/3-8;for(let i=0;i<n;i++){const yy=y+10+i*(h-20)/n;for(let k=0;k<cw;k+=2){const ab=(Math.sin(k*.9+i)+Math.sin(k*.37+c*3))>1.3?.25:1;const sky=(k*7+c*31)%97<3?2.2:0;X.fillStyle=`rgba(255,${120+80*ab},${120+80*ab},${cl(1.7*ex*(.35*ab+sky*.3+(seedv(i)*.4)))})`;X.fillRect(cx0+k,yy,2,2.2)}}}}
    else{for(let i=0;i<n;i++){const xx=x+10+i*(w-20)/n;for(let k=0;k<h;k+=3){const lam=k/h,cont=.25+.6*Math.sin(Math.PI*lam)*seedv(i),sky=[.18,.43,.47,.71,.76,.8,.88,.93].some(v=>Math.abs(lam-v)<.006)?1.5:0;const r=Math.round(lerp(80,255,lam)),b=Math.round(lerp(255,80,lam));X.fillStyle=`rgba(${r},180,${b},${cl(ex*(cont+sky))})`;X.fillRect(xx,y+k,4,3)}}}
   };
   panel(80,140,600,620,'BOSS: each column is one fiber; color changes downward',false);
@@ -567,39 +568,38 @@ const SC=[
   const lines=[[.06,.03],[.035,.02],[.17,.03],[.22,.035],[.29,.04],[.43,.03],[.47,.025],[.73,.015],[.75,.015]];
   plot(80,120,1440,280,u=>{const l=360+u*680;let v=.28*(l/600)**-.9;for(const [c,A,w] of [[387.2,.55,6],[477.2,.25,7],[699.5,.4,9]])v+=A*Math.exp(-(((l-c)/w)**2));return cl(v+.012*Math.sin(u*1300)+.008*Math.sin(u*517))},'#c39bff','BOSS: the quasar (z ≈ 1.5), synthetic spectrum. Broad, redshifted emission lines','360 nm','1040 nm');
   if(k>.45){txt('C IV',80+(387.2-360)/680*1440,150,{s:20,a:'center',c:'#c39bff'});txt('C III]',80+(477.2-360)/680*1440,215,{s:20,a:'center',c:'#c39bff'})}if(k>.5)txt('Mg II',80+(699.5-360)/680*1440,190,{s:20,a:'center',c:'#c39bff'});
-  plot(80,520,1440,220,u=>{const gap=(u>.36&&u<.39)||(u>.69&&u<.72);if(gap)return NaN;let v=.92;for(let j=0;j<70;j++){const c=(j*0.6180339)%1,d=.2+.6*((j*0.37)%1);v-=d*.35*Math.exp(-(((u-c)/.0018)**2))}return v+.008*Math.sin(u*2000)},'#ffd166','APOGEE: the red giant, synthetic normalized spectrum (Fe, OH, CO… lines)','1,51 µm','1,70 µm');
+  plot(80,520,1440,220,u=>{const gap=(u>.36&&u<.39)||(u>.69&&u<.72);if(gap)return NaN;let v=.92;for(let j=0;j<70;j++){const c=(j*0.6180339)%1,d=.2+.6*((j*0.37)%1);v-=d*.35*Math.exp(-(((u-c)/.0018)**2))}return v+.008*Math.sin(u*2000)},'#ffd166','APOGEE: the red giant, synthetic normalized spectrum (Fe, OH, CO… lines)','1.51 µm','1.70 µm');
   if(t>.75){const a=cl((t-.75)/.15);X.globalAlpha=a;txt('red giant → velocity, temperature and chemistry · quasar → distance (redshift)',W/2,840,{s:26,a:'center',w:600});X.globalAlpha=1}
  },
  function noche(t){
-  bg();const seg=(a,b)=>cl((t-a)/(b-a)),clock=seg(.05,.78),now=clock*600;// minutes since dusk (illustrative 10 h night)
-  const tx0=330,tw=1120,xm=m=>tx0+m/600*tw;
-  // hour ticks
-  for(let h=0;h<=10;h++){const x=xm(h*60);X.fillStyle='#2a3142';X.fillRect(x,150,1,300);txt(`${(20+h)%24}:00`,x,140,{s:16,a:'center',c:'#9aa1b2'})}
-  const row=(y,lab,sub,cyc,cols)=>{txt(lab,40,y+26,{s:24,w:600});txt(sub,40,y+54,{s:18,c:'#9aa1b2'});let m=0,nf=0;
-   while(m<600){for(const [d,c] of cyc){const a=m,b=Math.min(600,m+d);if(a<now){X.fillStyle=c;X.fillRect(xm(a),y,Math.max(1,xm(Math.min(b,now))-xm(a)-1),64)}if(c==cols&&b<=now&&b-a==d)nf++;m+=d;if(m>=600)break}}
-   txt(`${nf}`,xm(600)+14,y+44,{s:36,w:600,c:cols});txt('fields',xm(600)+14,y+66,{s:16,c:'#9aa1b2'});return nf};
-  const nP=row(180,'Before: plug plates','SDSS-I to IV',[[18,'#ff5a66'],[48,'#4ea8ff']],'#4ea8ff');
-  const nR=row(330,'Now: robots','SDSS-V FPS',[[3,'#ffb347'],[3,'#6b7385'],[15,'#7dffb2']],'#7dffb2');
-  X.fillStyle='#fff';X.fillRect(xm(now)-1,150,3,260);
-  legend(330,440,[['#ff5a66','plate swap'],['#4ea8ff','plate exposure'],['#ffb347','robot move'],['#6b7385','acquire + guide'],['#7dffb2','15-min exposure']]);
-  // sky: each finished field is a new patch
-  const sx=60,sy=500,sw=800,sh=340;X.fillStyle='#0a0f1c';X.fillRect(sx,sy,sw,sh);X.strokeStyle='#3a4256';X.strokeRect(sx,sy,sw,sh);
-  for(let i=0;i<160;i++){const s=stars[i];X.fillStyle='rgba(255,255,255,.5)';X.fillRect(sx+((s.x/14+.5)*sw),sy+((s.y/8+.5)*sh),1.5,1.5)}
-  txt('the sky tonight (each hexagon is one field)',sx,sy-12,{s:20,c:'#c9cfdc'});
-  const hf=v=>{const q=Math.sin(v)*43758.5453;return q-Math.floor(q)},fpos=(i,nn,dy)=>[sx+60+hf(i*12.99+1)*(sw-120),sy+40+dy+hf(i*78.23+4)*(sh/2-60)];
-  for(let i=0;i<nR;i++){const [x,y]=fpos(i,nR,sh/2-10);X.strokeStyle='#7dffb2';X.lineWidth=2;hexPath(x,y,16);X.stroke()}
-  for(let i=0;i<nP;i++){const [x,y]=fpos(i+50,nP,0);X.strokeStyle='#4ea8ff';X.lineWidth=2;hexPath(x,y,16);X.stroke()}
-  txt('plates',sx+10,sy+26,{s:18,c:'#4ea8ff'});txt('robots',sx+10,sy+sh/2+18,{s:18,c:'#7dffb2'});X.strokeStyle='#2a3142';X.beginPath();X.moveTo(sx,sy+sh/2);X.lineTo(sx+sw,sy+sh/2);X.stroke();
-  // preparation card, then the result
-  const cx=920,cy=500;
-  if(t<.8){X.fillStyle='rgba(8,11,20,.85)';X.fillRect(cx,cy,620,340);X.strokeStyle='#3a4256';X.strokeRect(cx,cy,620,340);txt('Getting ready',cx+20,cy+40,{s:24,w:600});
-   const L=[['#4ea8ff','Plates: designed months ahead, drilled in'],['#4ea8ff','aluminum, shipped, and plugged by hand the day'],['#4ea8ff','before. At most ≈ 9–12 plates in one night.'],['',''],['#7dffb2','Robots: a new design can be made minutes'],['#7dffb2','ahead; the 500 fibers move by themselves.'],['#7dffb2','≈ 25–30 fields in one night.']];
-   L.forEach(([c,s],i)=>{if(seg(.08+i*.04,.12+i*.04)>0)txt(s,cx+20,cy+84+i*34,{s:20,c:c||'#fff'})})}
-  else{const a=ease(seg(.8,.85));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(cx,cy,620,340);X.strokeStyle='#3a4256';X.strokeRect(cx,cy,620,340);txt('Fields in one night',cx+20,cy+40,{s:24,w:600});
-   const bw=k=>k/30*440*ease(seg(.82,.9));X.fillStyle='#4ea8ff';X.fillRect(cx+140,cy+80,bw(nP),60);X.fillStyle='#7dffb2';X.fillRect(cx+140,cy+170,bw(nR),60);
-   txt('plates',cx+20,cy+120,{s:22});txt('robots',cx+20,cy+210,{s:22});txt(`≈ ${nP}`,cx+150+bw(nP),cy+120,{s:22,w:600,c:'#4ea8ff'});txt(`≈ ${nR}`,cx+150+bw(nR),cy+210,{s:22,w:600,c:'#7dffb2'});
-   if(t>.9)txt(`about ${Math.round(nR/nP)}× more fields per night`,cx+20,cy+300,{s:28,w:600,c:'#b6ff9e'});X.globalAlpha=1}
-  banner([[0,'One night at du Pont, from dusk to dawn'],[.06,'Before: one drilled plate per field, swapped by hand'],[.3,'Now: the robots reconfigure in about 3 minutes'],[.55,'Each finished field is a new patch of sky'],[.8,'Result: about 3× more fields per night']],t);
+  bg();const seg=(a,b)=>cl((t-a)/(b-a)),now=seg(.03,.3)*600;// minutes since dusk (illustrative 10 h night)
+  const tx0=300,tw=1120,xm=m=>tx0+m/600*tw,PL=[[18,'#ff5a66'],[67,'#4ea8ff']],RB=[[3,'#ffb347'],[3,'#6b7385'],[15,'#7dffb2']];
+  for(let h=0;h<=10;h++){const x=xm(h*60);X.fillStyle='#2a3142';X.fillRect(x,118,1,200);txt(`${(20+h)%24}:00`,x,110,{s:16,a:'center',c:'#9aa1b2'})}
+  const row=(y,lab,sub,cyc,ce)=>{txt(lab,40,y+24,{s:22,w:600});txt(sub,40,y+48,{s:16,c:'#9aa1b2'});let m=0,nf=0,open=0;
+   while(m<600){for(const [d,c] of cyc){const a=m,b=Math.min(600,m+d);if(a<now){X.fillStyle=c;X.fillRect(xm(a),y,Math.max(1,xm(Math.min(b,now))-xm(a)-1),56)}if(c==ce&&b<=now&&b-a==d){nf++;open+=d}m+=d;if(m>=600)break}}
+   txt(`${nf}`,xm(600)+14,y+36,{s:34,w:600,c:ce});txt('fields',xm(600)+14,y+56,{s:15,c:'#9aa1b2'});return[nf,open]};
+  const [nP,oP]=row(130,'Before: plug plates','APOGEE-2S, 300 fibers',PL,'#4ea8ff'),[nR,oR]=row(230,'Now: robots','FPS, 500 robots',RB,'#7dffb2');
+  if(now<600){X.fillStyle='#fff';X.fillRect(xm(now)-1,118,3,180)}
+  legend(300,326,[['#ff5a66','plate swap'],['#4ea8ff','plate visit (8 × 500 s)'],['#ffb347','robot move'],['#6b7385','acquire + guide'],['#7dffb2','15-min exposure']]);
+  // comparison table that fills in row by row
+  const T=[['Time to change field','15–20 min','≈ 3 min',[18,3,20]],
+   ['Fields per night','≈ 7 here (≤ 12)','≈ 25–30',[nP,nR,30]],
+   ['Fibers per field','300 APOGEE','500 BOSS + 298 APOGEE',[300,798,800]],
+   ['Fiber spectra per night','≈ '+(Math.round(nP*3)/10).toFixed(1)+' thousand','≈ '+Math.round(nR*.798)+' thousand',[nP*300,nR*798,nR*798]],
+   ['Shutter open','≈ '+Math.round(oP/6)+'% of the night','≈ '+Math.round(oR/6)+'% (similar!)',[oP,oR,600]],
+   ['Daytime work','plug every fiber by hand','none: robots move alone',null],
+   ['Planning ahead','months (drill, ship, plug)','minutes: new design any time',null],
+   ['Bad weather or Moon','plates fixed to a night','switch to another field',null]];
+  const y0=380,rh=56,c1=40,c2=420,c3=860,c4=1280;
+  if(t>.32){const ha=ease(seg(.32,.35));X.globalAlpha=ha;txt('Before (plates)',c2,y0-12,{s:22,w:600,c:'#4ea8ff'});txt('Now (robots)',c3,y0-12,{s:22,w:600,c:'#7dffb2'});txt('comparison',c4,y0-12,{s:18,c:'#9aa1b2'});X.globalAlpha=1}
+  T.forEach(([l,a,b,bar],i)=>{const k=ease(seg(.34+i*.065,.38+i*.065));if(k<=0)return;const y=y0+i*rh;X.globalAlpha=k;
+   const hl=t>.34+i*.065&&t<.4+i*.065;X.fillStyle=hl?'rgba(78,168,255,.12)':i%2?'rgba(255,255,255,.03)':'rgba(255,255,255,.0)';X.fillRect(c1-10,y,1540,rh-4);
+   txt(l,c1,y+35,{s:22,w:600});txt(a,c2,y+35,{s:21,c:'#a9d4ff'});txt(b,c3,y+35,{s:21,c:'#b6ff9e'});
+   if(bar){const [p,r,mx]=bar,bw=260*k;X.fillStyle='#4ea8ff';X.fillRect(c4,y+10,bw*p/mx,14);X.fillStyle='#7dffb2';X.fillRect(c4,y+28,bw*r/mx,14)}
+   else{txt('✓',c4,y+36,{s:26,w:600,c:'#7dffb2'})}X.globalAlpha=1});
+  if(t>.88){const a=ease(seg(.88,.92));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(250,120,1100,140);X.strokeStyle='#b6ff9e';X.lineWidth=2;X.strokeRect(250,120,1100,140);
+   txt(`The shutter is open about as long, but the robots observe ${Math.round(nR/nP)}× more fields`,800,175,{s:28,w:600,a:'center',c:'#b6ff9e'});txt(`and collect about ${Math.round(nR*798/(nP*300))}× more spectra per night, with no daytime plugging.`,800,222,{s:26,a:'center'});X.globalAlpha=1}
+  banner([[0,'One night at du Pont, from dusk to dawn'],[.12,'Plates: each change of field costs 15–20 minutes'],[.22,'Robots: about 3 minutes, so many more fields fit'],[.32,'Side by side, row by row'],[.88,'Result: more fields, more spectra, more flexibility']],t);
  }
 ];
 const seedvC=[];for(let i=0;i<60;i++)seedvC.push(.4+rnd()*.6);function seedv(i){return seedvC[i%60]}
@@ -667,13 +667,13 @@ function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This bro
  setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
  const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
  const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v22.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v23.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
  r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
 function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
 $('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v22 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v23 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -683,7 +683,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v22','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v23','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

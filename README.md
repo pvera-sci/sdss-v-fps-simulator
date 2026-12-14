@@ -15,7 +15,7 @@ An educational, step-by-step animation of the SDSS-V robotic Focal Plane System 
 11. Dispersing the light (BOSS and APOGEE)
 12. Collecting the data
 
-Open `index.html` in a browser. "Video mode" plays every stage full screen with captions, ready for screen recording. Original soft-jazz music (walking bass, brushes and electric piano) is generated live in the browser. It is on by default and starts with your first click or key press, since browsers block sound before that; the "Music" button turns it off.
+Open `index.html` in a browser. Original music (slow strings and piano, in a calm "space classical" style) is generated live in the browser; add `?music=jazz` to the address for the earlier soft-jazz version. It is on by default and starts with your first click or key press, since browsers block sound before that; the "Music" button turns it off.
 
 Real numbers cite their source on the page; illustrative parts are marked as simplifications.
 
@@ -28,7 +28,7 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v51 · December 2026
+Created by Pablo Vera · v52 · December 2026
 
 ## Real spectra (optional)
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDSS-V FPS simulator</title>
-<meta name="claude:search" content="Step-by-step educational animation with original soft-jazz music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through fifteen stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a seek bar, a stage timeline and full-screen mode. It resembles an instrument explorer or an astronomy explainer video.">
+<meta name="claude:search" content="Step-by-step educational animation with original slow strings-and-piano music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through fifteen stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a seek bar, a stage timeline and full-screen mode. It resembles an instrument explorer or an astronomy explainer video.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,300;1,7..72,400&display=swap" rel="stylesheet">
 <style>
@@ -848,8 +848,8 @@ $('stepb').onclick=()=>setStep(!step);if(/[?&]step=1/.test(location.search))setS
 $('prev').onclick=()=>show(st-1);$('next').onclick=()=>show(st+1);$('play').onclick=()=>setPlay(!play);
 $('spd').onchange=e=>spd=+e.target.value;
 
-// Original soft-jazz music generated live with the Web Audio API
-const M={ctx:null,on:false,timer:null,next:0,ci:0,style:'jazz'};
+// Original music generated live with the Web Audio API
+const M={ctx:null,on:false,timer:null,next:0,ci:0,style:'space'};
 const hz=n=>440*2**((n-69)/12),rr=a=>a[Math.floor(Math.random()*a.length)],hu=()=>(Math.random()-.5)*.02;
 function mInit(){const c=new (window.AudioContext||window.webkitAudioContext)();M.ctx=c;
  M.out=c.createGain();M.out.gain.value=0;const comp=c.createDynamicsCompressor();M.comp=comp;M.out.connect(comp);comp.connect(c.destination);
@@ -897,22 +897,26 @@ STY.five={name:'Cool 5/4',wet:.34,lp:5200,vinyl:.015,
   if(i%4!=3){const sc=[62,64,65,67,69,71,72,74,76],seed=(i*7)%5;let p=i%2?0:1,j=2+seed;
    while(p<4.6){const d=Math.random()<.35?b*1.5:sw;j=cl(j+rr([-2,-1,-1,1,1,2]),0,sc.length-1);if(Math.random()<.82)sax(sc[j]+12,t+p*b+hu(),d*.95,.05);p+=d/b>1?1.5:(Math.round(p)==p?.62:.38)}}
   return 5*b}};
-// Optional test style (open the page with ?music=space): slow original piano over soft space pads
+// Default music: original slow strings and piano (the soft jazz is still there with ?music=jazz)
 function piano(n,t,d,v){const c=M.ctx,g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(v*.35,t+.5);g.gain.exponentialRampToValueAtTime(.0004,t+d);g.connect(M.dry);
  [[1,1,'triangle'],[2,.35,'sine'],[3,.12,'sine'],[4,.05,'sine']].forEach(([h,a,ty])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=hz(n)*h*(1+h*h*.0004);og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)})}
 function pad(ns,t,d,v){const c=M.ctx,g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(1300,t+d*.5);f.frequency.linearRampToValueAtTime(600,t+d);
  g.gain.setValueAtTime(M.first?v*.6:0,t);g.gain.linearRampToValueAtTime(v,t+d*.3);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);f.connect(g);g.connect(M.dry);
  ns.forEach(n=>[-7,7].forEach(dt=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=hz(n);o.detune.value=dt;const og=c.createGain();og.gain.value=.25;o.connect(og);og.connect(f);o.start(t);o.stop(t+d+.05)}))}
 function ping(n,t,v){const c=M.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0003,t+2.5);o.connect(g);g.connect(M.rev);o.start(t);o.stop(t+2.6)}
-STY.space={name:'Space piano',wet:.62,lp:5200,vinyl:0,
- ch:[[36,[55,59,62,64,67]],[33,[52,55,59,60,64]],[29,[57,60,64,66,69]],[31,[55,57,62,64,67]]],// Cmaj9, Am9, Fmaj7#11, G6sus
- bar(t,i){const B=4.8,[r,v]=this.ch[i%4];
-  pad([r+12,r+19,v[1]-12],t,B+1.2,.05);bass(r,t,B*.9,.12);
-  // slow piano: a rising arpeggio, then a few original melody notes on top
-  const arp=[r+12,r+19,v[0],v[2],v[4]];arp.forEach((n,k)=>piano(n,t+k*.42+hu(),3.6,M.first&&k==0?.09:.06));
-  const mel=v.map(n=>n+12);let p=2.4;while(p<B-.3){if(Math.random()<.75)piano(rr(mel),t+p+hu(),3.2,.07);p+=rr([.6,.9,1.2])}
-  // distant twinkles
-  for(let k=0;k<3;k++)if(Math.random()<.7)ping(rr(v)+24+rr([0,12]),t+Math.random()*B,.025);
+function strings(ns,t,d,v){const c=M.ctx,g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.Q.value=.7;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1900,t+d*.45);f.frequency.linearRampToValueAtTime(1000,t+d);
+ const a=Math.min(2.2,d*.35);g.gain.setValueAtTime(M.first?v*.7:0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+d-1.4);g.gain.linearRampToValueAtTime(0,t+d+.6);f.connect(g);g.connect(M.dry);
+ const vib=c.createOscillator(),vg=c.createGain();vib.frequency.value=5;vg.gain.value=6;vib.connect(vg);vib.start(t);vib.stop(t+d+.7);
+ ns.forEach(n=>[-9,0,9].forEach(dt=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=hz(n);o.detune.value=dt+(Math.random()-.5)*4;vg.connect(o.detune);const og=c.createGain();og.gain.value=.18;o.connect(og);og.connect(f);o.start(t);o.stop(t+d+.7)}))}
+STY.space={name:'Space classical',wet:.55,lp:6000,vinyl:0,
+ // D minor, slow and solemn: Dm(add9) - Bbmaj7 - Gm9 - Asus4 > A
+ ch:[[38,[57,62,65,69],[74,72,69]],[34,[58,62,65,69],[70,69,65]],[31,[58,62,65,69],[67,69,70]],[33,[57,62,64,69],[69,67,64]]],
+ bar(t,i){const B=6.4,[r,v,mel]=this.ch[i%4];
+  strings(v,t,B,.05);strings([r,r+12],t,B,.06);
+  if(i%4==3)strings([61],t+B*.55,B*.45,.04);// the sus resolves to C#
+  // piano: a slow line on top, three notes per chord, with soft octave below
+  mel.forEach((n,k)=>{const tt=t+.15+k*B/3+hu();piano(n,tt,4.5,M.first&&k==0?.08:.065);piano(n-12,tt,4,.03)});
+  if(Math.random()<.5)ping(rr(v)+24,t+B*Math.random(),.015);
   M.first=false;return B}};
 {const q=new URLSearchParams(location.search).get('music');if(q&&STY[q])M.style=q}
 function mTick(){const c=M.ctx;while(M.next<c.currentTime+1){const d=STY[M.style].bar(M.next,M.ci);M.ci++;M.next+=d}}
@@ -954,7 +958,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v51 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v52 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -966,7 +970,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  curStep=null;try{SC[st](cl(tt))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v51','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v52','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

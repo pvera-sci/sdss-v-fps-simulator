@@ -47,7 +47,7 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
   <p>For teaching. Real numbers cite their source; illustrative parts are marked. 12 stages, about 3½ minutes.</p>
-  <span class="tag">Pablo Vera · v20</span>
+  <span class="tag">Pablo Vera · v21</span>
 </header>
 <main>
   <section>
@@ -115,10 +115,10 @@ const S=[
   x:'The star has to land inside the core of one of the robot\'s three fibers. That core is 120 µm across, thicker than a typical human hair (about 75 µm). The 5 µm requirement is smaller than a red blood cell (about 7.5 µm), and the FVC measures to better than 3 µm, less than half a red blood cell. On the sky, 5 µm at the du Pont focal plane is 0.05″, like seeing a 2 cm coin from about 75 km away.',
   f:[['Fiber core','120 µm = 1.3″ on the sky'],['Human hair','≈ 75 µm (typical)'],['Red blood cell','≈ 7.5 µm (typical)'],['Requirement','5 µm ≈ 0.05″'],['FVC measurement','< 3 µm, under half a blood cell']],
   n:'Hair and red blood cell sizes are typical reference values, not from the papers. Everything is drawn to the same scale.'},
- {t:'Guiding',c:'Six GFA cameras watch guide stars and keep the pointing on target.',
-  x:'Six guide, focus and acquisition cameras sit around the robot array. They measure the positions of known stars and correct pointing, rotation, scale and focus so that every star keeps landing in its fiber throughout the exposure.',
-  f:[['GFA cameras','6, 2K × 2K detectors'],['Location','edge of the robot array'],['They correct','position, rotation, scale, focus']],
-  n:'The guiding error curve is illustrative.'},
+ {t:'Guiding',d:45,c:'Six GFA cameras photograph star fields, recognize them against Gaia and keep the pointing on target.',
+  x:'Six guide, focus and acquisition (GFA) cameras sit around the robot array and take a picture of the sky every few seconds. The guider software (cherno) finds the stars in each image, identifies the field with astrometry.net using an index built from Gaia (or, if that fails, matches the stars directly against Gaia), and compares where the stars are with where they should be. Combining the six cameras gives the shift, rotation and scale of the whole field, which are sent as small corrections to the telescope and the rotator, over and over, so every star stays in its fiber for the whole exposure.',
+  f:[['GFA cameras','6, 2K × 2K detectors, around the array'],['Find stars','source extraction (sep), up to 50 per camera'],['Identify field','astrometry.net, 5200 index (Gaia)'],['Fallback','direct cross-match with Gaia'],['They correct','RA, Dec, rotation, scale (focus)'],['Software','cherno, a PID control loop']],
+  n:'The star fields, quad code, offsets and error curve are illustrative. The steps follow the cherno guider and coordio software (sdss-cherno.readthedocs.io).'},
  {t:'Light enters the fiber',c:'Each robot carries its 3 fibers together at the tip: starlight must land inside a 120 µm core.',
   x:'The three fibers (APOGEE, BOSS and metrology) travel together in a ferrule at the tip of the β arm, forming a small triangle. Depending on the target, the robot places either its APOGEE fiber (infrared) or its BOSS fiber (optical) on the star: the light must fall inside that 120 µm core, which is 1.3″ on the du Pont sky. Atmospheric turbulence (seeing) blurs the star, so some light always falls outside. From there, the fibers run tens of meters to the spectrographs.',
   f:[['Fibers per robot','3, together at the β-arm tip'],['Core of each fiber','120 µm = 1.3″ on the sky'],['Fiber spacing','≈ 0.75 mm ≈ 8″ (to be confirmed)'],['BOSS fibers','500 → BOSS spectrograph'],['APOGEE fibers','298 → APOGEE-South'],['One observation','≈ 15 min: 1 BOSS + 2 APOGEE']],
@@ -133,6 +133,7 @@ const S=[
   n:'The spectra shown are synthetic, made to show their typical shape.'}
 ];
 const cv=document.getElementById('cv'),X=cv.getContext('2d');
+
 const W=1600,H=900,L1=7.4,L2=15,P=22.4,R3=Math.sqrt(3);
 let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2,lerp=(a,b,t)=>a+(b-a)*t;
@@ -192,6 +193,28 @@ function drawRobots(cx,cy,s,o){
 }
 function legend(x,y,items){let xx=x;for(const [c,l] of items){X.fillStyle=c;X.beginPath();X.arc(xx+8,y-8,8,0,7);X.fill();txt(l,xx+24,y,{s:22,c:'#c9cfdc'});X.font='22px Literata';xx+=X.measureText(l).width+60}}
 // escenas
+// guide-camera star fields (illustrative), own RNG so the rest of the drawing is unchanged
+const grnd=(()=>{let q=99;return()=>{q=(q*16807)%2147483647;return q/2147483647}})();
+const GF=[];for(let k=0;k<6;k++){const a=[];for(let i=0;i<34;i++)a.push({x:.06+grnd()*.88,y:.06+grnd()*.88,m:grnd()**2.2});a.sort((p,q)=>q.m-p.m);GF.push(a)}
+const GN=document.createElement('canvas');GN.width=GN.height=120;{const g=GN.getContext('2d'),im=g.createImageData(120,120);for(let i=0;i<im.data.length;i+=4){const v=8+grnd()*22;im.data[i]=v;im.data[i+1]=v;im.data[i+2]=v+4;im.data[i+3]=255}g.putImageData(im,0,0)}
+function arrow(x0,y0,x1,y1){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(L<2)return;X.beginPath();X.moveTo(x0,y0);X.lineTo(x1,y1);X.stroke();const h=Math.min(12,L*.5);X.beginPath();X.moveTo(x1,y1);X.lineTo(x1-h*Math.cos(a-.45),y1-h*Math.sin(a-.45));X.lineTo(x1-h*Math.cos(a+.45),y1-h*Math.sin(a+.45));X.fill()}
+function drawField(k,x,y,w,exp,o){X.save();X.beginPath();X.rect(x,y,w,w);X.clip();X.imageSmoothingEnabled=false;X.drawImage(GN,(k*17)%40,(k*29)%40,80,80,x,y,w,w);X.imageSmoothingEnabled=true;
+ const S=GF[k],[ox,oy]=o.off||[0,0],sh=.04;
+ S.forEach((p,i)=>{const sx=x+(p.x+ox*sh)*w,sy=y+(p.y+oy*sh)*w,r=(2+p.m*9)*w/280,b=exp*(.35+.65*p.m);const rg=X.createRadialGradient(sx,sy,0,sx,sy,r*2.2);rg.addColorStop(0,`rgba(255,255,255,${b})`);rg.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=rg;X.beginPath();X.arc(sx,sy,r*2.2,0,7);X.fill();
+  if(o.det&&i<S.length*o.det){X.strokeStyle='#4ea8ff';X.lineWidth=2;X.beginPath();X.arc(sx,sy,r*2+6,0,7);X.stroke();if(i<S.length*o.det-1){X.beginPath();X.moveTo(sx-4,sy);X.lineTo(sx+4,sy);X.moveTo(sx,sy-4);X.lineTo(sx,sy+4);X.stroke()}}
+  if(o.gaia){const gx=x+p.x*w,gy=y+p.y*w;X.globalAlpha*=o.gaia;X.strokeStyle='#7fc4ff';X.lineWidth=2;X.setLineDash([4,3]);X.beginPath();X.arc(gx,gy,10,0,7);X.stroke();X.setLineDash([]);X.strokeStyle='#ff5a66';X.fillStyle='#ff5a66';X.lineWidth=2;arrow(gx,gy,sx,sy);X.globalAlpha/=o.gaia}});
+ if(o.quad){const Q=S.slice(0,4).map(p=>[x+(p.x+ox*sh)*w,y+(p.y+oy*sh)*w]);X.strokeStyle='#ffd166';X.lineWidth=3;X.globalAlpha*=o.quad;X.beginPath();[0,1,2,3,0,2,1,3].forEach((j,i)=>{i%2?X.lineTo(...Q[j]):X.moveTo(...Q[j])});X.stroke();X.globalAlpha/=o.quad}
+ X.restore();X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(x,y,w,w)}
+// astrometry.net index panel: many catalog quads, the search locks onto the match
+const IDX=[];for(let i=0;i<70;i++)IDX.push([grnd(),grnd(),grnd()]);
+function drawIndex(x,y,w,h,k){X.fillStyle='rgba(8,11,20,.9)';X.fillRect(x,y,w,h);X.strokeStyle='#3a4256';X.strokeRect(x,y,w,h);txt('sky index (from Gaia)',x+w/2,y+32,{s:22,w:600,a:'center',c:'#c9cfdc'});
+ const px=x+20,py=y+50,pw=w-40,ph=h-140,qq=Math.min(pw,ph);for(const [a,b,m] of IDX){X.fillStyle=`rgba(200,215,255,${.3+.6*m})`;X.beginPath();X.arc(px+a*pw,py+b*ph,1.5+m*3,0,7);X.fill()}
+ // the matching quad, a rotated/scaled copy of GFA 1's four brightest stars
+ const S=GF[0].slice(0,4),c=[.62,.55],sc=.32,rt=.5,Q=S.map(p=>{const u=p.x-.5,v=p.y-.5;return[px+c[0]*pw+sc*qq*(u*Math.cos(rt)-v*Math.sin(rt)),py+c[1]*ph+sc*qq*(u*Math.sin(rt)+v*Math.cos(rt))]});
+ X.fillStyle='#fff';Q.forEach(q=>{X.beginPath();X.arc(q[0],q[1],3.5,0,7);X.fill()});
+ if(k<1){const j=Math.floor(k*14),hx=px+((j*37)%10)/10*pw*.8+pw*.1,hy=py+((j*53)%7)/7*ph*.8+ph*.1;X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(hx-40,hy-40,80,80);txt('searching…',x+w/2,y+h-50,{s:22,a:'center',c:'#ffd166'})}
+ else{X.strokeStyle='#ffd166';X.lineWidth=3;X.beginPath();[0,1,2,3,0,2,1,3].forEach((j,i)=>{i%2?X.lineTo(...Q[j]):X.moveTo(...Q[j])});X.stroke();txt('match! the field is identified',x+w/2,y+h-50,{s:22,w:600,a:'center',c:'#b6ff9e'})}
+ txt('quad code ≈ (0.31, 0.72, 0.44, 0.58)',x+w/2,y+h-18,{s:18,a:'center',c:'#9aa1b2'})}
 const SC=[
  function campo(t){
   bg();const z=lerp(70,330,ease(cl(t/.45))),cx=W/2,cy=H/2;
@@ -377,17 +400,57 @@ const SC=[
    txt('On the sky: the fiber (1.3″) is a 2 cm coin seen from 3 km;',1000,640,{s:22});txt('the requirement (0.05″), the same coin from 75 km.',1000,672,{s:22});X.globalAlpha=1}
  },
  function guiar(t){
-  bg();const cx=W/2-260,cy=H/2,s=360/330;drawRobots(cx,cy,s,{u:1,dim:.5});
-  for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,r=355*s;X.save();X.translate(cx+r*Math.cos(a),cy+r*Math.sin(a));X.rotate(a);X.fillStyle='#1d2a44';X.strokeStyle='#ffd166';X.lineWidth=2;X.fillRect(-20,-32,40,64);X.strokeRect(-20,-32,40,64);X.restore()}
-  txt('6 GFA cameras',cx,cy-410,{s:24,a:'center',c:'#ffd166'});
-  const gx=W-560,gy=110,gw=240;X.fillStyle='#000';X.fillRect(gx,gy,gw,gw);X.strokeStyle='#ffd166';X.strokeRect(gx,gy,gw,gw);
-  const off=v=>18*Math.exp(-4*t)*Math.cos(v)+2*Math.sin(t*40+v);
-  for(const [sx,sy,b] of [[.3,.4,1],[.7,.25,.6],[.55,.7,.8],[.2,.8,.4]]){const x=gx+sx*gw+off(1),y=gy+sy*gw+off(2);const rg=X.createRadialGradient(x,y,0,x,y,14*b);rg.addColorStop(0,'#fff');rg.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=rg;X.beginPath();X.arc(x,y,14*b,0,7);X.fill();
-   X.strokeStyle='#4ea8ff';X.beginPath();X.arc(gx+sx*gw,gy+sy*gw,7,0,7);X.stroke()}
-  txt('GFA image: star vs. expected position',gx,gy+gw+30,{s:20,c:'#c9cfdc'});
-  const px=W-560,py=480,pw=500,ph=260;X.strokeStyle='#3a4256';X.strokeRect(px,py,pw,ph);
-  X.strokeStyle='#ffd166';X.lineWidth=2.5;X.beginPath();for(let i=0;i<=200*t;i++){const tt2=i/200,v=Math.abs(2.5*Math.exp(-4*tt2)+.12*Math.sin(tt2*60)+.08*Math.sin(tt2*23));const x=px+tt2*pw,y=py+ph-v/2.8*ph;i?X.lineTo(x,y):X.moveTo(x,y)}X.stroke();
-  txt('pointing error (″)',px,py-12,{s:20,c:'#c9cfdc'});txt('time →',px+pw,py+ph+28,{s:20,a:'right',c:'#9aa1b2'});
+  bg();const seg=(a,b)=>cl((t-a)/(b-a));
+  // guide-exposure loop: error amplitude falls in steps after the first corrections
+  const g0=.78,gn=t<g0?-1:Math.floor((t-g0)/.022),amp=gn<0?1:.12+.88*Math.exp(-gn*.75)+.04*Math.sin(gn*2.1);
+  // left: focal plane with the six GFA cameras
+  const cx=300,cy=500,s=230/330;drawRobots(cx,cy,s,{u:1,dim:.45});
+  const gp=[];for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,r=355*s;gp.push([cx+r*Math.cos(a),cy+r*Math.sin(a),a])}
+  const hot=t<.08?.65+.35*Math.sin(t*160):1;
+  gp.forEach(([x,y,a],k)=>{X.save();X.translate(x,y);X.rotate(a);X.fillStyle='#1d2a44';X.strokeStyle=k==0&&t>.2&&t<.64?'#fff':'#ffd166';X.globalAlpha=hot;X.lineWidth=k==0&&t>.2&&t<.64?3:2;X.fillRect(-14,-24,28,48);X.strokeRect(-14,-24,28,48);X.restore();X.globalAlpha=1});
+  txt('6 GFA cameras',cx,cy+310,{s:22,a:'center',c:'#ffd166'});
+  // measured offset of each camera = shift + rotation + scale (illustrative)
+  const off=k=>{const [x,y]=gp[k],px=(x-cx)/247,py=(y-cy)/247;return[(.55+(-.45)*py+.25*px)*amp,(-.35+.45*px+.25*py)*amp]};
+  // thumbnails of the six star fields
+  const big=ease(seg(.2,.25)),th=(1-big);
+  const box=k=>{const c=k%3,r=Math.floor(k/3);let x=640+c*305,y=140+r*305,w=280;if(k==0){x=lerp(x,620,big);y=lerp(y,140,big);w=lerp(w,520,big)}return[x,y,w]};
+  const fieldA=t<.64?ease(seg(.07,.12)):1-ease(seg(.64,.67));
+  if(fieldA>0)for(let k=0;k<6;k++){if(k&&th<=0)continue;const [x,y,w]=box(k);X.globalAlpha=fieldA*(k?th:1);
+   const exp=ease(seg(.1+k*.012,.17+k*.012));drawField(k,x,y,w,exp,k?{}:{det:seg(.26,.34),quad:seg(.37,.42),gaia:seg(.52,.56),off:off(0)});
+   txt(`GFA ${k+1}`,x+8,y+24,{s:18,c:'#ffd166'});X.globalAlpha=1;
+   if(t<.2&&t>.08){const [gx,gy]=gp[k];X.strokeStyle='rgba(255,209,102,.25)';X.lineWidth=1;X.beginPath();X.moveTo(gx,gy);X.lineTo(x,y+w/2);X.stroke()}}
+  if(t>.13&&t<.2)txt('each camera sees a small patch of real sky around the field',640,770,{s:22,c:'#c9cfdc'});
+  // source extraction readout
+  if(t>.26&&t<.64){const n=Math.round(GF[0].length*cl(seg(.26,.34)));txt(`stars found: ${Math.min(n,GF[0].length)}`,620,700,{s:24,w:600,c:'#4ea8ff'});txt('sep keeps the 50 brightest at most; each center is fitted',620,732,{s:20,c:'#c9cfdc'})}
+  // astrometry.net: catalog panel searching for the same quad
+  if(t>.36&&t<.64){const qa=ease(seg(.36,.39))*(1-ease(seg(.6,.64)));X.globalAlpha=qa;drawIndex(1180,140,380,520,seg(.42,.5));X.globalAlpha=1}
+  if(t>.36&&t<.52){txt('astrometry.net: 4 stars make a "quad"; its shape is a code',620,780,{s:20,c:'#ffd166'});txt('that is looked up in an index of the sky built from Gaia',620,808,{s:20,c:'#ffd166'})}
+  if(t>.52&&t<.64){txt('blue circles: where Gaia says each star is',620,780,{s:20,c:'#4ea8ff'});txt('red arrows: how far the image is off (≈ 1″, drawn larger)',620,808,{s:20,c:'#ff8a93'})}
+  // per-camera arrows on the focal plane
+  if(t>.6){const aa=ease(seg(.6,.64));X.strokeStyle='#ff5a66';X.fillStyle='#ff5a66';X.lineWidth=4;gp.forEach(([x,y],k)=>{const [dx,dy]=off(k),L=90*aa;arrow(x,y,x+dx*L,y+dy*L)})}
+  // decomposition into shift, rotation and scale
+  if(t>.66&&t<.8){const da=ease(seg(.66,.69))*(1-ease(seg(.77,.8)));X.globalAlpha=da;
+   X.lineWidth=4;const P=[['shift (RA, Dec)',(x,y)=>[.55,-.35],`ΔRA ${(.8*amp).toFixed(1)}″  ΔDec ${(-.5*amp).toFixed(1)}″`],['rotation',(x,y)=>[-.45*y,.45*x],`Δrot ${(25*amp).toFixed(0)}″`],['scale',(x,y)=>[.45*x,.45*y],`Δscale ${(30*amp).toFixed(0)} ppm`]];
+   P.forEach(([l,f,v],i)=>{const bx=660+i*300,by=230;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(bx,by,270,330);X.strokeStyle='#3a4256';X.strokeRect(bx,by,270,330);txt(l,bx+135,by+38,{s:24,w:600,a:'center'});
+    const ccx=bx+135,ccy=by+170;X.strokeStyle='#3a4256';hexPath(ccx,ccy,70);X.stroke();X.strokeStyle='#ff5a66';X.fillStyle='#ff5a66';X.lineWidth=4;
+    for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,x=Math.cos(a),y=Math.sin(a),[dx,dy]=f(x,y),q=.6+.4*Math.sin(t*40);arrow(ccx+x*80,ccy+y*80,ccx+x*80+dx*110*q,ccy+y*80+dy*110*q)}
+    txt(v,bx+135,by+300,{s:20,a:'center',c:'#ff8a93'})});
+   if(t>.66)txt('the six cameras together separate the error into three simple parts',660,620,{s:22,c:'#c9cfdc'});X.globalAlpha=1}
+  // correction loop: error plot + star on its fiber
+  if(t>.78){const pa=ease(seg(.78,.81)),px=680,py=170,pw=820,ph=330;X.globalAlpha=pa;X.strokeStyle='#3a4256';X.lineWidth=1.5;X.strokeRect(px,py,pw,ph);
+   txt('pointing error (″) at each guide exposure',px,py-14,{s:22,c:'#c9cfdc'});txt('time →',px+pw,py+ph+30,{s:20,a:'right',c:'#9aa1b2'});
+   const yv=v=>py+ph-v/1.2*ph;   X.strokeStyle='#ffd166';X.fillStyle='#ffd166';X.lineWidth=2.5;X.beginPath();for(let i=0;i<=gn;i++){const ai=.12+.88*Math.exp(-i*.75)+.04*Math.sin(i*2.1),x=px+20+i*80,y=yv(ai*1.0);i?X.lineTo(x,y):X.moveTo(x,y)}X.stroke();
+   for(let i=0;i<=gn;i++){const ai=.12+.88*Math.exp(-i*.75)+.04*Math.sin(i*2.1);X.beginPath();X.arc(px+20+i*80,yv(ai),6,0,7);X.fill()}
+   // star image on a fiber core
+   const fx=820,fy=700,R=55,o=amp*60,a2=t*3;X.fillStyle='#0a0f1c';X.beginPath();X.arc(fx,fy,R+12,0,7);X.fill();
+   const sx=fx+o*Math.cos(.6)+3*Math.sin(a2*7),sy=fy-o*Math.sin(.6)+3*Math.cos(a2*5),rg=X.createRadialGradient(sx,sy,0,sx,sy,48);rg.addColorStop(0,'rgba(255,240,200,.95)');rg.addColorStop(1,'rgba(255,240,200,0)');X.fillStyle=rg;X.beginPath();X.arc(sx,sy,48,0,7);X.fill();
+   X.strokeStyle='#4ea8ff';X.lineWidth=3;X.beginPath();X.arc(fx,fy,R,0,7);X.stroke();txt('fiber core (120 µm)',fx+R+24,fy-8,{s:20,c:'#4ea8ff'});txt('star image',fx+R+24,fy+22,{s:20,c:'#ffe9b8'});
+   txt(gn<3?'telescope and rotator nudged after each exposure':'stars stay in their fibers for the whole ≈ 15 min',1100,fy+4,{s:22,c:gn<3?'#ffd166':'#b6ff9e'});X.globalAlpha=1}
+  // step captions
+  const C=[[0,'Six guide cameras (GFA) sit around the robots'],[.07,'Each one photographs a patch of sky: a star field'],[.2,'Let\'s follow GFA 1'],[.26,'Source extraction: find every star and its center'],[.36,'Astrometry: recognize the star pattern (astrometry.net)'],[.52,'Compare with Gaia: the exact sky position of each star'],[.6,'Every camera gives an offset arrow'],[.66,'Together they give shift, rotation and scale'],[.78,'Correct the telescope and rotator, then repeat'],[.9,'Guiding keeps every star on its fiber']];
+  let ci=0;for(let i=0;i<C.length;i++)if(t>=C[i][0])ci=i;const ca=cl((t-C[ci][0])/.02);
+  X.globalAlpha=ca;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(30,24,900,58);txt(`${ci+1}. ${C[ci][1]}`,48,64,{s:28,w:600,c:ci==C.length-1?'#b6ff9e':'#e8eaf0'});X.globalAlpha=1;
+  if(t>.36&&t<.66)txt('cherno software · offsets drawn larger so they can be seen',40,H-30,{s:20,c:'#9aa1b2'});
  },
  function luz(t){
   bg();
@@ -511,7 +574,7 @@ function setVideo(v){video=v;vt=0;ot=0;document.body.classList.toggle('video',v)
 $('vid').onclick=()=>setVideo(true);$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v20 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v21 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -521,7 +584,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v20','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v21','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

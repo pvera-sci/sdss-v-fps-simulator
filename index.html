@@ -6,7 +6,7 @@
 <title>SDSS-V FPS simulator</title>
 <meta name="claude:search" content="Step-by-step educational animation with original soft-jazz music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through fourteen stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a stage timeline and a video mode for screen recording. It resembles an instrument explorer or an astronomy explainer video.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,300;1,7..72,400&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5a6070,#9aa1b2);--line:light-dark(#dfe2e8,#262b36);--car:light-dark(#c1121f,#ff5a66);--pru:light-dark(#0b4f8a,#6fb0ee);--card:light-dark(#f6f7f9,#161a22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -16,8 +16,7 @@ header{max-width:1400px;margin:0 auto;padding:20px 16px 8px;display:flex;flex-wr
 h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;font-weight:600}
 header .tag{margin-left:auto;font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:2px 8px}
 header p{margin:0;color:var(--mute);font-style:italic;font-size:15px}
-header p.by .dev{margin-left:10px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--car);border:1px solid var(--car);border-radius:4px;padding:1px 7px;vertical-align:3px}
-header p.by{flex-basis:100%;margin-top:-4px;font-style:normal;font-size:19px;font-weight:600;color:var(--ink)}
+header p.by{flex-basis:100%;margin-top:-2px;font-style:italic;font-weight:300;font-size:17px;color:var(--mute)}
 main{max-width:1400px;margin:0 auto;padding:8px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
 #stage{position:relative;background:#070a12;border-radius:6px;overflow:hidden}
@@ -48,9 +47,9 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <body>
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
-  <p class="by">Pablo Vera <span class="dev">Development version</span></p>
+  <p class="by">Pablo Vera · development version</p>
   <p>For teaching. Real numbers cite their source; illustrative parts are marked. 14 stages, about 6 minutes.</p>
-  <span class="tag">v26 · December 2026</span>
+  <span class="tag">v27 · December 2026</span>
 </header>
 <main>
   <section>
@@ -678,13 +677,13 @@ function recStart(){if(!window.MediaRecorder||!cv.captureStream){alert('This bro
  setVideo(true);const st=cv.captureStream(30);try{if(M.ctx&&M.comp){const d=M.ctx.createMediaStreamDestination();M.comp.connect(d);d.stream.getAudioTracks().forEach(tr=>st.addTrack(tr))}}catch(_){}
  const ty=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
  const r=new MediaRecorder(st,ty?{mimeType:ty,videoBitsPerSecond:8e6}:{}),ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
- r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v26.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
+ r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sdss-v-fps-simulator-v27.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)};
  r.start(1000);REC=r;$('rec').textContent='Recording… (Esc cancels)'}
 function recStop(save){if(!REC)return;const r=REC;REC=null;if(!save)r.onstop=null;try{r.stop()}catch(_){}$('rec').textContent='Export video file'}
 $('rec').onclick=()=>REC?recStop(false):recStart();$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v26 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v27 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -694,7 +693,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v26','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v27','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

@@ -47,7 +47,7 @@ body.video #exit{display:block}#exit:hover{opacity:1}
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
   <p>For teaching. Real numbers cite their source; illustrative parts are marked. 12 stages, about 3½ minutes.</p>
-  <span class="tag">Pablo Vera · v19</span>
+  <span class="tag">Pablo Vera · v20</span>
 </header>
 <main>
   <section>
@@ -103,7 +103,7 @@ const S=[
   x:'To learn where each robot ended up, the Fiber Back Illumination (FBI) system lights the metrology fiber of all 500 robots and the 60 fixed fiducials. That light leaves the focal plane toward the sky: up to the secondary, down to the primary and, after reflecting, a small pick-off mirror sends it to the Fiber Viewing Camera. The whole telescope acts as the camera lens. At du Pont the FVC sits inside the west declination-axis port.',
   f:[['FVC at du Pont','west declination-axis port'],['FVC at APO','column above the primary support'],['Camera','FLI ML50100, 6132 × 8176 CCD'],['Pixel','6 µm; with 20× demagnification it sees 120 µm'],['Filter','≈ 640 nm (red)'],['Illumination','FBI: 500 metrology fibers + 60 fiducials']],
   n:'The ray trace is schematic: the pick-off mirror and the FVC are not to scale or in their exact positions.'},
- {t:'Measure and correct',d:24,c:'The FVC measures the center of every spot to a few microns and corrects the robots.',
+ {t:'Measure and correct',d:42,c:'The FVC measures the center of every spot to a few microns and corrects the robots.',
   x:'Each fiber lands on just one or two FVC pixels, but by fitting the shape of the spot its center is found with an error below 3 µm, about forty times finer than a pixel. Without the camera, the robots land within 50 µm of the commanded spot. With the FVC corrections they must end up within 5 µm.',
   f:[['Blind accuracy','< 50 µm'],['FVC measurement','< 3 µm RMS'],['Requirement after correction','5 µm'],['Fiber-to-target goal','≤ 12 µm'],['Fiber core','120 µm']],
   n:'The number of iterations and the intermediate value (15 µm) are illustrative. The starting value, the measurement precision and the requirement come from the papers.'},
@@ -179,7 +179,7 @@ function ang(p,u){return[lerp(0,p.a1,u),lerp(Math.PI,p.b1,u)]}
 function drawRobots(cx,cy,s,o){
  const {u=0,col=true,patrol=0,dim=1,metro=0,err=0}=o;
  if(patrol){X.strokeStyle=`rgba(120,140,180,${.18*patrol})`;X.lineWidth=1;for(const p of rob){X.beginPath();X.arc(cx+p.x*s,cy+p.y*s,(L1+L2)*s,0,7);X.stroke()}}
- for(const p of rob){
+ for(const p of rob){if(p===o.skip)continue;
   const uu=typeof u=='function'?u(p):u,[a,b]=p.ty=='none'?[0,Math.PI]:ang(p,uu);
   const ox=cx+p.x*s,oy=cy+p.y*s,ex=ox+L1*s*Math.cos(a),ey=oy+L1*s*Math.sin(a);let [fx,fy]=fib(p,a,b);fx=cx+fx*s+p.ex*err;fy=cy+fy*s+p.ey*err;
   X.globalAlpha=dim;X.fillStyle='#2a3142';X.beginPath();X.arc(ox,oy,3.2*s,0,7);X.fill();
@@ -295,39 +295,55 @@ const SC=[
   txt('what the FVC sees',ix,iy+is*.75+30,{s:20,c:'#9fd3ff'});
  },
  function fvcB(t){
-  bg();const E=[50,15,5,5],seg=t*3,k=Math.min(2,Math.floor(seg)),f=seg-k;
-  const ph=f<.15?'flash':f<.45?'measure':f<.85&&k<2?'move':'hold';
-  const e=ph=='move'?lerp(E[k],E[k+1],ease((f-.45)/.4)):(ph=='hold'&&k<2?E[k+1]:E[k]);
-  const showArr=ph=='measure'||ph=='move'||(ph=='hold'&&k==2),ag=ph=='measure'?ease((f-.15)/.3):1;
-  // full focal plane (left)
-  const cx=330,cy=H/2-10,s=280/330;
-  drawRobots(cx,cy,s,{u:1,dim:.3,metro:1,err:0});
-  if(showArr){X.strokeStyle='#ff5a66';X.lineWidth=1.6;for(const p of rob){if(p.ty=='none'||p.ord>.5)continue;const [fx,fy]=fib(p,p.a1,p.b1),x=cx+fx*s,y=cy+fy*s;X.beginPath();X.moveTo(x,y);X.lineTo(x+p.ex*e*.5*ag,y+p.ey*e*.5*ag);X.stroke()}}
-  txt('whole focal plane',cx,cy+330,{s:20,a:'center',c:'#9aa1b2'});
-  // magnifier with a few robots (right)
-  const zx=930,zy=380,R=300,zs=7.5,M3=2.2,c0=rob[0];
-  X.save();X.beginPath();X.arc(zx,zy,R,0,7);X.fillStyle='#070a12';X.fill();X.clip();
-  const near=rob.filter(p=>Math.hypot(p.x-c0.x,p.y-c0.y)<P*1.6&&p.ty!='none');
-  for(const p of near){const [a,b]=[p.a1,p.b1],ox=zx+(p.x-c0.x)*zs,oy=zy+(p.y-c0.y)*zs,ex=ox+L1*zs*Math.cos(a),ey=oy+L1*zs*Math.sin(a),tx=ex+L2*zs*Math.cos(a+b),ty=ey+L2*zs*Math.sin(a+b);
-   const dx=p.ex*e*M3,dy=p.ey*e*M3,fx=tx+dx,fy=ty+dy;
-   X.fillStyle='#1d2433';X.beginPath();X.arc(ox,oy,3.2*zs,0,7);X.fill();
-   X.strokeStyle='#4a5268';X.lineCap='round';X.lineWidth=10;X.beginPath();X.moveTo(ox,oy);X.lineTo(ex,ey);X.stroke();
-   X.strokeStyle='#3a4256';X.lineWidth=3*zs;X.beginPath();X.moveTo(ex,ey);X.lineTo(fx,fy);X.stroke();X.lineCap='butt';
-   X.strokeStyle='#ffffff';X.lineWidth=2;X.beginPath();X.moveTo(tx-12,ty);X.lineTo(tx+12,ty);X.moveTo(tx,ty-12);X.lineTo(tx,ty+12);X.stroke();
-   X.fillStyle='#b6ff9e';X.shadowColor='#b6ff9e';X.shadowBlur=14;X.beginPath();X.arc(fx,fy,6,0,7);X.fill();X.shadowBlur=0;
-   if(showArr&&e>4){X.strokeStyle='#ff5a66';X.lineWidth=3;const ux=fx+(tx-fx)*ag,uy=fy+(ty-fy)*ag;X.beginPath();X.moveTo(fx,fy);X.lineTo(ux,uy);X.stroke();
-    const an=Math.atan2(ty-fy,tx-fx);if(ag>.9&&Math.hypot(tx-fx,ty-fy)>14){X.beginPath();X.moveTo(ux,uy);X.lineTo(ux-12*Math.cos(an-.5),uy-12*Math.sin(an-.5));X.moveTo(ux,uy);X.lineTo(ux-12*Math.cos(an+.5),uy-12*Math.sin(an+.5));X.stroke()}}}
-  if(ph=='flash'){X.fillStyle=`rgba(255,255,255,${.55*(1-f/.15)})`;X.fillRect(zx-R,zy-R,2*R,2*R)}
-  X.restore();X.strokeStyle='#e8eaf0';X.lineWidth=2;X.beginPath();X.arc(zx,zy,R,0,7);X.stroke();
-  const msg={flash:'1. The FVC takes a picture',measure:'2. Measure: where is each fiber?',move:'3. Correct: the robots move',hold:k==2?'Done: every fiber within 5 µm':'3. Correct: the robots move'}[ph];
-  txt(`Iteration ${k+1}`,zx,zy-R-48,{s:22,a:'center',c:'#9aa1b2'});txt(msg,zx,zy-R-16,{s:28,a:'center',w:600,c:ph=='move'?'#ffd166':k==2&&ph=='hold'?'#b6ff9e':'#e8eaf0'});
-  txt('+ target   ● measured fiber   → correction   (errors magnified ×300)',zx,zy+R+36,{s:20,a:'center',c:'#9aa1b2'});
-  // RMS readout
-  const bx=1300,by=170;txt('Position error',bx,by,{s:22,c:'#9aa1b2'});txt('(RMS)',bx,by+28,{s:20,c:'#9aa1b2'});
-  txt(`${Math.round(e)} µm`,bx,by+100,{s:64,w:600,c:e<=5.5?'#b6ff9e':'#ff8a93'});
-  const gh=360,gy=by+150;X.fillStyle='#1d2433';X.fillRect(bx,gy,60,gh);X.fillStyle=e<=5.5?'#b6ff9e':'#ff5a66';const hh=gh*e/55;X.fillRect(bx,gy+gh-hh,60,hh);
-  const ry=gy+gh-gh*5/55;X.strokeStyle='#b6ff9e';X.setLineDash([6,6]);X.beginPath();X.moveTo(bx-10,ry);X.lineTo(bx+90,ry);X.stroke();X.setLineDash([]);
-  txt('5 µm goal',bx+70,ry-8,{s:18,c:'#b6ff9e'});txt('50 µm blind',bx+70,gy+gh-gh*50/55+6,{s:18,c:'#ff8a93'});
+  bg();const HR=rob.find(p=>p.ty!='none'&&p.d>30&&p.d<70),T=fib(HR,HR.a1,HR.b1),dl=Math.hypot(HR.ex,HR.ey)||1,ux=HR.ex/dl,uy=HR.ey/dl;
+  const ik=(p,x,y)=>{const dx=x-p.x,dy=y-p.y,r=Math.hypot(dx,dy),b=Math.acos(cl((r*r-L1*L1-L2*L2)/(2*L1*L2),-1,1));return[Math.atan2(dy,dx)-Math.atan2(L2*Math.sin(b),L1+L2*Math.cos(b)),b]};
+  const seg=(a,b)=>cl((t-a)/(b-a));
+  // error (µm) over time
+  const e=t<.56?50:t<.7?lerp(50,15,ease(seg(.56,.7))):t<.8?15:lerp(15,5,ease(seg(.8,.93)));
+  // camera: full plane -> one robot -> full plane
+  const zin=ease(seg(0,.12)),zout=ease(seg(.72,.8)),z=zin*(1-zout);
+  const sF=280/330,sZ=13,s=sF*Math.pow(sZ/sF,z),fx0=W/2-150,fy0=H/2,px=lerp(fx0,480,z),py=lerp(fy0,H/2+40,z),FX=(T[0]+HR.x)/2,FY=(T[1]+HR.y)/2;
+  const cx=px-lerp(0,FX,z)*s,cy=py-lerp(0,FY,z)*s;
+  const mag=lerp(.5,1.3,z);// px per µm of error shown
+  drawRobots(cx,cy,s,{u:1,dim:z>.5?.35:.6,metro:t>.12&&t<.72?1:t>.8?1:0,skip:HR});
+  // all-robot arrows in the final phase
+  if(t>.8){const ag=ease(seg(.8,.84));X.strokeStyle='#ff5a66';X.lineWidth=1.6;for(const p of rob){if(p.ty=='none'||p.ord>.55||p===HR)continue;const [qx,qy]=fib(p,p.a1,p.b1),x=cx+qx*s,y=cy+qy*s;X.beginPath();X.moveTo(x,y);X.lineTo(x+p.ex*e*.5*ag,y+p.ey*e*.5*ag);X.stroke()}}
+  // hero robot, drawn at its measured (wrong) position
+  const offmm=e*mag/s,[ha,hb]=ik(HR,T[0]+ux*offmm,T[1]+uy*offmm);
+  const ox=cx+HR.x*s,oy=cy+HR.y*s,ex=ox+L1*s*Math.cos(ha),ey=oy+L1*s*Math.sin(ha),fx=ex+L2*s*Math.cos(ha+hb),fy=ey+L2*s*Math.sin(ha+hb),tx=cx+T[0]*s,ty=cy+T[1]*s;
+  X.fillStyle='#2a3142';X.beginPath();X.arc(ox,oy,3.2*s,0,7);X.fill();X.lineCap='round';X.strokeStyle='#8a93a8';X.lineWidth=Math.max(2,1.2*s);X.beginPath();X.moveTo(ox,oy);X.lineTo(ex,ey);X.stroke();
+  X.strokeStyle=COL[HR.ty];X.lineWidth=3*s;X.beginPath();X.moveTo(ex,ey);X.lineTo(fx,fy);X.stroke();X.lineCap='butt';
+  const glow=t>.12&&t<.72?.6+.4*Math.sin(t*120):t>.8?1:0;
+  if(glow){X.fillStyle='#b6ff9e';X.shadowColor='#b6ff9e';X.shadowBlur=30*glow;X.beginPath();X.arc(fx,fy,Math.max(3,.25*s),0,7);X.fill();X.shadowBlur=0}
+  if(t>.42&&t<.8){X.strokeStyle='#fff';X.lineWidth=2;X.beginPath();X.moveTo(tx-14,ty);X.lineTo(tx+14,ty);X.moveTo(tx,ty-14);X.lineTo(tx,ty+14);X.stroke();txt('target',tx+18,ty-16,{s:20})}
+  if(t>.46&&t<.7&&e>16){X.strokeStyle='#ff5a66';X.lineWidth=4;const ag=ease(seg(.46,.5));X.beginPath();X.moveTo(fx,fy);X.lineTo(fx+(tx-fx)*ag,fy+(ty-fy)*ag);X.stroke()}
+  // angle arcs while correcting
+  if(t>.56&&t<.72){const k=seg(.56,.7);X.strokeStyle='#ffd166';X.lineWidth=3;X.beginPath();X.arc(ox,oy,4.6*s,ha-.5,ha);X.stroke();X.beginPath();X.arc(ex,ey,2.4*s,ha+hb-.5,ha+hb);X.stroke();
+   const da=(e/15000*57.3).toFixed(2);txt(`α and β turn by ≈ ${da}°`,ox-40,oy+5.6*s,{s:24,w:600,c:'#ffd166'});txt('(tiny turns: 0.2° moves the fiber 50 µm)',ox-40,oy+5.6*s+32,{s:20,c:'#c9cfdc'})}
+  // the beam to the camera and the FVC "monitor"
+  const camx=W-170,camy=110;
+  if(t>.14&&t<.44){X.fillStyle='#2a3142';X.fillRect(camx-60,camy-35,120,70);X.fillStyle='#9fd3ff';X.beginPath();X.arc(camx-60,camy,16,0,7);X.fill();txt('FVC',camx+5,camy+9,{s:26,w:600,a:'center'});
+   X.strokeStyle='rgba(255,140,120,.5)';X.lineWidth=2;X.beginPath();X.moveTo(fx,fy);X.lineTo(camx-60,camy);X.stroke();
+   for(let k=0;k<5;k++){const u=((t*9)+k/5)%1;X.fillStyle='#ffb3ab';X.beginPath();X.arc(lerp(fx,camx-60,u),lerp(fy,camy,u),5,0,7);X.fill()}}
+  if(t>.24&&t<.56){const mx=980,my=200,ps=46,n=8,ex2=ease(seg(.24,.3)),sc=[4.3,4.6];X.fillStyle='#000';X.fillRect(mx-10,my-50,n*ps+20,n*ps+60);X.strokeStyle='#9fd3ff';X.lineWidth=2;X.strokeRect(mx-10,my-50,n*ps+20,n*ps+60);
+   txt('FVC image (zoom on 8 × 8 pixels)',mx,my-18,{s:20,c:'#9fd3ff'});
+   for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=ex2*Math.exp(-((i+.5-sc[0])**2+(j+.5-sc[1])**2)/1.1),c=Math.round(255*v);X.fillStyle=`rgb(${c},${Math.round(c*.62)},${Math.round(c*.55)})`;X.fillRect(mx+i*ps,my+j*ps,ps-2,ps-2)}
+   const k=ease(seg(.31,.4)),wob=(1-k)*1.6,ccx=mx+(sc[0]+wob*Math.sin(t*90))*ps,ccy=my+(sc[1]+wob*Math.cos(t*70))*ps;
+   if(t>.31){X.strokeStyle='#4ea8ff';X.lineWidth=3;X.beginPath();X.moveTo(ccx-26,ccy);X.lineTo(ccx+26,ccy);X.moveTo(ccx,ccy-26);X.lineTo(ccx,ccy+26);X.stroke()}
+   if(t>.4)txt('center found to < 3 µm (1/40 of a pixel)',mx,my+n*ps+40,{s:20,c:'#4ea8ff'});
+   if(t>.44){const tx2=mx+(sc[0]-1.3)*ps,ty2=my+(sc[1]-.9)*ps;X.strokeStyle='#fff';X.lineWidth=2;X.beginPath();X.moveTo(tx2-14,ty2);X.lineTo(tx2+14,ty2);X.moveTo(tx2,ty2-14);X.lineTo(tx2,ty2+14);X.stroke();
+    X.strokeStyle='#ff5a66';X.lineWidth=3;const ag=ease(seg(.44,.48));X.beginPath();X.moveTo(ccx,ccy);X.lineTo(ccx+(tx2-ccx)*ag,ccy+(ty2-ccy)*ag);X.stroke();txt('target',tx2-18,ty2-18,{s:18,a:'right'})}}
+  // RMS gauge
+  if(t>.42){const bx=W-150,by=330,gh=300;txt('error',bx+30,by-46,{s:20,a:'center',c:'#9aa1b2'});txt(`${Math.round(e)} µm`,bx+30,by-12,{s:36,w:600,a:'center',c:e<=5.5?'#b6ff9e':'#ff8a93'});
+   X.fillStyle='#1d2433';X.fillRect(bx,by,60,gh);X.fillStyle=e<=5.5?'#b6ff9e':'#ff5a66';const hh=gh*e/55;X.fillRect(bx,by+gh-hh,60,hh);const ry=by+gh-gh*5/55;X.strokeStyle='#b6ff9e';X.setLineDash([6,6]);X.beginPath();X.moveTo(bx-10,ry);X.lineTo(bx+80,ry);X.stroke();X.setLineDash([]);txt('5 µm',bx+64,ry-6,{s:18,c:'#b6ff9e'})}
+  // flash for the whole-plane iteration
+  if(t>.8&&t<.83){X.fillStyle=`rgba(255,255,255,${.4*(1-seg(.8,.83))})`;X.fillRect(0,0,W,H)}
+  // step captions
+  const C=[[0,'Let\'s follow one robot'],[.12,'Its metrology fiber lights up and the FVC sees it'],[.24,'In the FVC image the fiber is a blurry spot of a few pixels'],[.31,'Fitting the spot gives its center very precisely'],[.42,'Compare with where the fiber should be: 50 µm off'],[.56,'The error becomes small turns of the α and β arms'],[.72,'All 500 robots do the same at once'],[.8,'Measure again, correct again…'],[.93,'Every fiber within 5 µm: ready for starlight']];
+  let ci=0;for(let i=0;i<C.length;i++)if(t>=C[i][0])ci=i;const ca=cl((t-C[ci][0])/.02);
+  X.globalAlpha=ca;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(30,24,860,58);txt(`${ci+1}. ${C[ci][1]}`,48,64,{s:28,w:600,c:ci==8?'#b6ff9e':'#e8eaf0'});X.globalAlpha=1;
+  if(z<.3&&t<.12)txt('whole focal plane',fx0,H-40,{s:20,a:'center',c:'#9aa1b2'});
+  if(z>.3)txt('error drawn ~40× larger so it can be seen',40,H-30,{s:20,c:'#9aa1b2'});
  },
  function porque(t){
   bg();const u=1.6,sg=38.8*u,ds=[0,5,25,50],pc=[100,99.6,90,64],cy=400;
@@ -495,7 +511,7 @@ function setVideo(v){video=v;vt=0;ot=0;document.body.classList.toggle('video',v)
 $('vid').onclick=()=>setVideo(true);$('exit').onclick=()=>setVideo(false);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight')show(st+1);else if(e.key=='ArrowLeft')show(st-1)});
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v19 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v20 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -505,7 +521,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(play){tt+=dt*spd/(S[st].d||DUR);if(tt>=1){if(st<S.length-1){show(st+1)}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  try{SC[st](cl(tt))}catch(e){console.error(e)}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v19','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v20','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video)caption();
  $('prog').style.width=(tt*100)+'%';requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

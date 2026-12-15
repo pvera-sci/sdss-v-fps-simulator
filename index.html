@@ -74,7 +74,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 <body>
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
-  <p class="by"><span class="au">by Pablo Vera</span><span class="dev">Development version</span><span class="dev">15 stages · 8 min</span></p>
+  <p class="by"><span class="au">by Pablo Vera</span><span class="dev">Development version</span><span class="dev">16 stages · 9 min</span></p>
 </header>
 <main>
   <section>
@@ -117,6 +117,10 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 <script>
 {
 const S=[
+ {t:'What is SDSS-V?',d:52,c:'The Sloan Digital Sky Survey has mapped the sky since 2000. Its fifth phase, SDSS-V, uses robots to take spectra of millions of stars and black holes across the whole sky.',
+  x:'The Sloan Digital Sky Survey (SDSS) began routine observations in 2000 with the 2.5 m Sloan telescope at Apache Point, New Mexico, and has since produced one of the largest maps of the Universe. Each phase asked new questions. SDSS-V adds a twin telescope in the south, the 2.5 m du Pont at Las Campanas, Chile, so it can observe the whole sky, and it replaces hand-plugged plates with 500 fiber robots that can change field in minutes. It has three programs: the Milky Way Mapper, which takes spectra of more than 7 million stars to reconstruct how our Galaxy formed and how stars live; the Black Hole Mapper, with more than 700,000 quasars and X-ray sources, to see how supermassive black holes grow and change; and the Local Volume Mapper, which maps the glowing gas of the Milky Way and nearby galaxies with its own small telescopes at Las Campanas. This animation follows the robots at du Pont.',
+  f:[['Survey','Sloan Digital Sky Survey, since 2000'],['Phases','SDSS-I to IV (2000–2020), SDSS-V (2020–)'],['Telescopes','Sloan 2.5 m (APO, north) · du Pont 2.5 m (LCO, south)'],['Robots on the sky','since 2021'],['Milky Way Mapper','> 7 million stars'],['Black Hole Mapper','> 700,000 quasars and X-ray sources'],['Local Volume Mapper','gas in the Milky Way and Magellanic Clouds (since 2023)']],
+  n:'Target counts and start dates from Kollmeier et al. 2025, "Sloan Digital Sky Survey-V: Pioneering Panoptic Spectroscopy" (arXiv:2507.06989). The icons are illustrative.'},
  {t:'Choosing the field',c:'The survey plan picks which patch of sky to observe and which targets to put fibers on.',
   x:'robostrategy tiles the sky into overlapping fields and decides which stars, quasars and galaxies are observed in each one, based on priority and the time available in each lunation. At du Pont the usable field is about 2° across, four full Moons side by side.',
   f:[['Usable field at du Pont','≈ 2° diameter'],['Hexagon coverage','≈ 2.39 deg²'],['Plate scale','≈ 329 mm per degree'],['Software','robostrategy, roboscheduler']],
@@ -274,6 +278,42 @@ function banner(C,t){let ci=0;for(let i=0;i<C.length;i++)if(t>=C[i][0])ci=i;if(s
   while(stN>ci+1){el.lastChild.remove();stN--}
   [...el.children].forEach((li,k)=>li.classList.toggle('on',k==ci));stC=key;stI=ci}}
 const SC=[
+ function sdss(t){
+  bg();const P1=cl(t/.04)*(1-cl((t-.27)/.03)),P2=cl((t-.3)/.03)*(1-cl((t-.5)/.03)),P3=cl((t-.53)/.03);
+  for(const st_ of stars){const x=W/2+st_.x*110,y=H/2+st_.y*110;if(x<0||x>W||y<0||y>H)continue;X.globalAlpha=.15+st_.m*.35;X.fillStyle='#cfe0ff';X.beginPath();X.arc(x,y,.6+st_.m*1.6,0,7);X.fill()}X.globalAlpha=1;
+  if(P1>0){X.globalAlpha=P1;
+   txt('SDSS',W/2,250,{s:120,w:600,a:'center',c:'#e8eaf0'});txt('the Sloan Digital Sky Survey',W/2,310,{s:34,a:'center',c:'#9fd3ff'});
+   const ph=[['SDSS-I',2000,2005,'#5b6b8c'],['II',2005,2008,'#6b7fa6'],['III',2008,2014,'#7d93c0'],['IV',2014,2020,'#8fa8d8'],['SDSS-V',2020,2027,'#7dffb2']];
+   const x0=200,x1=1400,y=520,xy=v=>x0+(v-2000)/27*(x1-x0);const k=ease(cl((t-.05)/.15));
+   X.strokeStyle='#3a4256';X.lineWidth=2;X.beginPath();X.moveTo(x0,y+40);X.lineTo(lerp(x0,x1,k),y+40);X.stroke();
+   ph.forEach(([l,a,b,c],i)=>{const v=cl((k*1.1-i*.18)/.2);if(v<=0)return;X.globalAlpha=P1*v;X.fillStyle=c;X.fillRect(xy(a)+3,y-20,xy(b)-xy(a)-6,50);txt(l,(xy(a)+xy(b))/2,y+13,{s:i==4?24:22,w:600,a:'center',c:i==4?'#0b1020':'#0b1020'});txt(String(a),xy(a),y+72,{s:18,a:'center',c:'#9aa1b2'})});
+   X.globalAlpha=P1*cl((t-.17)/.04);txt('25 years mapping galaxies, quasars and stars, one spectrum at a time',W/2,700,{s:28,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+  if(P2>0){X.globalAlpha=P2;const ex=470,ey=470,R=250,rot=(t-.3)*1.2;
+   const g=X.createRadialGradient(ex-80,ey-90,20,ex,ey,R);g.addColorStop(0,'#2f5d8f');g.addColorStop(1,'#0c1a2c');X.fillStyle=g;X.beginPath();X.arc(ex,ey,R,0,7);X.fill();X.strokeStyle='#4ea8ff';X.lineWidth=2;X.stroke();
+   X.strokeStyle='rgba(160,200,255,.35)';X.lineWidth=1.5;X.beginPath();X.ellipse(ex,ey,R,R*.12,0,0,7);X.stroke();txt('equator',ex+R+12,ey+6,{s:18,c:'#9aa1b2'});
+   const site=(lat,c,l1,l2,dy)=>{const y=ey-R*Math.sin(lat*Math.PI/180),x=ex-R*.35*Math.cos(lat*Math.PI/180);X.fillStyle=c;X.shadowColor=c;X.shadowBlur=16;X.beginPath();X.arc(x,y,10,0,7);X.fill();X.shadowBlur=0;X.strokeStyle=c;X.lineWidth=1.5;X.beginPath();X.moveTo(x+12,y);X.lineTo(ex+R+70,y+dy);X.stroke();txt(l1,ex+R+80,y+dy+8,{s:26,w:600,c});txt(l2,ex+R+80,y+dy+38,{s:20,c:'#c9cfdc'})};
+   site(32.8,'#ffd166','Apache Point, New Mexico','Sloan 2.5 m telescope · northern sky',-40);
+   const v=cl((t-.36)/.03);X.globalAlpha=P2*v;site(-29,'#7dffb2','Las Campanas, Chile','du Pont 2.5 m telescope · southern sky',40);X.globalAlpha=P2;
+   const v2=cl((t-.42)/.03);if(v2>0){X.globalAlpha=P2*v2;const bx=870,by=690;X.fillStyle='rgba(8,11,20,.9)';X.fillRect(bx,by,620,130);X.strokeStyle='#3a4256';X.strokeRect(bx,by,620,130);
+    txt('SDSS-V: the whole sky, with robots',bx+24,by+42,{s:26,w:600,c:'#b6ff9e'});txt('500 fiber robots replace hand-plugged plates:',bx+24,by+78,{s:20,c:'#c9cfdc'});txt('a new field in minutes, not hours (since 2021)',bx+24,by+106,{s:20,c:'#c9cfdc'})}
+   X.globalAlpha=1}
+  if(P3>0){X.globalAlpha=P3;txt('Three programs, one question: how did the Universe around us come to be?',W/2,110,{s:30,w:600,a:'center',c:'#e8eaf0'});
+   const M=[['Milky Way Mapper','> 7 million stars','How our Galaxy formed,','and how stars are born, live and die.','#ffd166',.55],
+            ['Black Hole Mapper','> 700,000 quasars and X-ray sources','How supermassive black holes','grow and change over time.','#c39bff',.66],
+            ['Local Volume Mapper','glowing gas between the stars','How stars and gas shape galaxies.','Uses its own small telescopes.','#ff8a93',.76]];
+   M.forEach(([a,b,c1,c2,col,t0],i)=>{const v=ease(cl((t-t0)/.05));if(v<=0)return;const x=80+i*490,y=170+(1-v)*30,w=460,h=520;X.globalAlpha=P3*v;
+    X.fillStyle='rgba(8,11,20,.85)';X.fillRect(x,y,w,h);X.strokeStyle=col;X.lineWidth=2;X.strokeRect(x,y,w,h);
+    const cx=x+w/2,cy=y+170,tm=t*40;
+    if(i==0){for(let k=0;k<520;k++){const j=k>>1,th=j/260*3.6*Math.PI,jt=((k*7919)%97)/97-.5,r=14+th*12+jt*14,a=th+(k%2)*Math.PI+tm*.02+jt*.35;const px=cx+r*Math.cos(a)*1.45,py=cy+r*Math.sin(a)*.6;X.fillStyle=k%7?'rgba(255,230,180,.75)':'#9fd3ff';X.beginPath();X.arc(px,py,1.3+((k*13)%5)*.25,0,7);X.fill()}const g=X.createRadialGradient(cx,cy,0,cx,cy,50);g.addColorStop(0,'rgba(255,220,150,.9)');g.addColorStop(1,'rgba(255,220,150,0)');X.fillStyle=g;X.beginPath();X.arc(cx,cy,50,0,7);X.fill()}
+    if(i==1){const g=X.createRadialGradient(cx,cy,0,cx,cy,110);g.addColorStop(0,'rgba(195,155,255,.6)');g.addColorStop(1,'rgba(195,155,255,0)');X.fillStyle=g;X.beginPath();X.ellipse(cx,cy,130,40,-.25,0,7);X.fill();X.fillStyle='#000';X.beginPath();X.arc(cx,cy,16,0,7);X.fill();X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=2;X.beginPath();X.arc(cx,cy,18,0,7);X.stroke();
+     X.strokeStyle='rgba(159,211,255,.6)';X.lineWidth=5;X.beginPath();X.moveTo(cx+8,cy-28);X.lineTo(cx+45,cy-130);X.moveTo(cx-8,cy+28);X.lineTo(cx-45,cy+130);X.stroke()}
+    if(i==2){for(let k=0;k<9;k++){const a=k*2.4,r=30+((k*37)%60),g=X.createRadialGradient(cx+r*Math.cos(a),cy+r*.6*Math.sin(a),0,cx+r*Math.cos(a),cy+r*.6*Math.sin(a),70);g.addColorStop(0,k%3?'rgba(255,110,130,.35)':'rgba(120,220,200,.3)');g.addColorStop(1,'rgba(255,110,130,0)');X.fillStyle=g;X.beginPath();X.arc(cx+r*Math.cos(a),cy+r*.6*Math.sin(a),70,0,7);X.fill()}
+     for(let k=0;k<30;k++){X.fillStyle='#fff';X.beginPath();X.arc(cx+((k*71)%220)-110,cy+((k*43)%160)-80,1.2,0,7);X.fill()}}
+    txt(a,cx,y+340,{s:30,w:600,a:'center',c:col});txt(b,cx,y+385,{s:22,a:'center',c:'#e8eaf0'});txt(c1,cx,y+440,{s:20,a:'center',c:'#c9cfdc'});txt(c2,cx,y+468,{s:20,a:'center',c:'#c9cfdc'});
+    if(i<2){txt(i==0?'APOGEE + BOSS':'BOSS',cx,y+505,{s:18,a:'center',c:'#9aa1b2'})}else txt('not the robots',cx,y+505,{s:18,a:'center',c:'#9aa1b2'})});
+   const v=cl((t-.87)/.04);X.globalAlpha=P3*v;txt('This film: how the robots at du Pont catch the light of those stars and quasars.',W/2,770,{s:28,w:600,a:'center',c:'#b6ff9e'});X.globalAlpha=1}
+  banner([[0,'SDSS: mapping the sky since 2000'],[.17,'Five phases, each with new questions'],[.3,'Two twin telescopes: north and south'],[.42,'SDSS-V: the whole sky, with robots'],[.53,'Three programs'],[.55,'Milky Way Mapper: millions of stars'],[.66,'Black Hole Mapper: growing black holes'],[.76,'Local Volume Mapper: gas between the stars'],[.87,'This film: the robots at du Pont']],t);
+ },
  function campo(t){
   bg();const z=lerp(120,330,ease(cl(t/.45))),cx=W/2,cy=H/2;
   for(const s of stars){const x=cx+s.x*z,y=cy+s.y*z;if(x<0||x>W||y<0||y>H)continue;const r=.6+s.m*2.6*Math.sqrt(z/120);X.fillStyle=s.c<.3?'#ffd9b0':s.c<.6?'#fff':'#cfe0ff';X.globalAlpha=.35+s.m*.65;X.beginPath();X.arc(x,y,r,0,7);X.fill()}
@@ -927,7 +967,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v62 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v63 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -935,6 +975,7 @@ let last=performance.now();
 
 // ---- Narration (spoken by the browser's own English voice) ----
 const NAR=[
+ [[0,"Before the robots, a little history. The Sloan Digital Sky Survey has mapped the sky since the year two thousand, one spectrum at a time.",65],[0.17,"Over five phases, it has measured millions of galaxies, quasars and stars.",66],[0.3,"Its fifth phase, SDSS five, uses two twin telescopes: the Sloan telescope in New Mexico, and the du Pont telescope in Chile.",67],[0.42,"Together they see the whole sky, and five hundred robots replace the plates that were once plugged by hand.",68],[0.53,"SDSS five has three programs. The Milky Way Mapper will take spectra of more than seven million stars, to learn how our Galaxy formed.",69],[0.66,"The Black Hole Mapper follows more than seven hundred thousand quasars and X-ray sources, to see how giant black holes grow.",70],[0.76,"And the Local Volume Mapper maps the glowing gas between the stars, with its own small telescopes.",71],[0.87,"This film follows the robots at du Pont, as they catch the light of those stars and quasars.",72]],
  [[0,"It starts with a plan: which patch of sky to observe tonight, and which stars, quasars and galaxies get a fiber."],[.64,"The field is about two degrees across: four full Moons."]],
  [[0,"Each of the five hundred robots can only reach a small circle, so every target must fall within some robot's reach."]],
  [[0,"Now the robots move. All the arms unfold at once, along paths planned in advance so that no two arms ever touch."],[.5,"The planning software is called kaiju. When two paths would cross, one robot simply waits for its neighbor to pass."]],
@@ -972,7 +1013,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  narTick();curStep=null;try{SC[st](cl(tt))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v62','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v63','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

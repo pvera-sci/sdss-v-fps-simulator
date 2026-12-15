@@ -86,6 +86,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
       <select id="spd" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
       <button id="mus" class="on">Music: on</button>
       <button id="narb" aria-pressed="false" title="Spoken narration">Narration: off</button>
+      <button id="langb" title="Narration language">Voice: English</button>
       <button id="stepb" aria-pressed="false" title="Pause at every caption; Space or Play to continue">Step by step: off</button>
       <button id="fs" aria-label="Full screen">⛶ Full screen</button>
     </div>
@@ -845,7 +846,7 @@ function holdHint(){const w=470,x=W-w-30,y=H-80;X.fillStyle='rgba(8,11,20,.88)';
 function setStep(v){step=v;$('stepb').textContent='Step by step: '+(v?'on':'off');$('stepb').classList.toggle('on',v);$('stepb').setAttribute('aria-pressed',v)}
 function setPlay(v){play=v;if(v)held=false;if(window.speechSynthesis&&NV){if(v)speechSynthesis.resume();else speechSynthesis.pause();if(NV.cur&&!NV.cur.ended&&!NV.cur.bad){if(v)NV.cur.play().catch(()=>{});else NV.cur.pause()}}$('play').textContent=v?'Pause':'Play';$('play').classList.toggle('on',v)}
 $('steps').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
-$('narb').onclick=()=>setNar(!NV.on);if(/[?&]narration=1/.test(location.search))setTimeout(()=>setNar(true),0);
+$('narb').onclick=()=>setNar(!NV.on);$('langb').onclick=()=>setLang(NV.lang=='es'?'en':'es');{let l='en';try{l=localStorage.getItem('fpsNarLang')||'en'}catch(_){}const m=location.search.match(/[?&]lang=(es|en)/);if(m)l=m[1];setTimeout(()=>setLang(l),0)}if(/[?&]narration=1/.test(location.search))setTimeout(()=>setNar(true),0);
 $('stepb').onclick=()=>setStep(!step);if(/[?&]step=1/.test(location.search))setStep(true);
 $('prev').onclick=()=>show(st-1);$('next').onclick=()=>show(st+1);$('play').onclick=()=>setPlay(!play);
 $('spd').onchange=e=>spd=+e.target.value;
@@ -926,7 +927,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v61 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v62 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -950,11 +951,12 @@ const NAR=[
  [[0,"The result is one spectrum per target: a red giant seen in the infrared by APOGEE, a distant quasar seen by BOSS."],[.6,"And then the cycle starts again, with a new field."]],
  [[0,"Finally, a whole night. With plug plates, each new field meant changing a drilled aluminum plate by hand. With robots, a new field takes about five minutes."],[0.2356,"Over a whole night, that difference adds up.",60],[0.3333,"With plates, six to eight fields per night at du Pont. With robots, twenty-five to thirty.",61],[0.5111,"The shutter is open a little less of the night, but the robots observe four times more fields.",62],[0.6844,"And with more fibers per field, about ten times more spectra.",63],[0.8800,"More fields, more spectra, and the freedom to change the plan during the night.",64]]];
 const say0=x=>String(x).replace(/≈\s*/g,'about ').replace(/(\d)\s*µm/g,'$1 microns').replace(/µm/g,'microns').replace(/(\d)°/g,'$1 degrees').replace(/→/g,' to ').replace(/α/g,'alpha').replace(/β/g,'beta').replace(/\bFVC\b/g,'F V C').replace(/\bFBI\b/g,'F B I').replace(/\bFPS\b/g,'F P S').replace(/\bGFA\b/g,'G F A').replace(/\bMTPs?\b/g,'M T P').replace(/astrometry\.net/g,'astrometry dot net').replace(/(\d)\s*mm\b/g,'$1 millimetres').replace(/\.\.\.|…/g,'.');
-const NV={on:false,said:new Set(),voice:null,cur:null,clips:{}};
+const NV={lang:'en',on:false,said:new Set(),voice:null,cur:null,clips:{}};
 const NIDX=[];{let n=0;NAR.forEach((L,i)=>{NIDX[i]=L.map(e=>e[2]||++n)})}
-function clip(n){if(!NV.clips[n]){const a=new Audio(`audio/narration/${String(n).padStart(2,'0')}.mp3`);a.preload='auto';a.bad=false;a.onerror=()=>{a.bad=true};NV.clips[n]=a}return NV.clips[n]}
+function clip(n){const key=NV.lang+n;if(!NV.clips[key]){const a=new Audio(`audio/narration/${NV.lang=='es'?'es/':''}${String(n).padStart(2,'0')}.mp3`);a.preload='auto';a.bad=false;a.onerror=()=>{a.bad=true};NV.clips[key]=a}return NV.clips[key]}
+function setLang(l){NV.lang=l=='es'?'es':'en';try{localStorage.setItem('fpsNarLang',NV.lang)}catch(_){}$('langb').textContent=NV.lang=='es'?'Voz: Español':'Voice: English';if(NV.on){narReset();NIDX.flat().forEach(clip)}}
 function busy(){return (NV.cur&&!NV.cur.ended&&!NV.cur.bad)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}
-function playLine(n,text){if(NV.cur&&!NV.cur.ended&&!NV.cur.paused&&!NV.cur.bad){const prev=NV.cur;prev.onended=()=>{duck(false);playLine(n,text)};return}const a=clip(n);const fb=()=>{if(n<=22)say(text)};if(a.bad){fb();return}NV.cur=a;a.currentTime=0;duck(true);a.onended=()=>duck(false);a.play().catch(()=>{a.bad=true;duck(false);fb()})}
+function playLine(n,text){if(NV.cur&&!NV.cur.ended&&!NV.cur.paused&&!NV.cur.bad){const prev=NV.cur;prev.onended=()=>{duck(false);playLine(n,text)};return}const a=clip(n);const fb=()=>{if(n<=22&&NV.lang=='en')say(text)};if(a.bad){fb();return}NV.cur=a;a.currentTime=0;duck(true);a.onended=()=>duck(false);a.play().catch(()=>{a.bad=true;duck(false);fb()})}
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const pref=[/Daniel/,/Google UK English Male/,/Arthur/,/Serena/,/Google US English/,/Samantha/,/Microsoft (Guy|Ryan|Aria|Jenny)/,/en-GB/];for(const r of pref){const v=vs.find(v=>r.test(v.name)||r.test(v.lang));if(v)return v}return vs[0]||null}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{NV.voice=pickVoice()};
 function duck(d){if(!M.ctx||!M.on)return;const c=M.ctx;M.out.gain.setTargetAtTime(d?.28:.9,c.currentTime,.4)}
@@ -970,7 +972,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  narTick();curStep=null;try{SC[st](cl(tt))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v61','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v62','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

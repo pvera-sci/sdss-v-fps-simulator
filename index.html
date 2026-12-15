@@ -74,7 +74,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 <body>
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
-  <p class="by"><span class="au">by Pablo Vera</span><span class="dev">Development version</span><span class="dev">16 stages · 9 min</span></p>
+  <p class="by"><span class="au">by Pablo Vera</span><span class="dev">Development version</span><span class="dev">16 stages · 9½ min</span></p>
 </header>
 <main>
   <section>
@@ -125,10 +125,10 @@ const S=[
   x:'robostrategy tiles the sky into overlapping fields and decides which stars, quasars and galaxies are observed in each one, based on priority and the time available in each lunation. At du Pont the usable field is about 2° across, four full Moons side by side.',
   f:[['Usable field at du Pont','≈ 2° diameter'],['Hexagon coverage','≈ 2.39 deg²'],['Plate scale','≈ 329 mm per degree'],['Software','robostrategy, roboscheduler']],
   n:'The stars and targets in the drawing are made up; their distribution is illustrative.'},
- {t:'Assigning targets to robots',c:'Each of the 500 robots gets one target within its reach.',
-  x:'Each robot can only reach a small patch around its own axis. The design gives every robot a science target, a blank piece of sky (to subtract the sky glow) or a standard star (for flux calibration). Only 298 robots have an APOGEE fiber connected; every robot has a BOSS fiber.',
-  f:[['Robots','500 in a hexagonal array'],['Fibers per robot','3: APOGEE, BOSS and metrology'],['APOGEE connected','298'],['Fixed fiducials','60'],['Reach of each robot','7.6 to 22.4 mm from its axis'],['Calibration (example)','≈ 150 of 500 robots']],
-  n:'The mix of target types and which robots carry APOGEE are simplified; the real pattern is fixed and different.'},
+ {t:'Meet the robots, then give them targets',d:38,c:'A closer look at one of the 500 robots; then each one gets a target within its reach.',
+  x:'Each robot is a slim tube: an electronics board at the back, a body with two small brushless motors and gearboxes, and at the front the α arm, which turns the whole head, and the β arm, which carries a ferrule with three fibers (APOGEE, BOSS and metrology). The fibers run back along the robot and out to the spectrographs and the back-illumination system. Each robot can only reach a small patch around its own axis. The design gives every robot a science target, a blank piece of sky (to subtract the sky glow) or a standard star (for flux calibration). Only 298 robots have an APOGEE fiber connected; every robot has a BOSS fiber.',
+  f:[['Robots','500 in a hexagonal array'],['Arms','α 7.4 mm · β 15 mm'],['Spacing between robots','22.4 mm'],['Fibers per robot','3: APOGEE, BOSS and metrology'],['APOGEE connected','298'],['Fixed fiducials','60'],['Reach of each robot','7.6 to 22.4 mm from its axis'],['Calibration (example)','≈ 150 of 500 robots']],
+  n:'The side view is drawn after a photo of robot P0683 (courtesy of the du Pont team); proportions are approximate. The mix of target types and which robots carry APOGEE are simplified; the real pattern is fixed and different.'},
  {t:'Moving without collisions',d:32,c:'The robots unfold along paths that avoid hitting their neighbors.',
   x:'Each robot has two arms: α rotates about the robot axis and β carries the fibers at its tip. Neighboring β arms can collide, so the kaiju software computes safe paths from the folded position to the targets. Changing field takes about 5 minutes at du Pont, including the FVC checks; swapping a drilled aluminum plug plate used to take 15 to 20.',
   f:[['α arm','7.4 mm'],['β arm','15 mm long, ≈ 3 mm wide'],['Field change (du Pont)','≈ 5 min'],['Before (plug plates)','≈ 15–20 min per change'],['Software','kaiju']],
@@ -277,6 +277,22 @@ function banner(C,t){let ci=0;for(let i=0;i<C.length;i++)if(t>=C[i][0])ci=i;if(s
   while(stN<=ci){const li=document.createElement('li');li.innerHTML=nv(C[stN][1]);el.appendChild(li);stN++}
   while(stN>ci+1){el.lastChild.remove();stN--}
   [...el.children].forEach((li,k)=>li.classList.toggle('on',k==ci));stC=key;stI=ci}}
+function assignCore(t){
+  bg();const cx=W/2-120,cy=H/2,s=420/330;
+  drawRobots(cx,cy,s,{u:0,col:false,patrol:cl(t/.2)});
+  const k=cl((t-.15)/.7);let n=0;
+  for(const p of rob){if(p.ty=='none')continue;const x=cx+p.tx*s,y=cy+p.ty2*s;X.fillStyle=COL[p.ty];X.beginPath();X.arc(x,y,3,0,7);X.fill();
+   if(p.ord<k){n++;X.strokeStyle=COL[p.ty];X.globalAlpha=.8;X.lineWidth=1.5;X.beginPath();X.moveTo(cx+p.x*s,cy+p.y*s);X.lineTo(x,y);X.stroke();X.globalAlpha=1}}
+  ring(cx+hero.tx*s,cy+hero.ty2*s,'#ffd166','red giant',-70,40);ring(cx+heroQ.tx*s,cy+heroQ.ty2*s,'#c39bff','quasar',70,40);card(40,H-160);
+  {const r=rob[0],x=cx+r.x*s,y=cy+r.y*s;X.fillStyle='rgba(255,209,102,.22)';X.beginPath();X.arc(x,y,22.4*s,0,7);X.arc(x,y,7.6*s,0,7,true);X.fill('evenodd');X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.arc(x,y,22.4*s,0,7);X.stroke();
+   X.beginPath();X.moveTo(x-22.4*s,y);X.lineTo(cx-330,cy-360);X.stroke();txt('reach of one robot: 7.6 to 22.4 mm from its axis',cx-340,cy-370,{s:22,c:'#ffd166'})}
+  const tot=rob.filter(p=>p.ty!='none').length;
+  txt('Assigned',W-360,150,{s:24,c:'#9aa1b2'});txt(`${n} / 500`,W-360,205,{s:54,w:600});
+  const cnt={};for(const p of rob)if(p.ord<k&&p.ty!='none')cnt[p.ty]=(cnt[p.ty]||0)+1;
+  ['apogee','boss','std','sky'].forEach((ty,i)=>{X.fillStyle=COL[ty];X.beginPath();X.arc(W-350,268+i*48,9,0,7);X.fill();txt(`${NAME[ty]}  ${cnt[ty]||0}`,W-330,276+i*48,{s:24})});
+  X.fillStyle='#c9cfdc';X.fillRect(W-356,262+4*48,12,12);txt('60 fixed fiducials',W-330,276+4*48,{s:24});
+  txt(`${500-tot} robots without a target`,W-360,276+5*48,{s:22,c:'#9aa1b2'});
+ }
 const SC=[
  function sdss(t){
   const T=t;t=Math.min(T/0.7222,1);
@@ -339,21 +355,47 @@ const SC=[
    {const s=z/329;ring(cx+hero.tx*s,cy+hero.ty2*s,'#ffd166','red giant',-60,-50);ring(cx+heroQ.tx*s,cy+heroQ.ty2*s,'#c39bff','quasar',60,-50)}card(40,40);
    legend(40,H-36,[[COL.apogee,'stars (APOGEE)'],[COL.boss,'stars, quasars, galaxies (BOSS)'],[COL.std,'standards'],[COL.sky,'blank sky']])}
  },
- function asignar(t){
-  bg();const cx=W/2-120,cy=H/2,s=420/330;
-  drawRobots(cx,cy,s,{u:0,col:false,patrol:cl(t/.2)});
-  const k=cl((t-.15)/.7);let n=0;
-  for(const p of rob){if(p.ty=='none')continue;const x=cx+p.tx*s,y=cy+p.ty2*s;X.fillStyle=COL[p.ty];X.beginPath();X.arc(x,y,3,0,7);X.fill();
-   if(p.ord<k){n++;X.strokeStyle=COL[p.ty];X.globalAlpha=.8;X.lineWidth=1.5;X.beginPath();X.moveTo(cx+p.x*s,cy+p.y*s);X.lineTo(x,y);X.stroke();X.globalAlpha=1}}
-  ring(cx+hero.tx*s,cy+hero.ty2*s,'#ffd166','red giant',-70,40);ring(cx+heroQ.tx*s,cy+heroQ.ty2*s,'#c39bff','quasar',70,40);card(40,H-160);
-  {const r=rob[0],x=cx+r.x*s,y=cy+r.y*s;X.fillStyle='rgba(255,209,102,.22)';X.beginPath();X.arc(x,y,22.4*s,0,7);X.arc(x,y,7.6*s,0,7,true);X.fill('evenodd');X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.arc(x,y,22.4*s,0,7);X.stroke();
-   X.beginPath();X.moveTo(x-22.4*s,y);X.lineTo(cx-330,cy-360);X.stroke();txt('reach of one robot: 7.6 to 22.4 mm from its axis',cx-340,cy-370,{s:22,c:'#ffd166'})}
-  const tot=rob.filter(p=>p.ty!='none').length;
-  txt('Assigned',W-360,150,{s:24,c:'#9aa1b2'});txt(`${n} / 500`,W-360,205,{s:54,w:600});
-  const cnt={};for(const p of rob)if(p.ord<k&&p.ty!='none')cnt[p.ty]=(cnt[p.ty]||0)+1;
-  ['apogee','boss','std','sky'].forEach((ty,i)=>{X.fillStyle=COL[ty];X.beginPath();X.arc(W-350,268+i*48,9,0,7);X.fill();txt(`${NAME[ty]}  ${cnt[ty]||0}`,W-330,276+i*48,{s:24})});
-  X.fillStyle='#c9cfdc';X.fillRect(W-356,262+4*48,12,12);txt('60 fixed fiducials',W-330,276+4*48,{s:24});
-  txt(`${500-tot} robots without a target`,W-360,276+5*48,{s:22,c:'#9aa1b2'});
+ function asignar(T){
+  const A=.6;
+  if(T<A){bg();const t=T/A,cx=W/2-120,cy=H/2,s0=420/330,r0=rob[0];
+   const z=1+ease(cl((t-.06)/.25))*6,fo=1-cl((t-.4)/.06);
+   if(fo>0){X.save();X.globalAlpha=fo;const px=cx+r0.x*s0,py=cy+r0.y*s0;X.translate(px,py);X.scale(z,z);X.translate(-px,-py);drawRobots(cx,cy,s0,{u:0,col:true,dim:1-.6*cl((z-2.5)/2),skip:z>3?r0:null});X.restore();
+    if(z>3){const k=cl((z-3)/2),s=14,ox=cx+r0.x*s0,oy=cy+r0.y*s0;X.globalAlpha=fo*k;
+     X.fillStyle='rgba(5,7,13,.55)';X.beginPath();X.arc(ox,oy,(L1+L2+3)*s,0,7);X.fill();
+     X.strokeStyle='rgba(255,209,102,.5)';X.setLineDash([6,6]);X.lineWidth=1.5;X.beginPath();X.arc(ox,oy,(L1+L2)*s,0,7);X.stroke();X.setLineDash([]);
+     const a=-.4+.9*Math.sin(T*7),b=2.0+.8*Math.sin(T*9+1),ex=ox+L1*s*Math.cos(a),ey=oy+L1*s*Math.sin(a),fx=ex+L2*s*Math.cos(a+b),fy=ey+L2*s*Math.sin(a+b);
+     X.fillStyle='#2a3142';X.beginPath();X.arc(ox,oy,4*s,0,7);X.fill();X.strokeStyle='#6c7690';X.lineWidth=2;X.stroke();
+     X.lineCap='round';X.strokeStyle='#9aa3b5';X.lineWidth=2.4*s;X.beginPath();X.moveTo(ox,oy);X.lineTo(ex,ey);X.stroke();X.strokeStyle='#e8eaf0';X.lineWidth=1.6*s;X.beginPath();X.moveTo(ex,ey);X.lineTo(fx,fy);X.stroke();X.lineCap='butt';
+     X.fillStyle='#111';X.beginPath();X.arc(fx,fy,1.1*s,0,7);X.fill();[['#ff5a5f',0],['#4ea8ff',2.1],['#b6ff9e',4.2]].forEach(([c,q])=>{X.fillStyle=c;X.beginPath();X.arc(fx+.5*s*Math.cos(q),fy+.5*s*Math.sin(q),.25*s,0,7);X.fill()});
+     const lx=1080;[[ 'α arm · 7.4 mm','turns the whole head','#9aa3b5',(ox+ex)/2,(oy+ey)/2],['β arm · 15 mm','carries the fibers at its tip','#e8eaf0',(ex+fx)/2,(ey+fy)/2],['ferrule','APOGEE, BOSS and metrology fibers','#ffd166',fx,fy],['reach','the fiber can go up to 22.4 mm from the axis','#ffd166',ox+(L1+L2)*s*.707,oy-(L1+L2)*s*.707]].forEach(([l1,l2,c,px2,py2],i)=>{const ly=250+i*120,v=cl((t-.3-i*.04)/.04);if(v<=0)return;X.globalAlpha=fo*k*v;X.strokeStyle=c;X.lineWidth=1.2;X.beginPath();X.moveTo(px2,py2);X.lineTo(lx-14,ly-8);X.stroke();txt(l1,lx,ly,{s:28,w:600,c});txt(l2,lx,ly+32,{s:20,c:'#9aa1b2'})});
+     X.globalAlpha=1}
+    X.globalAlpha=fo*(1-cl((z-2)/2));txt('500 robots on the focal plane, 22.4 mm apart',W/2,H-36,{s:26,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+   const si=cl((t-.42)/.06);if(si>0){X.globalAlpha=si;
+    txt('What a robot looks like',W/2,90,{s:32,w:600,a:'center',c:'#e8eaf0'});
+    const y=330,x0=170;
+    // electronics board
+    X.fillStyle='#1f6b3a';X.fillRect(x0,y-26,300,52);X.fillStyle='#e9e4d0';X.fillRect(x0-22,y-18,24,36);for(const [cx2,w2] of [[60,40],[130,56],[200,28],[250,30]]){X.fillStyle='#151a1f';X.fillRect(x0+cx2,y-14,w2,28)}
+    X.fillStyle='#d4af37';for(let i=0;i<14;i++)X.fillRect(x0+20+i*20,y+20,6,4);
+    // collar + body
+    X.fillStyle='#16181c';X.fillRect(x0+300,y-30,90,60);X.fillStyle='#b8862b';X.fillRect(x0+390,y-20,60,40);
+    const gg=X.createLinearGradient(0,y-38,0,y+38);gg.addColorStop(0,'#e9edf2');gg.addColorStop(.5,'#8d96a3');gg.addColorStop(1,'#d2d8e0');X.fillStyle=gg;X.fillRect(x0+450,y-24,60,48);X.fillRect(x0+510,y-38,330,76);X.fillRect(x0+840,y-30,40,60);
+    txt('M0536',x0+600,y+8,{s:20,c:'#5c6470'});
+    // tip housing + arms
+    X.fillStyle='#16181c';X.fillRect(x0+880,y-32,50,64);X.fillRect(x0+930,y-26,280,52);txt('P0683',x0+1100,y+8,{s:22,w:600,c:'#e8eaf0',a:'center'});
+    X.fillStyle='#22252b';X.fillRect(x0+1210,y-10,90,20);X.fillStyle='#0d0f12';X.fillRect(x0+1280,y-14,34,28);
+    // fibers along body to the tip, out at the back
+    X.strokeStyle='#ffd84a';X.lineWidth=3;X.beginPath();X.moveTo(x0+1300,y-16);X.bezierCurveTo(x0+1200,y-80,x0+1000,y-70,x0+930,y-30);X.stroke();
+    X.beginPath();X.moveTo(x0+930,y+28);X.lineTo(x0+40,y+40);X.bezierCurveTo(x0-40,y+60,x0-60,y+200,x0+60,y+260);X.stroke();
+    [['#e2403f',x0+140],['#2f6fdb',x0+300],['#f2c230',x0+460]].forEach(([c,xx],i)=>{X.strokeStyle='#ffd84a';X.lineWidth=2.5;X.beginPath();X.moveTo(x0+60,y+260);X.bezierCurveTo(x0+80+i*40,y+330,xx-80,y+360,xx,y+380);X.stroke();X.fillStyle=c;X.fillRect(xx,y+371,46,18);X.fillStyle='#c9ced6';X.fillRect(xx+46,y+368,34,24);X.fillStyle='#f4f4f4';X.fillRect(xx+80,y+376,16,8)});
+    // labels, one by one
+    const Lb=[[.5,x0+150,y-60,'electronics board','drives the motors, reads the Hall sensors','#7ed99a'],
+              [.6,x0+680,y-80,'two brushless motors + gearboxes','one for each arm','#c9cfdc'],
+              [.7,x0+1250,y-110,'α and β arms at the tip','the β arm holds the ferrule','#ffd166'],
+              [.8,x0+300,y+470,'three fibers (APOGEE, BOSS, metrology)','run back to the spectrographs and the FBI','#ffd84a']];
+    Lb.forEach(([t0,lx,ly,a,b,c])=>{const v=cl((t-t0)/.05);if(v<=0)return;X.globalAlpha=si*v;txt(a,lx,ly,{s:24,w:600,a:'center',c});txt(b,lx,ly+28,{s:19,a:'center',c:'#9aa1b2'})});
+    X.globalAlpha=si*cl((t-.85)/.05);txt('drawn after robot P0683 · not to scale',W-40,H-30,{s:16,a:'right',c:'#6c7385'});X.globalAlpha=1}
+  }else{const k=cl((T-A)/.03);assignCore((T-A)/(1-A));if(k<1){X.fillStyle=`rgba(5,7,13,${1-k})`;X.fillRect(0,0,W,H)}}
+  banner([[0,'500 robots on the focal plane'],[.07,'Zoom in on one robot'],[.25,'What a robot looks like, from the side'],[.6,'Each robot gets one target within its reach']],T);
  },
  function mover(t){
   bg();const cx=W/2-200,cy=H/2,s=420/330;const U=p=>ease(cl((t*1.25-p.del*.45)/.55));
@@ -980,7 +1022,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v64 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v65 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -990,7 +1032,7 @@ let last=performance.now();
 const NAR=[
  [[0,"Before the robots, a little history. The Sloan Digital Sky Survey has mapped the sky since the year two thousand, one spectrum at a time.",65],[0.123,"Over five phases, it has measured millions of galaxies, quasars and stars.",66],[0.217,"Its fifth phase, SDSS five, uses two twin telescopes: the Sloan telescope in New Mexico, and the du Pont telescope in Chile.",67],[0.303,"Together they see the whole sky, and five hundred robots replace the plates that were once plugged by hand.",68],[0.383,"SDSS five has three programs. The Milky Way Mapper will take spectra of more than seven million stars, to learn how our Galaxy formed.",69],[0.477,"The Black Hole Mapper follows more than seven hundred thousand quasars and X-ray sources, to see how giant black holes grow.",70],[0.549,"And the Local Volume Mapper maps the glowing gas between the stars, with its own small telescopes.",71],[0.74,"But observing them is a challenge. A single field holds hundreds of stars and quasars, each in a different place.",72],[0.84,"Each one needs its own fiber, placed to within a few microns. And the telescope must change fields many times every night, without wasting starlight.",73],[0.95,"This film shows how the robots at du Pont meet that challenge.",74]],
  [[0,"It starts with a plan: which patch of sky to observe tonight, and which stars, quasars and galaxies get a fiber."],[.64,"The field is about two degrees across: four full Moons."]],
- [[0,"Each of the five hundred robots can only reach a small circle, so every target must fall within some robot's reach."]],
+ [[0,"Let's look closer at the robots. Five hundred of them are packed side by side on the focal plane.",75],[0.12,"Each robot has two arms. The alpha arm turns the whole head, and the beta arm carries the fibers at its tip.",76],[0.27,"Seen from the side, a robot is a slim tube: an electronics board, two small motors with gearboxes, and the arms at the front.",77],[0.43,"Three fibers ride in a ferrule at the tip of the beta arm, and run all the way back to the spectrographs.",78],[0.6,"Each of the five hundred robots can only reach a small circle, so every target must fall within some robot's reach."]],
  [[0,"Now the robots move. All the arms unfold at once, along paths planned in advance so that no two arms ever touch."],[.5,"The planning software is called kaiju. When two paths would cross, one robot simply waits for its neighbor to pass."]],
  [[0,"The two and a half meter du Pont telescope slews to the field. Starlight comes to a focus right where the robots sit."],[.7,"Six guide cameras surround the robots."]],
  [[0,"The robots have moved. But where exactly is each fiber? To find out, we light the fibers from behind, and photograph them through the telescope itself."],[0.1111,"Each arm is turned by a tiny motor, and the robot only knows how far that motor has turned.",23],[0.2022,"That estimate is only good to about fifty microns. Not nearly enough.",24],[0.2644,"Every robot carries three fibers. One of them is reserved for measuring.",25],[0.3222,"The back-illumination system shines light into that fiber, and into sixty fixed reference fibers as well.",26],[0.4111,"This light travels the starlight's path in reverse: up to the secondary mirror, and back down to the primary.",27],[0.5389,"A small pick-off mirror above the primary catches part of the beam, and sends it into the Fiber Viewing Camera.",28],[0.6611,"The sixty fiducials have no motors. They never move, and their positions are known.",29],[0.7444,"That makes them a ruler. Comparing where they appear with where they really are corrects the scale, rotation and distortion of the image.",30],[0.8556,"Through that ruler, every robot spot becomes a true position, in millimetres.",31],[0.9422,"Now we know where every fiber really is.",32]],
@@ -1026,7 +1068,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  narTick();curStep=null;try{SC[st](cl(tt))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v64','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v65','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

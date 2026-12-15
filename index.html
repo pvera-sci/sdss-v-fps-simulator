@@ -308,6 +308,41 @@ function scope(x,y,kind,t,a){// small animated observatory; y = ground level
  // starlight coming in
  const ph=(t*1.5)%1;X.strokeStyle='rgba(255,240,200,.55)';X.lineWidth=2;X.setLineDash([10,14]);X.lineDashOffset=-ph*24;const sx=top[0]+Math.cos(Math.PI-alt+az)*90,sy=top[1]-Math.sin(alt)*90;X.beginPath();X.moveTo(sx,sy);X.lineTo(top[0],top[1]);X.stroke();X.setLineDash([]);
  X.fillStyle='#fff';X.globalAlpha=a*(.6+.4*Math.sin(t*9));X.beginPath();X.arc(sx,sy,3,0,7);X.fill();X.restore()}
+function sloanTel(x,y,t,a){// after a photo of the Sloan 2.5 m: slatted wind baffle, 8 white petals, diamond secondary support
+ X.save();X.globalAlpha=a;X.translate(x,y);
+ X.fillStyle='#8f98a8';X.fillRect(-170,0,340,10);X.strokeStyle='#e8eaf0';X.lineWidth=2;X.beginPath();X.moveTo(-170,-34);X.lineTo(170,-34);X.moveTo(-170,-18);X.lineTo(170,-18);for(let i=-170;i<=170;i+=34){X.moveTo(i,-34);X.lineTo(i,0)}X.stroke();
+ X.fillStyle='#2f6fdb';X.beginPath();X.moveTo(-100,0);X.lineTo(80,0);X.lineTo(60,-26);X.lineTo(-84,-26);X.closePath();X.fill();
+ // white lattice fork
+ X.strokeStyle='#f2f4f7';X.lineWidth=3;X.strokeRect(-128,-170,34,150);X.lineWidth=1;X.beginPath();for(let k=0;k<10;k++){X.moveTo(-128,-170+k*15);X.lineTo(-94,-155+k*15);X.moveTo(-94,-170+k*15);X.lineTo(-128,-155+k*15)}X.stroke();
+ X.fillStyle='#2f6fdb';X.fillRect(-136,-110,10,70);
+ const tilt=.06*Math.sin(t*.9);X.translate(-90,-80);X.rotate(tilt);
+ // tube: slatted box from back (0,0) to front F
+ const F=[150,-95],ax=Math.atan2(F[1],F[0]),L=Math.hypot(...F),hw=58;X.save();X.rotate(ax);
+ X.fillStyle='#c3c9d2';X.fillRect(0,-hw,L,2*hw);X.strokeStyle='#8a919c';X.lineWidth=1.2;X.beginPath();for(let k=-hw+6;k<hw;k+=8){X.moveTo(0,k);X.lineTo(L,k)}X.stroke();X.fillStyle='rgba(0,0,0,.18)';X.fillRect(0,hw-22,L,22);X.restore();
+ // front: petals, black aperture, ring with diamond
+ X.translate(F[0],F[1]);
+ for(let k=0;k<8;k++){X.save();X.rotate(k*Math.PI/4+Math.PI/8);X.fillStyle='#f5f6f8';X.strokeStyle='#c9cfdc';X.lineWidth=1;X.beginPath();X.moveTo(48,-14);X.lineTo(88,-24);X.lineTo(92,22);X.lineTo(48,14);X.closePath();X.fill();X.stroke();X.restore()}
+ X.fillStyle='#050608';X.beginPath();X.arc(0,0,56,0,7);X.fill();X.strokeStyle='#2a2f38';X.lineWidth=2;X.stroke();
+ X.strokeStyle='#5c6470';X.lineWidth=1;X.beginPath();X.moveTo(-56,0);X.lineTo(56,0);X.moveTo(0,-56);X.lineTo(0,56);X.stroke();
+ X.strokeStyle='#c9cfdc';X.lineWidth=5;X.beginPath();X.arc(0,0,20,0,7);X.stroke();X.lineWidth=3;X.beginPath();X.moveTo(0,-17);X.lineTo(17,0);X.lineTo(0,17);X.lineTo(-17,0);X.closePath();X.stroke();
+ X.restore()}
+function dupontTel(x,y,t,a){// after a photo of the du Pont 2.5 m: white dome, yellow Serrurier truss, light blue fork
+ X.save();X.globalAlpha=a;X.translate(x,y);
+ const R=150;X.fillStyle='#e9e6df';X.beginPath();X.arc(0,-40,R,Math.PI,0);X.lineTo(R,0);X.lineTo(-R,0);X.closePath();X.fill();
+ X.strokeStyle='rgba(0,0,0,.08)';X.lineWidth=1;for(let k=1;k<7;k++){X.beginPath();X.arc(0,-40,R*k/7,Math.PI,0);X.stroke()}
+ const tilt=.9+.06*Math.sin(t*.8);
+ // open slit with sky and stars
+ X.save();X.beginPath();X.arc(0,-40,R,Math.PI,0);X.lineTo(R,0);X.lineTo(-R,0);X.clip();X.rotate(-(Math.PI/2-tilt)*.55);X.fillStyle='#0b1428';X.fillRect(-26,-40-R,52,R-10);X.fillStyle='#fff';for(let k=0;k<6;k++){X.globalAlpha=a*(.5+.5*Math.sin(t*3+k));X.fillRect(-18+((k*29)%36),-40-R+10+k*18,2,2)}X.restore();X.globalAlpha=a;
+ X.fillStyle='#7a5a3c';X.fillRect(-R,-6,2*R,6);
+ // light blue fork mount with stairs
+ X.fillStyle='#a9c9d8';X.beginPath();X.moveTo(-80,0);X.lineTo(70,0);X.lineTo(45,-70);X.lineTo(-55,-70);X.closePath();X.fill();X.strokeStyle='#6f8fa0';X.lineWidth=1;X.beginPath();for(let k=0;k<7;k++){X.moveTo(-70+k*6,-4-k*9);X.lineTo(-40+k*6,-4-k*9)}X.stroke();
+ X.fillStyle='#8fb3c4';X.fillRect(-60,-110,18,50);X.fillRect(30,-110,18,50);
+ // yellow Serrurier truss pointing through the slit
+ X.translate(-5,-90);X.rotate(-tilt);
+ const Y='#e9c227';X.fillStyle='#1b1d22';X.fillRect(-26,-34,40,68);X.strokeStyle=Y;X.lineWidth=7;X.strokeRect(-24,-36,36,72);
+ X.lineWidth=4;X.beginPath();X.moveTo(12,-36);X.lineTo(120,-30);X.moveTo(12,36);X.lineTo(120,30);X.moveTo(12,-36);X.lineTo(120,30);X.moveTo(12,36);X.lineTo(120,-30);X.moveTo(12,-12);X.lineTo(120,-30);X.moveTo(12,12);X.lineTo(120,30);X.stroke();
+ X.lineWidth=6;X.beginPath();X.moveTo(120,-34);X.lineTo(120,34);X.stroke();X.fillStyle='#1b1d22';X.fillRect(124,-18,22,36);X.fillRect(104,-46,24,14);
+ X.restore()}
 function warp(w,t){if(!w)return t;for(let i=1;i<w.length;i++)if(t<=w[i][0]){const [a0,b0]=w[i-1],[a1,b1]=w[i];return b0+(b1-b0)*(t-a0)/(a1-a0)}return t}
 const SC=[
  function sdss(t){
@@ -325,8 +360,8 @@ const SC=[
    const g=X.createRadialGradient(ex-80,ey-90,20,ex,ey,R);g.addColorStop(0,'#2f5d8f');g.addColorStop(1,'#0c1a2c');X.fillStyle=g;X.beginPath();X.arc(ex,ey,R,0,7);X.fill();X.strokeStyle='#4ea8ff';X.lineWidth=2;X.stroke();
    X.strokeStyle='rgba(160,200,255,.35)';X.lineWidth=1.5;X.beginPath();X.ellipse(ex,ey,R,R*.12,0,0,7);X.stroke();txt('equator',ex+R+12,ey+6,{s:18,c:'#9aa1b2'});
    const site=(lat,c,l1,l2,dy)=>{const y=ey-R*Math.sin(lat*Math.PI/180),x=ex-R*.35*Math.cos(lat*Math.PI/180);X.fillStyle=c;X.shadowColor=c;X.shadowBlur=16;X.beginPath();X.arc(x,y,10,0,7);X.fill();X.shadowBlur=0;X.strokeStyle=c;X.lineWidth=1.5;X.beginPath();X.moveTo(x+12,y);X.lineTo(ex+R+70,y+dy);X.stroke();txt(l1,ex+R+80,y+dy+8,{s:26,w:600,c});txt(l2,ex+R+80,y+dy+38,{s:20,c:'#c9cfdc'})};
-   site(32.8,'#ffd166','Apache Point, New Mexico','Sloan 2.5 m telescope · northern sky',-40);scope(1300,350,'apo',t*40,P2);
-   const v=cl((t-.36)/.03);X.globalAlpha=P2*v;site(-29,'#7dffb2','Las Campanas, Chile','du Pont 2.5 m telescope · southern sky',40);scope(1320,605,'lco',t*40,P2*v);X.globalAlpha=P2;
+   site(32.8,'#ffd166','Apache Point, New Mexico','Sloan 2.5 m telescope · northern sky',-40);sloanTel(1385,350,t*40,P2);
+   const v=cl((t-.36)/.03);X.globalAlpha=P2*v;site(-29,'#7dffb2','Las Campanas, Chile','du Pont 2.5 m telescope · southern sky',40);dupontTel(1380,640,t*40,P2*v);X.globalAlpha=P2;
    const v2=cl((t-.42)/.03);if(v2>0){X.globalAlpha=P2*v2;const bx=870,by=690;X.fillStyle='rgba(8,11,20,.9)';X.fillRect(bx,by,620,130);X.strokeStyle='#3a4256';X.strokeRect(bx,by,620,130);
     txt('SDSS-V: the whole sky, with robots',bx+24,by+42,{s:26,w:600,c:'#b6ff9e'});txt('500 fiber robots replace hand-plugged plates:',bx+24,by+78,{s:20,c:'#c9cfdc'});txt('a new field in minutes, not hours (since 2021)',bx+24,by+106,{s:20,c:'#c9cfdc'})}
    X.globalAlpha=1}
@@ -1038,7 +1073,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v67 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v68 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1084,7 +1119,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  narTick();curStep=null;try{SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v67','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v68','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

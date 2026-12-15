@@ -293,6 +293,21 @@ function assignCore(t){
   X.fillStyle='#c9cfdc';X.fillRect(W-356,262+4*48,12,12);txt('60 fixed fiducials',W-330,276+4*48,{s:24});
   txt(`${500-tot} robots without a target`,W-360,276+5*48,{s:22,c:'#9aa1b2'});
  }
+function scope(x,y,kind,t,a){// small animated observatory; y = ground level
+ X.save();X.globalAlpha=a;X.translate(x,y);X.scale(1.45,1.45);X.translate(-x,-y);const alt=.75+.18*Math.sin(t*2.2+(kind=='lco'?1.5:0)),az=Math.sin(t*1.3+(kind=='lco'?2:0))*.15;
+ X.fillStyle='#1a2030';X.fillRect(x-120,y,240,6);
+ const tube=(px,py,L,w)=>{const dx=Math.cos(Math.PI-alt+az),dy=-Math.sin(alt);X.save();X.translate(px,py);X.rotate(Math.atan2(dy,dx));X.strokeStyle='#c9cfdc';X.lineWidth=2;X.strokeRect(0,-w/2,L,w);X.beginPath();for(let i=0;i<=4;i++){X.moveTo(i*L/4,-w/2);X.lineTo(Math.min(L,(i+1)*L/4),w/2)}X.stroke();X.fillStyle='#e8eaf0';X.fillRect(-6,-w/2-2,10,w+4);X.fillStyle='#ffd166';X.fillRect(L-4,-w/2+3,6,w-6);X.restore();return[px+dx*L,py+dy*L]};
+ let top;
+ if(kind=='apo'){// Sloan: roll-off enclosure parked to the side, telescope in the open
+  X.fillStyle='#262d3d';X.fillRect(x-90,y-46,150,46);X.fillStyle='#323a4e';X.fillRect(x+66,y-70,64,70);X.strokeStyle='#4a5470';X.strokeRect(x+66,y-70,64,70);
+  X.fillStyle='#3a4256';X.fillRect(x-28,y-70,24,24);top=tube(x-16,y-70,86,26);
+ }else{// du Pont: dome with the slit open
+  X.fillStyle='#262d3d';X.fillRect(x-70,y-60,140,60);const dr=70;X.fillStyle='#d9dde6';X.beginPath();X.arc(x,y-60,dr,Math.PI,0);X.fill();
+  const dir=Math.atan2(-Math.sin(alt),Math.cos(Math.PI-alt+az));X.fillStyle='#0b1020';X.save();X.beginPath();X.arc(x,y-60,dr,Math.PI,0);X.clip();X.translate(x,y-60);X.rotate(dir+Math.PI/2);X.fillRect(-15,-dr-4,30,dr+4);X.restore();
+  top=tube(x,y-60,76,22);}
+ // starlight coming in
+ const ph=(t*1.5)%1;X.strokeStyle='rgba(255,240,200,.55)';X.lineWidth=2;X.setLineDash([10,14]);X.lineDashOffset=-ph*24;const sx=top[0]+Math.cos(Math.PI-alt+az)*90,sy=top[1]-Math.sin(alt)*90;X.beginPath();X.moveTo(sx,sy);X.lineTo(top[0],top[1]);X.stroke();X.setLineDash([]);
+ X.fillStyle='#fff';X.globalAlpha=a*(.6+.4*Math.sin(t*9));X.beginPath();X.arc(sx,sy,3,0,7);X.fill();X.restore()}
 function warp(w,t){if(!w)return t;for(let i=1;i<w.length;i++)if(t<=w[i][0]){const [a0,b0]=w[i-1],[a1,b1]=w[i];return b0+(b1-b0)*(t-a0)/(a1-a0)}return t}
 const SC=[
  function sdss(t){
@@ -310,8 +325,8 @@ const SC=[
    const g=X.createRadialGradient(ex-80,ey-90,20,ex,ey,R);g.addColorStop(0,'#2f5d8f');g.addColorStop(1,'#0c1a2c');X.fillStyle=g;X.beginPath();X.arc(ex,ey,R,0,7);X.fill();X.strokeStyle='#4ea8ff';X.lineWidth=2;X.stroke();
    X.strokeStyle='rgba(160,200,255,.35)';X.lineWidth=1.5;X.beginPath();X.ellipse(ex,ey,R,R*.12,0,0,7);X.stroke();txt('equator',ex+R+12,ey+6,{s:18,c:'#9aa1b2'});
    const site=(lat,c,l1,l2,dy)=>{const y=ey-R*Math.sin(lat*Math.PI/180),x=ex-R*.35*Math.cos(lat*Math.PI/180);X.fillStyle=c;X.shadowColor=c;X.shadowBlur=16;X.beginPath();X.arc(x,y,10,0,7);X.fill();X.shadowBlur=0;X.strokeStyle=c;X.lineWidth=1.5;X.beginPath();X.moveTo(x+12,y);X.lineTo(ex+R+70,y+dy);X.stroke();txt(l1,ex+R+80,y+dy+8,{s:26,w:600,c});txt(l2,ex+R+80,y+dy+38,{s:20,c:'#c9cfdc'})};
-   site(32.8,'#ffd166','Apache Point, New Mexico','Sloan 2.5 m telescope · northern sky',-40);
-   const v=cl((t-.36)/.03);X.globalAlpha=P2*v;site(-29,'#7dffb2','Las Campanas, Chile','du Pont 2.5 m telescope · southern sky',40);X.globalAlpha=P2;
+   site(32.8,'#ffd166','Apache Point, New Mexico','Sloan 2.5 m telescope · northern sky',-40);scope(1300,350,'apo',t*40,P2);
+   const v=cl((t-.36)/.03);X.globalAlpha=P2*v;site(-29,'#7dffb2','Las Campanas, Chile','du Pont 2.5 m telescope · southern sky',40);scope(1320,605,'lco',t*40,P2*v);X.globalAlpha=P2;
    const v2=cl((t-.42)/.03);if(v2>0){X.globalAlpha=P2*v2;const bx=870,by=690;X.fillStyle='rgba(8,11,20,.9)';X.fillRect(bx,by,620,130);X.strokeStyle='#3a4256';X.strokeRect(bx,by,620,130);
     txt('SDSS-V: the whole sky, with robots',bx+24,by+42,{s:26,w:600,c:'#b6ff9e'});txt('500 fiber robots replace hand-plugged plates:',bx+24,by+78,{s:20,c:'#c9cfdc'});txt('a new field in minutes, not hours (since 2021)',bx+24,by+106,{s:20,c:'#c9cfdc'})}
    X.globalAlpha=1}
@@ -1023,7 +1038,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v66 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v67 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=110;X.fillStyle='rgba(4,6,12,.82)';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1069,7 +1084,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  narTick();curStep=null;try{SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v66','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v67','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}else if(video||(document.fullscreenElement||document.webkitFullscreenElement))caption();
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

@@ -961,44 +961,95 @@ const SC=[
   if(t>.75){const a=cl((t-.75)/.15);X.globalAlpha=a;txt('red giant → velocity, temperature and chemistry · quasar → distance (redshift)',W/2,840,{s:26,a:'center',w:600});X.globalAlpha=1}
  },
  function placas(t){
-  bg();const cx=520,cy=450,R=300;
+  bg();const cx=520,cy=450,R=300,FC=['#e8452f','#2f6fd6','#15171b'],hf=v=>{const q=Math.sin(v)*43758.5453;return q-Math.floor(q)};
   if(!PL.img){const c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d'),im=g.createImageData(600,600);const near=(x,y)=>{let b=0,bd=1e9;PL.seeds.forEach(([sx,sy],i)=>{const d=(x-sx)**2+(y-sy)**2;if(d<bd){bd=d;b=i}});return b};
    const N=new Int16Array(600*600);for(let y=0;y<600;y++)for(let x=0;x<600;x++)N[y*600+x]=near(x-300,y-300);
    for(let y=1;y<599;y++)for(let x=1;x<599;x++){const k=y*600+x,ins=(x-300)**2+(y-300)**2<285*285;if(ins&&(N[k]!=N[k+1]||N[k]!=N[k+600])){const r=N[k]%3==0;const o=k*4;im.data[o]=r?170:40;im.data[o+1]=r?60:40;im.data[o+2]=r?50:45;im.data[o+3]=220}}
    g.putImageData(im,0,0);PL.img=c}
   const A=1-cl((t-.3)/.03),B=cl((t-.31)/.03)*(1-cl((t-.62)/.03)),Cc=cl((t-.63)/.03);
-  if(A>0){X.globalAlpha=A;const g=X.createRadialGradient(cx-80,cy-90,40,cx,cy,R);g.addColorStop(0,'#eceef2');g.addColorStop(1,'#b9bec7');X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.strokeStyle='#8a919c';X.lineWidth=2;X.stroke();
+  // metal ferrule standing on a hole
+  const ferrule=(x,y,s)=>{const g=X.createLinearGradient(x-3*s,0,x+3*s,0);g.addColorStop(0,'#6d747e');g.addColorStop(.45,'#eef1f5');g.addColorStop(1,'#7c838d');X.fillStyle=g;X.fillRect(x-3*s,y-16*s,6*s,16*s);X.fillStyle='#a9b0ba';X.beginPath();X.ellipse(x,y-16*s,3*s,1.2*s,0,0,7);X.fill()};
+  if(A>0){X.globalAlpha=A;
+   X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=40;X.shadowOffsetY=18;X.fillStyle='#b9bec7';X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.restore();
+   const g=X.createRadialGradient(cx-110,cy-120,30,cx,cy,R);g.addColorStop(0,'#f3f4f7');g.addColorStop(.7,'#cfd3da');g.addColorStop(1,'#aeb4be');X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();
+   X.save();X.beginPath();X.arc(cx,cy,R,0,7);X.clip();X.strokeStyle='rgba(255,255,255,.18)';X.lineWidth=1;for(let r=20;r<R;r+=9){X.beginPath();X.arc(cx,cy,r,0,7);X.stroke()}X.restore();
+   X.strokeStyle='#8a919c';X.lineWidth=3;X.beginPath();X.arc(cx,cy,R,0,7);X.stroke();X.strokeStyle='rgba(60,66,76,.5)';X.lineWidth=1;X.beginPath();X.arc(cx,cy,R-18,0,7);X.stroke();
+   X.fillStyle='#c4c9d1';X.fillRect(cx+R-2,cy-14,14,28);X.strokeStyle='#8a919c';X.strokeRect(cx+R-2,cy-14,14,28);
+   {const s='Plate 9924 · APOGEE-2S · du Pont 2.5 m',a0=-Math.PI/2-.62;X.font='500 15px Literata, Georgia, serif';X.fillStyle='#3a404a';X.textAlign='center';for(let i=0;i<s.length;i++){const a=a0+i*.033;X.save();X.translate(cx+(R-30)*Math.cos(a),cy+(R-30)*Math.sin(a));X.rotate(a+Math.PI/2);X.fillText(s[i],0,0);X.restore()}}
    const kz=cl((t-.12)/.08);X.globalAlpha=A*kz;X.drawImage(PL.img,cx-300,cy-300);X.globalAlpha=A;
-   const kd=cl((t-.02)/.14);PL.holes.forEach((h,i)=>{if(i/PL.holes.length>kd)return;X.strokeStyle='#5c6470';X.lineWidth=1.2;X.beginPath();X.arc(cx+h[0],cy+h[1],4,0,7);X.stroke();X.fillStyle='#22262d';X.beginPath();X.arc(cx+h[0],cy+h[1],1.6,0,7);X.fill()});
-   X.fillStyle='#22262d';X.beginPath();X.arc(cx-40,cy+10,26,0,7);X.fill();X.fillRect(cx-170,cy+130,30,40);
+   const kd=cl((t-.02)/.14);PL.holes.forEach((h,i)=>{if(i/PL.holes.length>kd)return;X.strokeStyle='#b35a3c';X.lineWidth=1.1;X.beginPath();X.arc(cx+h[0],cy+h[1],4.5,0,7);X.stroke();X.fillStyle='#1b1e24';X.beginPath();X.arc(cx+h[0],cy+h[1],1.8,0,7);X.fill()});
+   X.fillStyle='#1b1e24';X.beginPath();X.arc(cx-40,cy+10,26,0,7);X.fill();X.fillStyle='#b9bec7';X.fillRect(cx-44,cy-18,8,10);
+   X.fillStyle='#d9c3a0';X.fillRect(cx-170,cy+130,30,40);X.strokeStyle='#8a7a60';X.strokeRect(cx-170,cy+130,30,40);
    X.save();X.translate(cx+R-45,cy-60);X.rotate(Math.PI/2);X.strokeStyle='#22262d';X.lineWidth=1.5;X.strokeRect(-48,-20,96,40);txt('9924',0,12,{s:30,a:'center',c:'#22262d'});X.restore();
    if(t<.16){const h=PL.holes[Math.floor(kd*(PL.holes.length-1))];X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.arc(cx+h[0],cy+h[1],12,0,7);X.stroke()}
    const T=[[.02,'One plate = one field','a drilled aluminum disc'],[.1,'One hole per target','drilled months in advance'],[.18,'Zones for each fiber bundle','drawn on the plate to guide the plugging']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=A*v;txt(a,1000,260+i*130,{s:30,w:600,c:'#e8eaf0'});txt(b,1000,296+i*130,{s:22,c:'#9aa1b2'})});X.globalAlpha=1}
-  if(B>0){X.globalAlpha=B;const zx=560,zy=560;X.save();X.beginPath();X.rect(60,120,960,720);X.clip();
-   X.fillStyle='#d6d9df';X.beginPath();X.ellipse(zx,zy+120,640,240,0,0,7);X.fill();X.strokeStyle='#a3404a';X.lineWidth=2;X.beginPath();X.moveTo(140,620);X.lineTo(420,560);X.lineTo(560,700);X.lineTo(860,600);X.stroke();
-   const k=cl((t-.33)/.26),cols=['#e8452f','#3b7dd8','#16181c'];
-   for(let i=0;i<46;i++){const hx=150+((i*97)%800),hy=600+((i*53)%180)*.8,plugged=i/46<k;const c=cols[i%3];
-    X.fillStyle='#7d838d';X.beginPath();X.ellipse(hx,hy,7,3,0,0,7);X.fill();
-    const topx=hx+(((i*37)%140)-70),fy=plugged?hy-14:hy-140-40*Math.sin(i);
-    X.strokeStyle=c;X.lineWidth=4;X.beginPath();X.moveTo(topx,120);X.bezierCurveTo(topx+40*Math.sin(i),300,hx+30*Math.cos(i),fy-120,hx,fy);X.stroke();
-    X.fillStyle='#c9ced6';X.fillRect(hx-3,fy-2,6,16)}
-   X.restore();X.strokeStyle='#3a4256';X.strokeRect(60,120,960,720);
+  if(B>0){X.globalAlpha=B;const vx=60,vy=120,vw=960,vh=720,px=540,py=640,sx=1.9,sy=.6;X.save();X.beginPath();X.rect(vx,vy,vw,vh);X.clip();
+   X.fillStyle='#0c1019';X.fillRect(vx,vy,vw,vh);
+   // plate seen at a low angle, with its zones
+   const pg=X.createLinearGradient(0,py-180,0,py+180);pg.addColorStop(0,'#9aa1ab');pg.addColorStop(1,'#e4e7ec');X.fillStyle=pg;X.beginPath();X.ellipse(px,py,300*sx,300*sy,0,0,7);X.fill();
+   X.save();X.translate(px,py);X.scale(sx,sy);X.globalAlpha=B*.9;X.drawImage(PL.img,-300,-300);X.restore();X.globalAlpha=B;
+   const k=cl((t-.33)/.26),vis=PL.holes.map((h,i)=>[px+h[0]*sx,py+h[1]*sy,i]).filter(([x,y])=>x>vx+30&&x<vx+vw-30&&y>vy+200&&y<py+150);
+   const nP=vis.length,order=vis.map((v,j)=>[hf(j*7.3),j]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),rank=new Array(nP);order.forEach((j,r)=>rank[j]=r);
+   vis.forEach(([x,y])=>{X.fillStyle='#3a3f47';X.beginPath();X.ellipse(x,y,3.4,1.3,0,0,7);X.fill()});
+   // fibers, far ones first
+   vis.forEach(([x,y,i],j)=>{const s=.55+.6*(y-vy-200)/(py+150-vy-200),plugged=rank[j]/nP<k,c=FC[i%3],top=x+(hf(i)-.5)*260;
+    const fy=plugged?y:y-90*s-60*hf(i+2)+8*Math.sin(t*40+i),fx=plugged?x:x+(hf(i+5)-.5)*40;
+    X.strokeStyle='rgba(0,0,0,.35)';X.lineWidth=5*s;X.beginPath();X.moveTo(top,vy-10);X.bezierCurveTo(top+50*Math.sin(i),vy+200,fx+40*Math.cos(i),fy-200*s,fx,fy-16*s);X.stroke();
+    X.strokeStyle=c;X.lineWidth=3.4*s;X.stroke();X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=1*s;X.stroke();
+    ferrule(fx,fy,s);if(plugged&&rank[j]/nP>k-.04){X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.ellipse(x,y,14,6,0,0,7);X.stroke()}});
+   // the blue cartridge ring in the foreground
+   {const rg=X.createLinearGradient(0,py+120,0,py+330);rg.addColorStop(0,'#3d74f0');rg.addColorStop(.35,'#1d47c4');rg.addColorStop(1,'#0b2575');X.fillStyle=rg;
+    X.beginPath();X.ellipse(px,py+12,300*sx+40,300*sy+20,0,0,Math.PI);X.lineTo(px-300*sx-40,vy+vh+10);X.lineTo(px+300*sx+40,vy+vh+10);X.closePath();X.fill();
+    X.fillStyle='#0c1019';X.beginPath();X.ellipse(px,py,300*sx+6,300*sy+4,0,0,Math.PI);X.lineTo(px-300*sx-6,py-2);X.closePath();X.globalAlpha=B*.0;X.fill();X.globalAlpha=B;
+    X.strokeStyle='rgba(255,255,255,.45)';X.lineWidth=3;X.beginPath();X.ellipse(px,py+12,300*sx+40,300*sy+20,0,.35,Math.PI-.35);X.stroke();
+    X.strokeStyle='rgba(255,255,255,.15)';X.lineWidth=10;X.beginPath();X.ellipse(px,py+60,300*sx+40,300*sy+20,0,.6,Math.PI-.6);X.stroke()}
+   const vg=X.createRadialGradient(px,vy+vh/2,200,px,vy+vh/2,720);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=vg;X.fillRect(vx,vy,vw,vh);
+   X.restore();X.strokeStyle='#3a4256';X.lineWidth=1;X.strokeRect(vx,vy,vw,vh);
    txt(`plugged: ${Math.round(k*300)} / 300`,1080,300,{s:40,w:600,c:'#ffd166'});
    const T=[[.33,'Plugged by hand','the day before observing'],[.42,'Each fiber into a hole of its zone','300 fibers for APOGEE-South'],[.52,'Then the plate is ready','one plate, one field, one night']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=B*v;txt(a,1080,400+i*120,{s:28,w:600,c:'#e8eaf0'});txt(b,1080,434+i*120,{s:21,c:'#9aa1b2'})});X.globalAlpha=1}
-  if(Cc>0){X.globalAlpha=Cc;const sw=cl((t-.8)/.12),dy=Math.sin(sw*Math.PI)*560,ox=380,oy=150;
-   X.fillStyle='#b9cdd8';X.beginPath();X.moveTo(ox-260,0);X.lineTo(ox+260,0);X.lineTo(ox+200,oy);X.lineTo(ox-200,oy);X.closePath();X.fill();txt('telescope (Cassegrain side)',ox,60,{s:20,a:'center',c:'#3a4256'});
-   X.save();X.translate(0,dy);const by=oy+10;
-   X.fillStyle='#16181c';X.fillRect(ox-150,by,300,46);X.fillStyle='#e8eaf0';X.fillRect(ox+70,by+10,40,26);txt(sw>.5?'27':'26',ox+90,by+31,{s:18,w:600,a:'center',c:'#16181c'});
-   X.fillStyle='#1f4fb8';X.beginPath();X.ellipse(ox,by+70,250,34,0,0,7);X.fill();X.fillStyle='#163a8a';X.beginPath();X.ellipse(ox,by+70,215,24,0,0,7);X.fill();
-   const cols=['#e8452f','#3b7dd8','#16181c'];for(let i=0;i<90;i++){const a=i/90*Math.PI*2,x0=ox+215*Math.cos(a),y0=by+70+24*Math.sin(a),x1=ox-170+((i*41)%340),y1=by+258;X.strokeStyle=cols[i%3];X.lineWidth=2.2;X.globalAlpha=Cc*(Math.sin(a)>0?1:.55);X.beginPath();X.moveTo(x0,y0);X.bezierCurveTo(x0*.9+ox*.1,by+170,x1+25*Math.sin(i),by+200,x1,y1);X.stroke()}X.globalAlpha=Cc;
-   X.fillStyle='#16181c';X.fillRect(ox-190,by+255,380,52);X.strokeStyle='#3a4256';X.lineWidth=2;for(let k=0;k<6;k++)X.strokeRect(ox-180+k*62,by+262,54,38);
-   X.fillStyle='#16181c';X.fillRect(ox-170,by+80,10,180);X.fillRect(ox+160,by+80,10,180);
-   const pg=X.createLinearGradient(ox-240,0,ox+240,0);pg.addColorStop(0,'#5d7fc9');pg.addColorStop(.5,'#c9d3e6');pg.addColorStop(1,'#5d7fc9');X.fillStyle=pg;X.beginPath();X.ellipse(ox,by+325,240,26,0,0,7);X.fill();{const gx=ox+250,gy=by+420;X.strokeStyle='#e8a33a';X.lineWidth=9;X.beginPath();X.moveTo(ox+60,by+300);X.bezierCurveTo(ox+120,by+330,gx-40,gy,gx,gy+14);X.stroke();X.fillStyle='#16181c';X.fillRect(gx,gy,120,30);X.strokeStyle='#5c6470';X.lineWidth=1.5;X.strokeRect(gx,gy,120,30);for(let k=0;k<10;k++){X.fillStyle='#e8e8e8';X.fillRect(gx+6+k*11.3,gy+9,8,12)}
- X.strokeStyle='#e8a33a';X.lineWidth=11;X.beginPath();X.moveTo(gx+120,gy+15);X.bezierCurveTo(gx+180,gy+15,gx+200,gy+60,gx+210,gy+120);X.stroke();
- txt('gang connector',gx,gy-14,{s:20,c:'#ffd166'});txt('to the APOGEE spectrograph',gx+225,gy+75,{s:16,c:'#9aa1b2'})}
-   txt('plate',ox+250,by+330,{s:20,c:'#c9cfdc'});txt('fibers',ox+260,by+180,{s:20,c:'#c9cfdc'});txt('blue cartridge ("wok")',ox+265,by+75,{s:20,c:'#c9cfdc'});
+  if(Cc>0){X.globalAlpha=Cc;const sw=cl((t-.8)/.12),dy=Math.sin(sw*Math.PI)*620,ox=400,oy=150;
+   // underside of the telescope: mirror cell and instrument rotator
+   {const g=X.createLinearGradient(0,0,0,oy);g.addColorStop(0,'#1a2030');g.addColorStop(1,'#2c3446');X.fillStyle=g;X.beginPath();X.moveTo(ox-330,0);X.lineTo(ox+330,0);X.lineTo(ox+300,oy-20);X.lineTo(ox-300,oy-20);X.closePath();X.fill();
+    X.fillStyle='#3a4458';X.fillRect(ox-300,oy-24,600,8);const rg=X.createLinearGradient(ox-240,0,ox+240,0);rg.addColorStop(0,'#2a3040');rg.addColorStop(.5,'#59647a');rg.addColorStop(1,'#2a3040');X.fillStyle=rg;X.fillRect(ox-240,oy-16,480,26);
+    for(let k=0;k<12;k++){X.fillStyle='#1a1f2a';X.beginPath();X.arc(ox-225+k*41,oy-3,3,0,7);X.fill()}
+    txt('du Pont telescope · Cassegrain focus',ox,48,{s:18,a:'center',c:'#8e97aa'})}
+   X.save();X.translate(0,dy);const ry=oy+52,rx=250,re=40,pyl=ry+300;
+   // back posts
+   X.fillStyle='#262a31';[-120,120].forEach(d=>X.fillRect(ox+d-4,ry,8,pyl-ry));
+   // ring top face and interior
+   const rT=X.createLinearGradient(0,ry-re,0,ry+re);rT.addColorStop(0,'#5d8cff');rT.addColorStop(1,'#2a58d8');X.fillStyle=rT;X.beginPath();X.ellipse(ox,ry,rx,re,0,0,7);X.fill();
+   X.fillStyle='#090c14';X.beginPath();X.ellipse(ox,ry+2,rx-36,re-8,0,0,7);X.fill();
+   // fibers: back half first, then front half
+   const fib=(front)=>{for(let i=0;i<110;i++){const a=i/110*Math.PI*2+.03,sa=Math.sin(a);if((sa>0)!=front)continue;const x0=ox+(rx-38)*Math.cos(a),y0=ry+2+(re-9)*sa,ex=ox+(hf(i*3.1)-.5)*400,ey=pyl-6+(hf(i*5.7)-.5)*22,sh=(i%2?1:-1)*(30+30*hf(i));
+     X.beginPath();X.moveTo(x0,y0);X.bezierCurveTo(x0+sh,y0+110,ex-sh,ey-150,ex,ey);X.strokeStyle='rgba(0,0,0,.4)';X.lineWidth=4;X.stroke();X.strokeStyle=FC[i%3];X.globalAlpha=Cc*(front?1:.6);X.lineWidth=2.6;X.stroke();X.strokeStyle='rgba(255,255,255,.22)';X.lineWidth=.8;X.stroke();X.globalAlpha=Cc}};
+   fib(false);
+   // black frame with the slit/connector windows
+   fib(true);
+   {const fg=X.createLinearGradient(0,ry+186,0,ry+262);fg.addColorStop(0,'#2a2e35');fg.addColorStop(1,'#101215');X.fillStyle=fg;X.fillRect(ox-205,ry+186,410,14);X.fillRect(ox-205,ry+244,410,16);for(let k=0;k<=6;k++)X.fillRect(ox-205+k*66,ry+186,10,74);
+    for(let k=0;k<6;k++){X.fillStyle='#e6e8ec';X.fillRect(ox-188+k*66,ry+248,16,8);X.fillStyle='#8a919c';X.fillRect(ox-168+k*66,ry+248,10,8)}}
+   // ring side band (front) drawn over the fiber roots
+   {const sg=X.createLinearGradient(0,ry,0,ry+re+34);sg.addColorStop(0,'#3a6df0');sg.addColorStop(.5,'#1a44c0');sg.addColorStop(1,'#0c2676');X.fillStyle=sg;X.beginPath();X.ellipse(ox,ry,rx,re,0,0,Math.PI);X.lineTo(ox-rx,ry+30);X.ellipse(ox,ry+30,rx,re,0,Math.PI,0,true);X.closePath();X.fill();
+    X.strokeStyle='rgba(255,255,255,.5)';X.lineWidth=2;X.beginPath();X.ellipse(ox,ry,rx,re,0,.25,Math.PI-.25);X.stroke();X.strokeStyle='rgba(255,255,255,.18)';X.lineWidth=6;X.beginPath();X.ellipse(ox,ry+16,rx,re,0,.5,Math.PI-.9);X.stroke()}
+   // plate number card at the back of the ring
+   X.fillStyle='#14161a';X.fillRect(ox+80,ry-re-38,80,34);X.fillStyle='#f2f3f5';X.fillRect(ox+96,ry-re-32,48,22);txt(sw>.5?'27':'26',ox+120,ry-re-15,{s:17,w:700,a:'center',c:'#14161a'});
+   // front posts
+   [-178,178].forEach(d=>{const g=X.createLinearGradient(ox+d-6,0,ox+d+6,0);g.addColorStop(0,'#16181c');g.addColorStop(.5,'#4a505a');g.addColorStop(1,'#16181c');X.fillStyle=g;X.fillRect(ox+d-6,ry+60,12,pyl-ry-60)});
+   // plug plate, bent to the focal surface (center sags), seen from slightly above
+   {const prx=240,pry=30,bow=26;const ug=X.createLinearGradient(ox-prx,0,ox+prx,0);ug.addColorStop(0,'#2a3f86');ug.addColorStop(.3,'#7d93c9');ug.addColorStop(.5,'#c8d2e6');ug.addColorStop(.7,'#7d93c9');ug.addColorStop(1,'#2a3f86');
+    X.fillStyle=ug;X.beginPath();X.ellipse(ox,pyl,prx,pry,0,0,Math.PI);X.quadraticCurveTo(ox,pyl+pry+bow*2+14,ox+prx,pyl);X.closePath();X.fill();
+    const tg=X.createRadialGradient(ox-60,pyl-12,10,ox,pyl,prx);tg.addColorStop(0,'#eef1f6');tg.addColorStop(1,'#aab2bf');X.fillStyle=tg;X.beginPath();X.ellipse(ox,pyl,prx,pry,0,0,7);X.fill();X.strokeStyle='#7b8494';X.lineWidth=1.5;X.stroke();
+    for(let i=0;i<110;i++){const ex=ox+(hf(i*3.1)-.5)*400,ey=pyl-6+(hf(i*5.7)-.5)*22;if(Math.sin(i/110*Math.PI*2+.03)>0)continue;X.fillStyle='#c3c8d0';X.fillRect(ex-1.5,ey-7,3,7)}
+    for(let i=0;i<110;i++){const ex=ox+(hf(i*3.1)-.5)*400,ey=pyl-6+(hf(i*5.7)-.5)*22;if(Math.sin(i/110*Math.PI*2+.03)<=0)continue;X.fillStyle='#dfe3e9';X.fillRect(ex-1.5,ey-7,3,7)}}
+   // gang connector on the side of the cartridge, cable to APOGEE
+   {const gx=ox+212,gy=ry+176;X.strokeStyle='#15171b';X.lineWidth=14;X.beginPath();X.moveTo(gx+70,gy+48);X.bezierCurveTo(gx+110,gy+120,gx+150,gy+200,gx+170,H-dy+40);X.stroke();X.strokeStyle='#3a3f48';X.lineWidth=2;X.stroke();
+    const cg=X.createLinearGradient(0,gy,0,gy+50);cg.addColorStop(0,'#3b414b');cg.addColorStop(1,'#15181d');X.fillStyle=cg;X.fillRect(gx,gy,90,50);X.strokeStyle='#5c6470';X.lineWidth=1.2;X.strokeRect(gx,gy,90,50);
+    for(let k=0;k<10;k++){X.fillStyle='#e9eaec';X.fillRect(gx+6+(k%5)*16.5,gy+9+Math.floor(k/5)*19,11,13)}
+    X.fillStyle='#14161a';X.fillRect(ox+178,gy+16,34,14)}
+   // labels with leader lines
+   const lab=(x0,y0,x1,y1,s1,s2)=>{X.strokeStyle='rgba(201,207,220,.55)';X.lineWidth=1;X.beginPath();X.moveTo(x0,y0);X.lineTo(x1-8,y1);X.stroke();X.fillStyle='#c9cfdc';X.beginPath();X.arc(x0,y0,3,0,7);X.fill();txt(s1,x1,y1+6,{s:19,w:600,c:'#e8eaf0'});if(s2)txt(s2,x1,y1+28,{s:15,c:'#9aa1b2'})};
+   lab(ox+rx-10,ry+18,ox+320,ry-30,'cartridge ring','the blue “wok”');lab(ox-60,ry+130,ox+320,ry+90,'300 fibers','one per target');lab(ox+302,ry+200,ox+330,ry+190,'gang connector','10 MTP plugs → APOGEE');lab(ox+150,pyl+18,ox+320,pyl+40,'plug plate','bent to the focal surface');
    X.restore();
    const T=[[.64,'The plate travels in a cartridge','a blue “wok” that hangs under the telescope with all its fibers'],[.76,'Changing field: swap the whole cartridge','15 to 20 minutes each time'],[.86,'Only 6 to 8 plates per night','and the next nights need new plates, plugged by hand']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=Cc*v;txt(a,900,300+i*140,{s:30,w:600,c:'#e8eaf0'});txt(b,900,336+i*140,{s:21,c:'#9aa1b2'})});
@@ -1137,7 +1188,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v74 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v75 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1225,7 +1276,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v74','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v75','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

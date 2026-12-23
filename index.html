@@ -1058,18 +1058,23 @@ const SC=[
     X.fillStyle=ug;X.beginPath();X.ellipse(ox,pyl,prx,pry,0,0,Math.PI);X.quadraticCurveTo(ox,pyl+pry+bow*2+14,ox+prx,pyl);X.closePath();X.fill();
     const tg=X.createRadialGradient(ox-60,pyl-12,10,ox,pyl,prx);tg.addColorStop(0,'#5b7bd0');tg.addColorStop(1,'#1d3170');X.fillStyle=tg;X.beginPath();X.ellipse(ox,pyl,prx,pry,0,0,7);X.fill();X.strokeStyle='#7b8494';X.lineWidth=1.5;X.stroke();
     }
-   // gang connector on the side of the cartridge, cable to APOGEE
-   {const gx=ox+212,gy=ry+176;X.strokeStyle='#15171b';X.lineWidth=14;X.beginPath();X.moveTo(gx+70,gy+48);X.bezierCurveTo(gx+110,gy+120,gx+130,gy+200,gx+90,pyl+110);X.stroke();X.strokeStyle='#3a3f48';X.lineWidth=2;X.stroke();
-    const cg=X.createLinearGradient(0,gy,0,gy+50);cg.addColorStop(0,'#3b414b');cg.addColorStop(1,'#15181d');X.fillStyle=cg;X.fillRect(gx,gy,90,50);X.strokeStyle='#5c6470';X.lineWidth=1.2;X.strokeRect(gx,gy,90,50);
-    for(let k=0;k<10;k++){X.fillStyle='#e9eaec';X.fillRect(gx+6+(k%5)*16.5,gy+9+Math.floor(k/5)*19,11,13)}
-    X.fillStyle='#14161a';X.fillRect(ox+178,gy+16,34,14)}
+   // gang connector socket, on the underside of the cartridge (Wilson+2019, PASP 131, 055001)
+   {const sy=pyl+54;X.fillStyle='#0d0f13';X.fillRect(ox-44,sy,88,14);X.strokeStyle='#4a505a';X.lineWidth=1;X.strokeRect(ox-44,sy,88,14)}
    X.restore();X.restore();
+   // gang connector pin: stays with the fiber cable to APOGEE; unplugged before the swap
+   {const ry=oy+52,pyl=ry+300,k=cl(Math.sin(sw*Math.PI)*3),gx=ox+300*k,gy=pyl+68+30*k;
+    X.strokeStyle='#15171b';X.lineWidth=16;X.beginPath();X.moveTo(gx,gy+50);X.bezierCurveTo(gx,gy+170,ox+60+340*k,H-80,ox+90+330*k,H+20);X.stroke();X.strokeStyle='#3a3f48';X.lineWidth=2;X.stroke();
+    const pg=X.createLinearGradient(gx-36,0,gx+36,0);pg.addColorStop(0,'#2a2e35');pg.addColorStop(.5,'#6b727d');pg.addColorStop(1,'#2a2e35');X.fillStyle=pg;X.fillRect(gx-36,gy,72,40);X.fillStyle='#22262c';X.fillRect(gx-20,gy+40,40,12);
+    X.strokeStyle='#8a919c';X.lineWidth=1;X.strokeRect(gx-36,gy,72,40);
+    if(k>.5)for(let m=0;m<5;m++){X.fillStyle='#e9eaec';X.fillRect(gx-31+m*13,gy-6,9,5)}
+    if(sw==0||sw==1){X.globalAlpha=Cc;X.strokeStyle='rgba(201,207,220,.55)';X.lineWidth=1;X.beginPath();X.moveTo(gx+36,gy+20);X.lineTo(ox+320,pyl+110);X.stroke();X.fillStyle='#c9cfdc';X.beginPath();X.arc(gx+36,gy+20,3,0,7);X.fill();
+     txt('gang connector',ox+330,pyl+116,{s:19,w:600,c:'#e8eaf0'});txt('10 MTP plugs, pushed in from below',ox+330,pyl+137,{s:15,c:'#9aa1b2'});txt('≈ 44 m of fiber to APOGEE',ox+330,pyl+156,{s:15,c:'#9aa1b2'})}}
    {const lab=(x0,y0,x1,y1,s1,s2)=>{X.strokeStyle='rgba(201,207,220,.55)';X.lineWidth=1;X.beginPath();X.moveTo(x0,y0);X.lineTo(x1-10,y1-6);X.stroke();X.fillStyle='#c9cfdc';X.beginPath();X.arc(x0,y0,3,0,7);X.fill();txt(s1,x1,y1,{s:19,w:600,c:'#e8eaf0'});if(s2)txt(s2,x1,y1+21,{s:15,c:'#9aa1b2'})};
     const ry=oy+52,pyl=ry+300;X.globalAlpha=Cc;txt('du Pont telescope · Cassegrain focus',ox,48,{s:18,a:'center',c:'#8e97aa'});
-    if(sw==0||sw==1){lab(ox+150,ry-4,ox+330,ry-60,'plug plate','inside the ring, facing the sky');lab(ox+rx-4,ry+22,ox+330,ry+10,'cartridge ring','the blue “wok”');lab(ox+40,ry+130,ox+330,ry+100,'300 fibers','one per target');lab(ox+302,ry+200,ox+330,ry+175,'gang connector','10 MTP plugs, to APOGEE');lab(ox+200,pyl+22,ox+330,pyl+40,'bottom cover','closes the cartridge')}}
+    if(sw==0||sw==1){lab(ox+150,ry-4,ox+330,ry-60,'plug plate','inside the ring, facing the sky');lab(ox+rx-4,ry+22,ox+330,ry+10,'cartridge ring','the blue “wok”');lab(ox+40,ry+130,ox+330,ry+100,'300 fibers','one per target');lab(ox+200,pyl+22,ox+330,pyl+40,'bottom cover','closes the cartridge')}}
    const T=[[.64,'The plate travels in a cartridge','a blue “wok” that hangs under the telescope with all its fibers'],[.76,'Changing field: swap the whole cartridge','15 to 20 minutes each time'],[.86,'Only 6 to 8 plates per night','and the next nights need new plates, plugged by hand']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=Cc*v;txt(a,900,300+i*140,{s:30,w:600,c:'#e8eaf0'});txt(b,900,336+i*140,{s:21,c:'#9aa1b2'})});
-   if(sw>0&&sw<1){X.globalAlpha=Cc;txt(`swap in progress: ${Math.round(sw*18)} min`,900,H-60,{s:28,w:600,c:'#ffd166'})}X.globalAlpha=1}
+   if(sw>0&&sw<1){X.globalAlpha=Cc;txt(sw<.12||sw>.88?'gang connector unplugged':`swap in progress: ${Math.round(sw*18)} min`,900,H-60,{s:28,w:600,c:'#ffd166'})}X.globalAlpha=1}
   banner([[0,'One plate per field'],[.1,'A hole for every target'],[.18,'Zones for each fiber bundle'],[.33,'Plugging the fibers by hand'],[.64,'The cartridge under the telescope'],[.76,'Swapping plates: 15–20 minutes'],[.86,'6 to 8 plates per night']],t);
  },
  function noche(t){
@@ -1204,7 +1209,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v82 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v83 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1292,7 +1297,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v82','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v83','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

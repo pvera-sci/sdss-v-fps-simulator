@@ -54,6 +54,7 @@ function make() {
 
   // telescope frame: u = optical axis (points at the source), ex and ez across it
   const u = V(Math.sin(TILT), Math.cos(TILT), 0), ex = V(Math.cos(TILT), -Math.sin(TILT), 0), ez = V(0, 0, 1), PIV = V(0, 6, 0);
+  const LMCP = V(0, 0, 0);
   const tube = new THREE.Group(); tube.position.copy(PIV); tube.rotation.z = -TILT; S.add(tube);
   const TL = (x, y, z) => V(x, y, z).applyAxisAngle(ez, -TILT).add(PIV); // tube coordinates to world
 
@@ -163,7 +164,7 @@ function make() {
   const CK = kind => { const sg = (kind == 'star' ? apo : boss).g, sc = kind == 'star' ? 3 : 1, cen = W(sg, V(.03, -.07, 0)), side = kind == 'star' ? V(.15, .25, -1).normalize() : V(.1, .2, 1).normalize();
     return [
       {t: 0, d: B(.5, -.75, .45), r: 52000, p: SRC, w: 1}, {t: 3, d: B(.6, -.6, .5), r: 40000, p: SRC, w: 1}, {t: 6, d: B(.35, -1, .2), r: 9000, p: SRC, w: .5},
-      {t: 9, d: B(1, -.1, .3), r: 2600, p: SRC, w: 0}, {t: 12, d: B(.3, 1, .15), r: 2200}, {t: 17, d: B(.22, 1, .12), r: 3000}, {t: 20.5, d: B(.25, 1, .15), r: 900},
+      ...(kind == 'star' ? [{t: 7.5, d: B(.5, -1, .3), r: 90000, p: LMCP, w: .85}, {t: 10, d: B(1, -.2, .3), r: 9000, p: SRC, w: 0}] : [{t: 9, d: B(1, -.1, .3), r: 2600, p: SRC, w: 0}]), {t: 12, d: B(.3, 1, .15), r: 2200}, {t: 17, d: B(.22, 1, .12), r: 3000}, {t: 20.5, d: B(.25, 1, .15), r: 900},
       {t: 23.5, d: B(.35, 1, .3), r: 260}, {t: 26, d: B(.5, 1, .5), r: 70, p: mid, w: .4}, {t: 28.5, d: B(.9, .8, .7), r: 30, p: mid, w: .6}, {t: 31, d: B(1, .45, .45), r: 9.5, p: mid, w: 1},
       {t: 34, d: B(1, .1, .6), r: 10.2, p: mid, w: 1}, {t: 37, d: B(1, .0, .3), r: 9, p: mid, w: 1}, {t: 39.5, d: B(1, .5, .5), r: 2.4, p: fpc, w: .5},
       {t: 41.5, d: B(.5, .75, .6), r: .5}, {t: 43.5, d: B(.5, .5, .7), r: .16}, {t: 45.5, d: B(.6, .1, .8), r: .6},
@@ -187,7 +188,7 @@ function make() {
   { const gm = [['rgba(255,244,214,1)', 'rgba(255,196,120,.35)'], ['rgba(220,232,255,1)', 'rgba(120,160,255,.3)'], ['rgba(255,226,200,1)', 'rgba(255,140,90,.3)']].map(c => new THREE.SpriteMaterial({map: glowTex(c[0], c[1]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true}));
     for (let i = 0; i < 110; i++) { const m = gm[i % 3].clone(); m.rotation = r2() * 3; const s = new THREE.Sprite(m), k = 1200 + r2() * 3800; s.scale.set(k, k * (.25 + r2() * .5), 1); s.position.copy(A).addScaledVector(u, 1.2e5 + r2() * 4.5e5).add(lat(2500, 42000)); gals.add(s); } }
   const mw = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({size: 800, map: glow, sizeAttenuation: true, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
-  { const p = [], c = []; for (let i = 0; i < 2600; i++) { const q = A.clone().addScaledVector(u, 1.0e5 + r2() * 4.8e5).add(lat(700, 30000)); p.push(q.x, q.y, q.z); const w = r2(); c.push(1, .75 + w * .25, .5 + w * .5); } mw.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); mw.geometry.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); mw.frustumCulled = false; S.add(mw); }
+  { const p = [], c = []; for (let i = 0; i < 2600; i++) { const q = A.clone().addScaledVector(u, 1.0e5 + r2() * 1.9e5).add(lat(700, 30000)); p.push(q.x, q.y, q.z); const w = r2(); c.push(1, .75 + w * .25, .5 + w * .5); } mw.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); mw.geometry.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); mw.frustumCulled = false; S.add(mw); }
   // quasar: bright disk of gas around a black hole, two jets (drawing)
   const qso = new THREE.Group(); qso.position.copy(SRC); S.add(qso);
   { const d = new THREE.Mesh(new THREE.CircleGeometry(17000, 64), new THREE.MeshBasicMaterial({map: diskTex(), transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false})); const nrm = B(.35, -.25, .9); d.quaternion.setFromUnitVectors(V(0, 0, 1), nrm); qso.add(d);
@@ -198,7 +199,15 @@ function make() {
   { const b = new THREE.Mesh(new THREE.SphereGeometry(9000, 64, 40), new THREE.MeshBasicMaterial({map: starTex()})); b.rotation.z = Math.PI / 2 - TILT; star.add(b); star.userData.b = b;
     const g = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex('rgba(255,170,90,1)', 'rgba(255,90,30,.4)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true})); g.scale.setScalar(46000); star.add(g); }
 
-  const LAB = {m1: TL(-1.25, .1, 0), m2: TL(-.42, 3.9, 0), corr: TL(-.33, -.58, 0), fp: TL(-.34, PY, 0), dome: V(0, 15.2, 0), lco: V(0, 40, 0), src: SRC, spec: null, fiber: null};
+  // the Large Magellanic Cloud around the red giant: an irregular galaxy with a bar (drawing)
+  const lmc = new THREE.Group(); LMCP.copy(star.position).add(B(.5, .3, -.4).multiplyScalar(26000)); lmc.position.copy(LMCP); S.add(lmc);
+  { const p = [], c = [], gs = () => (r2() + r2() + r2() + r2() - 2) / 2, a1 = B(1, .25, .3), a2 = B(-.3, .2, 1), a3 = B(.1, 1, -.2);
+    for (let i = 0; i < 3200; i++) { const bar = i < 1100, x = gs() * (bar ? 62000 : 95000), y = gs() * (bar ? 13000 : 80000), z = gs() * 12000, q = V(0, 0, 0).addScaledVector(a1, x).addScaledVector(a2, y).addScaledVector(a3, z); p.push(q.x, q.y, q.z); const w = r2(), k = .5 + r2() * .5; c.push(k * (bar ? 1 : .75 + w * .25), k * (bar ? .86 : .8), k * (bar ? .7 : 1)); }
+    for (let i = 0; i < 26; i++) { const q = V(0, 0, 0).addScaledVector(a1, gs() * 90000).addScaledVector(a2, gs() * 70000); for (let j = 0; j < 14; j++) { p.push(q.x + gs() * 5000, q.y + gs() * 5000, q.z + gs() * 5000); c.push(1, .45, .6); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({size: 2600, map: glow, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false})); pts.frustumCulled = false; lmc.add(pts);
+    const hz = new THREE.Sprite(new THREE.SpriteMaterial({map: glowTex('rgba(200,210,255,.5)', 'rgba(120,140,220,.16)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true})); hz.scale.setScalar(260000); lmc.add(hz); }
+  const LAB = {m1: TL(-1.25, .1, 0), m2: TL(-.42, 3.9, 0), corr: TL(-.33, -.58, 0), fp: TL(-.34, PY, 0), dome: V(0, 15.2, 0), lco: V(0, 40, 0), src: SRC, lmc: lmc.position, spec: null, fiber: null};
   const tmp = V(0, 0, 0), tmp2 = V(0, 0, 0), cT = new THREE.Color(), prj = p => { tmp.copy(p).project(cam); return [(tmp.x + 1) / 2 * VW, (1 - tmp.y) / 2 * VH, tmp.z < 1 && tmp.z > -1]; };
   const win = (t, a, b, f = 1) => Math.max(0, Math.min(1, (t - a) / f, (b - t) / f));
 
@@ -212,7 +221,7 @@ function make() {
     cam.near = Math.max(.01, r * .04); cam.far = 6e6; cam.updateProjectionMatrix(); cam.lookAt(tg);
     sky.position.copy(cam.position);
     // who is on stage
-    qso.visible = q && t < 24; star.visible = !q && t < 24; gals.visible = q && t < 24; mw.visible = !q && t < 24;
+    qso.visible = q && t < 24; star.visible = !q && t < 24; gals.visible = q && t < 24; mw.visible = !q && t < 24; lmc.visible = !q && t < 22; star.scale.setScalar(1 - .7 * sm(win(t, 5.5, 99, 2)));
     if (q) qso.userData.g.material.opacity = .8 + .2 * Math.sin(t * 3);
     fbB.visible = q; fbA.visible = !q;
     const es = .04 + .96 * sm(win(t, 10.5, 99, 6.5)); earth.scale.setScalar(es); air.scale.setScalar(es); mount.visible = t >= 17;

@@ -91,10 +91,10 @@ body.im #gfilm,body.im #steps{display:none}body.ph #tryb,body.imo #phb{display:n
 @media(max-width:640px) and (orientation:portrait){#rot{display:block;margin-top:8px}}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
-<script src="js/map.js?v112"></script>
+<script src="js/map.js?v113"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
-<script type="module" src="js/fps3d.js?v112"></script>
-<script type="module" src="js/photon.js?v112"></script>
+<script type="module" src="js/fps3d.js?v113"></script>
+<script type="module" src="js/photon.js?v113"></script>
 </head>
 <body>
 <header>
@@ -139,7 +139,11 @@ body.im #gfilm,body.im #steps{display:none}body.ph #tryb,body.imo #phb{display:n
             <button data-cf="disk">Milky Way disk</button>
             <button data-cf="qso">Quasar field</button>
             <button data-cf="cluster">Star cluster</button>
-            <button data-cf="halo">Sparse halo field</button></div>
+            <button data-cf="halo">Sparse halo field</button>
+            <button data-cf="lmc">Magellanic Cloud</button></div>
+          <div class="row"><span class="dev">Sky</span>
+            <button id="imseq" title="See the sky field first, then watch each chosen object get its robot">From sky to robots ▶</button>
+            <button id="imsky" title="Switch between the sky field and the instrument, to compare">Show the sky</button></div>
           <div class="row"><span class="dev">Robots</span>
             <button id="imfold">Fold all</button>
             <button id="imgo">Configure ▶</button>
@@ -193,7 +197,7 @@ body.im #gfilm,body.im #steps{display:none}body.ph #tryb,body.imo #phb{display:n
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v112';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v113';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -1366,7 +1370,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v112 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v113 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1412,30 +1416,31 @@ function setNar(v){NV.on=!!v;if(!v){NV.lock=false;NV.pend=null}$('narb').textCon
 
 // ---- Interactive mode: pick a sky configuration and move the robots from folded ----
 const IM={on:false,u:0,goal:0,cf:'mixed',pend:null,list:null,wasPlay:false,sh:0};
-const CFG={mixed:['Mixed field','Stars for APOGEE and BOSS, quasars, standards and sky, as in a typical SDSS-V field.'],
+const CFG={lmc:['Large Magellanic Cloud','A simulated field in our neighbor galaxy: its red giants for APOGEE, hot stars and background quasars for BOSS, Milky Way stars in front.'],mixed:['Mixed field','Stars for APOGEE and BOSS, quasars, standards and sky, as in a typical SDSS-V field.'],
  disk:['Milky Way disk','Crowded with stars: almost every robot with an APOGEE fiber gets a red giant or another star.'],
  qso:['Quasar field','Far from the Galactic plane: most fibers go to quasars and X-ray sources for BOSS.'],
  cluster:['Star cluster','Targets packed in one spot: only robots close enough can reach them; the rest look at blank sky.'],
  halo:['Sparse halo field','Few targets: many robots have nothing to observe and stay folded.']};
 const GC={};function genConf(kind){return GC[kind]||(GC[kind]=genConf0(kind))}
 {let i=0;const K=Object.keys(CFG),w=()=>{if(i<K.length){genConf(K[i++]);setTimeout(w,400)}};setTimeout(w,2500)}
-function genConf0(kind){let sd=({mixed:11,disk:23,qso:37,cluster:51,halo:67})[kind];const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+function genConf0(kind){let sd=({mixed:11,disk:23,qso:37,cluster:51,halo:67,lmc:83})[kind];const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  const cc=[95,-70];
  const R0=rob.map((p,i)=>{const q={x:p.x,y:p.y,ap:p.ap,del:r(),ex:0,ey:0};let ty,rr=lerp(9,21.5,Math.sqrt(r())),th=r()*Math.PI*2;const u=r();
   if(kind=='mixed')ty=u<.06?'none':u<.16?'sky':u<.22?'std':u<.3?'qso':(p.ap&&r()<.6?'apogee':'boss');
   else if(kind=='disk')ty=u<.03?'none':u<.1?'sky':u<.16?'std':(p.ap?'apogee':'boss');
   else if(kind=='qso')ty=u<.05?'none':u<.15?'sky':u<.2?'std':u<.82?'qso':(p.ap?'apogee':'boss');
+  else if(kind=='lmc')ty=u<.04?'none':u<.13?'sky':u<.19?'std':u<.27?'qso':(p.ap&&r()<.8?'apogee':'boss');
   else if(kind=='halo')ty=u<.45?'none':u<.6?'sky':u<.66?'std':u<.8?'qso':(p.ap&&r()<.7?'apogee':'boss');
   else{const d=Math.hypot(p.x-cc[0],p.y-cc[1]);if(d<75){ty=p.ap?'apogee':'boss';const ang0=Math.atan2(cc[1]-p.y,cc[0]-p.x);th=ang0+(r()-.5)*1.4;rr=Math.min(21.5,Math.max(9,d+(r()-.5)*10))}else ty=u<.35?'none':u<.85?'sky':'std'}
   q.ty=ty;q.tx=p.x+rr*Math.cos(th);q.ty2=p.y+rr*Math.sin(th);const cb=(rr*rr-L1*L1-L2*L2)/(2*L1*L2),b=Math.acos(cl(cb,-1,1));
   q.a1=((th-Math.atan2(L2*Math.sin(b),L1+L2*Math.cos(b)))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);q.b1=b;return q});return schedule(fixFinal(R0,sd||1),(p,t)=>ease(cl((t*1.25-p.del*.45)/.55)))}
-function imSet(kind){document.querySelectorAll('#tryp [data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf==kind));
+function imSet(kind){if(IM.seq){IM.seq=null;skyUI()}document.querySelectorAll('#tryp [data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf==kind));
  if(IM.u>0.001){IM.pend=kind;IM.goal=0}else{IM.cf=kind;IM.list=genConf(kind);IM.goal=1}}
 const NARROW=matchMedia('(max-width:700px)');// ---------- Follow a photon: one continuous 3D flight (scene in js/photon.js, captions here) ----------
 const PH={on:false,kind:'quasar',t:0,play:true,T:68,Z:1.49};
 // Light-travel time for z = 1.49 in a flat ΛCDM universe with H0 = 67.4 km/s/Mpc and Ωm = 0.315 (Planck 2018): 9.5 billion years.
-const PHC={quasar:[[0,'A quasar: gas falling into a giant black hole, brighter than its whole galaxy.'],[3.2,'One photon of ultraviolet light sets out.'],[8,'It travels for 9.5 billion years. For the first half, the Sun and the Earth do not exist yet.'],[12.5,'The expanding Universe stretches its wavelength 2.49 times, from ultraviolet to red.'],[17.5,'Our Galaxy, the Earth, the Andes of Chile: Las Campanas Observatory.'],[24.5,'The dome of the du Pont telescope is open.'],[30.5,'The photon falls on the 2.5 m primary mirror…'],[34,'…bounces up to the secondary mirror…'],[37,'…and comes back down through the hole in the primary and the corrector lens, to the focal plane.'],[41,'There a robot has placed an optical fiber, 120 µm wide, exactly where the photon lands.'],[45.2,'The blue fiber carries it to the BOSS spectrograph, mounted next to the robots.'],[54,'A grating spreads the light by color. Our photon lands on the detector where its color belongs.'],[60,'With millions of others it draws one line: magnesium, emitted at 279.8 nm and seen at 697 nm. That shift tells us how far the quasar is.']],
- star:[[0,'A red giant in the Large Magellanic Cloud, a small galaxy next to ours.'],[3.2,'It is one of its most luminous stars. One photon of infrared light leaves it.'],[6.5,'It leaves its galaxy behind and crosses about 160,000 light-years of almost empty space.'],[12.5,'Then it enters the Milky Way. Infrared light passes through the dust between the stars: that is why APOGEE observes at 1.51 to 1.70 µm.'],[17.5,'The Earth, the Andes of Chile: Las Campanas. Of the two SDSS observatories, only this one can see the Magellanic Clouds.'],[24.5,'The dome of the du Pont telescope is open.'],[30.5,'The photon falls on the 2.5 m primary mirror…'],[34,'…bounces up to the secondary mirror…'],[37,'…and comes back down through the hole in the primary and the corrector lens, to the focal plane.'],[41,'There a robot has placed an optical fiber, 120 µm wide, exactly where the photon lands.'],[45.2,'The red fiber carries it about 46 m, out of the telescope, to the APOGEE spectrograph on the first floor of the building.'],[54,'A grating spreads the infrared light by wavelength. Our photon lands on the detector where it belongs.'],[60,'With millions of others it draws the spectrum. Each dark line is the fingerprint of a chemical element in the star.']]};
+const PHC={quasar:[[0,'A quasar: a giant black hole swallowing gas, outshining its galaxy.'],[3.2,'One photon of ultraviolet light sets out.'],[8,'It travels 9.5 billion years: half of that before the Sun existed.'],[12.5,'The expanding Universe stretches it 2.49 times, from ultraviolet to red.'],[17.5,'Our Galaxy, the Earth, Chile: Las Campanas Observatory.'],[24.5,'The du Pont dome is open.'],[30.5,'It falls on the 2.5 m primary mirror…'],[34,'…bounces off the secondary…'],[37,'…and passes the corrector lens to the focal plane.'],[41,'A robot has placed a 120 µm fiber exactly there.'],[45.2,'The blue fiber carries it to BOSS, next to the robots.'],[54,'A grating spreads the light by color onto the detector.'],[60,'With millions more it draws a line: magnesium, shifted from 279.8 to 697 nm. That shift gives the quasar\'s distance.']],
+ star:[[0,'A red giant in the Large Magellanic Cloud, our neighbor galaxy.'],[3.2,'Among its brightest stars. One infrared photon leaves it.'],[6.5,'It crosses 160,000 light-years of almost empty space.'],[12.5,'In the Milky Way, infrared light passes through the dust.'],[17.5,'Chile, Las Campanas: the only SDSS site that sees the Magellanic Clouds.'],[24.5,'The du Pont dome is open.'],[30.5,'It falls on the 2.5 m primary mirror…'],[34,'…bounces off the secondary…'],[37,'…and passes the corrector lens to the focal plane.'],[41,'A robot has placed a 120 µm fiber exactly there.'],[45.2,'The red fiber carries it 46 m to APOGEE, on the first floor.'],[54,'A grating spreads the infrared light onto the detector.'],[60,'With millions more it draws the spectrum. Each dark line is the fingerprint of an element.']]};
 // Each caption stays long enough to be read aloud (about 2.4 words per second): where needed, the flight slows down.
 const PHW={};for(const k in PHC){const C=PHC[k],K=[[0,0]];let r=0;C.forEach((c,i)=>{const s1=i<C.length-1?C[i+1][0]:68;r+=Math.max(s1-c[0],c[1].split(' ').length/2.4+.8);K.push([r,s1])});PHW[k]=K}
 function phTs(t){const K=PHW[PH.kind];let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1];return a[1]+(b[1]-a[1])*cl((t-a[0])/(b[0]-a[0]))}
@@ -1691,6 +1696,42 @@ function chScene(dt){bg();const p=CH.p,k=CH.k;if(!p){txt(CH.msg,60,120,{s:24});r
  txt(`Robot ${CH.ix+1} of ${CH.puz.length} · collisions ${CH.hits} · false alarms ${CH.alarms}`,x0,H-76,{s:18,c:'#c9cfdc'});
  txt('As described by the du Pont team.',x0,H-50,{s:16,c:'#6c7385'});txt('4.0 mm: path-planning margin at Las Campanas (jaeger). The path shown is illustrative.',x0,H-24,{s:16,c:'#6c7385'});
  {const t=`Move a robot. ${CH.msg} Closest neighbor: ${CH.d>20?'far':CH.d.toFixed(1)+' mm'}.`;if(IM.stat!==t){IM.stat=t;$('imstat').textContent=t}}}
+// ---- The sky field behind a configuration: the same targets seen on the sky, then with their robots (top view, simulated field)
+IM.sky=0;IM.skyG=0;IM.seq=null;IM.rk=1;IM.bk=1;const SKYBG={};
+function skyBg(cf){if(SKYBG[cf])return SKYBG[cf];const c=document.createElement('canvas');c.width=1060;c.height=H;const x=c.getContext('2d');x.fillStyle='#03050b';x.fillRect(0,0,1060,H);let h=({lmc:83,disk:23,cluster:51,qso:37,halo:67,mixed:11})[cf]*7919;const r=()=>(h=h*16807%2147483647)/2147483647,g=()=>(r()+r()+r()+r()-2)/2;
+ const blob=(px,py,rx,ry,rot,c0)=>{x.save();x.translate(px,py);x.rotate(rot);x.scale(1,ry/rx);const gr=x.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,c0);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(-rx,-rx,2*rx,2*rx);x.restore()};
+ let n=900,pick=()=>[r()*1060,r()*H];
+ if(cf=='lmc'){blob(470,480,560,260,-.35,'rgba(150,165,230,.5)');blob(430,500,330,80,-.35,'rgba(255,226,190,.5)');for(let i=0;i<9;i++)blob(200+r()*700,200+r()*520,26+r()*40,20+r()*30,r()*3,'rgba(255,90,140,.28)');n=2600;pick=()=>r()<.55?[430+g()*520*Math.cos(-.35)-g()*130*Math.sin(-.35),500+g()*520*Math.sin(-.35)+g()*130*Math.cos(-.35)]:[r()*1060,r()*H]}
+ else if(cf=='disk'){blob(530,450,900,230,.5,'rgba(190,170,150,.22)');n=2800;pick=()=>{const u=g()*900,v=g()*190;return[530+u*Math.cos(.5)-v*Math.sin(.5),450+u*Math.sin(.5)+v*Math.cos(.5)]}}
+ else if(cf=='cluster'){n=1400;pick=()=>r()<.5?[525+95*410/330+g()*120,450-70*410/330+g()*120]:[r()*1060,r()*H]}
+ else if(cf=='halo')n=350;
+ for(let i=0;i<n;i++){const [px,py]=pick(),b=.2+.6*r()*r(),w=r();x.fillStyle=`rgba(${w<.25?'255,214,170':w>.8?'190,210,255':'235,238,245'},${b})`;x.beginPath();x.arc(px,py,.5+r()*1.1,0,7);x.fill()}
+ return SKYBG[cf]=c}
+function skySeq(dt){IM.sky+=cl(IM.skyG-IM.sky,-dt/1.2,dt/1.2);const q=IM.seq;if(!q){IM.rk=IM.bk=1;return}q.t+=dt;
+ if(q.s=='fold'){IM.goal=0;IM.pend=null;IM.skyG=1;IM.rk=IM.bk=0;if(IM.u<=0&&IM.sky>=1){q.s='look';q.t=0}}
+ else if(q.s=='look'){IM.rk=cl((q.t-2.2)/1.4);IM.bk=0;if(q.t>4.4){q.s='robots';q.t=0}}
+ else if(q.s=='robots'){IM.rk=1;IM.bk=cl(q.t/1.5);if(q.t>2.3){q.s='go';IM.goal=1}}
+ else if(q.s=='go'){if(IM.u>=1){q.s='hold';q.t=0}}
+ else if(q.s=='hold'){if(q.t>2.6){IM.skyG=0;skyCam();IM.seq=null;skyUI()}}}
+function skyCam(){CAM.to={...VIEWS.top,d:900};CAM.touched=true}
+function skyUI(){$('imsky').textContent=IM.skyG?'Show the robots':'Show the sky';$('imsky').classList.toggle('on',!!IM.skyG);$('imseq').classList.toggle('on',!!IM.seq)}
+$('imsky').onclick=()=>{IM.seq=null;IM.skyG=IM.skyG?0:1;if(!IM.skyG)skyCam();skyUI()};$('imseq').onclick=()=>{IM.seq={s:'fold',t:0};IM.sh=0;skyUI()};
+function skyDraw(L,U){const k=410/330,cx=525,cy=H/2,S=(x,y)=>[cx+x*k,cy+y*k],rk=IM.rk,bk=IM.bk,q=IM.seq;X.save();X.globalAlpha=IM.sky;X.beginPath();X.rect(0,0,1060,H);X.clip();X.drawImage(skyBg(IM.cf),0,0);
+ const dim=.5*bk*IM.u;if(dim>0){X.fillStyle=`rgba(3,5,11,${dim})`;X.fillRect(0,0,1060,H)}
+ if(!L.hero)L.hero=L.filter(p=>p.ty=='apogee').sort((a,b)=>Math.hypot(a.tx-70,a.ty2+60)-Math.hypot(b.tx-70,b.ty2+60))[0];
+ // the objects on the sky
+ for(const p of L){if(p.ty=='none')continue;const [x,y]=S(p.tx,p.ty2);
+  if(p.ty=='sky'){if(rk>0){X.globalAlpha=IM.sky*rk;X.strokeStyle=COL.sky;X.lineWidth=1.2;X.strokeRect(x-4,y-4,8,8);X.globalAlpha=IM.sky}continue}
+  const r=p.ty=='apogee'?3.4:p.ty=='std'?3:p.ty=='qso'?2:2.6;X.fillStyle=SKC[p.ty];X.shadowColor=SKC[p.ty];X.shadowBlur=p.ty=='qso'?3:7;X.beginPath();X.arc(x,y,r,0,7);X.fill();X.shadowBlur=0;
+  if(rk>0){X.globalAlpha=IM.sky*rk;X.strokeStyle=COL[p.ty];X.lineWidth=1.4;X.beginPath();X.arc(x,y,6.5+6*(1-rk),0,7);X.stroke();X.globalAlpha=IM.sky}}
+ // the robots, seen from above: each one carries its fiber to its object
+ if(bk>0){X.lineCap='round';for(const p of L){const u=p.ty=='none'?0:U(p),[a,b]=ang(p,u),A=S(p.x,p.y),E=S(p.x+L1*Math.cos(a),p.y+L1*Math.sin(a)),F=S(...fib(p,a,b)),on=u>=1;
+   X.globalAlpha=IM.sky*bk*(p.ty=='none'?.35:.9);X.strokeStyle='#5b6478';X.lineWidth=3.2;X.beginPath();X.moveTo(...A);X.lineTo(...E);X.stroke();X.strokeStyle=on?COL[p.ty]:'#9aa3b5';X.lineWidth=2.6;X.beginPath();X.moveTo(...E);X.lineTo(...F);X.stroke();
+   if(p.ty!='none'){X.fillStyle=on?COL[p.ty]:'#d5d9e2';X.beginPath();X.arc(F[0],F[1],on?3.6:2.4,0,7);X.fill()}}X.globalAlpha=IM.sky}
+ if(IM.cf=='lmc'&&L.hero&&rk>.5){const [x,y]=S(L.hero.tx,L.hero.ty2);X.globalAlpha=IM.sky*rk;X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.arc(x,y,12,0,7);X.stroke();X.beginPath();X.moveTo(x+10,y-8);X.lineTo(x+52,y-42);X.stroke();txt('the red giant of “Follow a photon”',x+58,y-44,{s:19,c:'#ffd166'});X.globalAlpha=IM.sky}
+ const g=X.createLinearGradient(0,0,0,120);g.addColorStop(0,'rgba(3,5,11,.85)');g.addColorStop(1,'rgba(3,5,11,0)');X.fillStyle=g;X.fillRect(0,0,1060,120);
+ const st=q?({fold:'The sky field',look:q.t<2.2?'The sky field, as the telescope sees it':'The survey chooses its targets: one per robot',robots:'Under each target waits a robot',go:'Each robot carries its fiber to its object',hold:'Configured: the robots repeat the pattern of the sky'})[q.s]:IM.u>=1?'The sky and its robots: every fiber on its object':'The sky field and the folded robots';
+ txt(st,36,52,{s:28,w:600});txt((IM.cf=='lmc'?'Large Magellanic Cloud · ':'')+'simulated field, seen from above · not real positions',36,82,{s:18,c:'#9aa1b2'});X.restore()}
 function imScene(dt){
  if(IM.ch){chScene(dt);return}
  if(CAM.to){const k=Math.min(1,dt*5);let far=0;for(const q of ['az','el','d','tx','ty','tz']){const dv=CAM.to[q]-CAM[q];CAM[q]+=dv*k;far=Math.max(far,Math.abs(dv)/(q=='az'||q=='el'?1:CAM.d))}if(far<.002)CAM.to=null}
@@ -1698,7 +1739,7 @@ function imScene(dt){
  if(IM.pend&&IM.u<=0){IM.cf=IM.pend;IM.pend=null;IM.list=genConf(IM.cf);IM.goal=1}
  bg();const cx=560,cy=H/2,s=410/330,L=IM.list,U=p=>ease(cl((IM.u*1.25-p.del*.45)/.55));
  if(IM.u<1||IM.goal<1)IM.sh=0;if(IM.shq&&IM.u>=1&&IM.goal>=1){IM.shq=0;IM.sh=.001}if(IM.goal<1)IM.shq=0;if(IM.sh>0)IM.sh=Math.min(1,IM.sh+dt/7);
- const SH=im3D(dt,L,U);
+ skySeq(dt);const SH=im3D(dt,L,U);if(IM.sky>.002)skyDraw(L,U);
  const [nm,ds]=CFG[IM.cf],x0=1080;txt('Try it yourself',x0,90,{s:22,c:'#9aa1b2'});txt(nm,x0,135,{s:36,w:600,c:'#e8eaf0'});
  const words=ds.split(' ');let line='',yy=180;X.font='400 20px Literata, Georgia, serif';for(const w of words){if(X.measureText(line+w).width>460){txt(line,x0,yy,{s:20,c:'#c9cfdc'});line='';yy+=28}line+=w+' '}txt(line,x0,yy,{s:20,c:'#c9cfdc'});
  const cnt={};for(const p of L)cnt[p.ty]=(cnt[p.ty]||0)+1;let y=yy+60;
@@ -1738,7 +1779,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(NV.lock&&NV.on&&!IM.on&&!PH.on){X.fillStyle='rgba(5,7,13,.55)';X.fillRect(0,0,W,H);const w=560,x=(W-w)/2,y=H/2-60;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(x,y,w,120);X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(x,y,w,120);txt('▶  Tap to start',W/2,y+58,{s:40,w:600,a:'center',c:'#ffd166'});txt('with narration and music',W/2,y+96,{s:22,a:'center',c:'#c9cfdc'})}
  drawFlash(dt);
  {const crop=$('stage').classList.contains('crop');if(REC.mr){X.globalAlpha=.85;txt('github.com/pvera-sci',(crop?1050:W)-22,34,{s:22,a:'right',c:'#e8eaf0'});X.globalAlpha=1;const t=(performance.now()-REC.t0)/1000|0,l='■ Stop '+(t/60|0)+':'+String(t%60).padStart(2,'0');if(REC.lbl!==l){REC.lbl=l;$('recb').textContent=l}}}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v112','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v113','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

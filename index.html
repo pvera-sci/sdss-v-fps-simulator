@@ -193,7 +193,7 @@ const S=[
  {t:'Before the robots: plug plates',d:48,c:'Until SDSS-V, each field was an aluminum plate with one hole per target, plugged by hand and carried under the telescope in a cartridge.',
   x:'Every field needed its own plate, designed and drilled months ahead and shipped to the observatory. Lines drawn on the plate divide it into zones, one per fiber bundle. The day before observing, a technician plugged every fiber by hand into a hole of its zone. The plate rode at the Cassegrain focus in a cartridge, together with its fibers; changing field meant swapping the whole cartridge, which took 15 to 20 minutes, so only 6 to 8 plates were observed per night at du Pont.',
   f:[['One field','one drilled aluminum plate'],['Fibers per plate (APOGEE-2S)','300'],['Plugging','by hand, the day before'],['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8']],
-  n:'Drawn after photos from the du Pont team (plate 9924 in its crate, fibers plugged into a plate, a cartridge on the telescope). Hole pattern, zones and cartridge proportions are approximate.'},
+  n:'Drawn after photos from the du Pont team (plate 9924 in its crate, plate 12104, fibers plugged into a plate, a cartridge on the telescope). Hole pattern, zones and cartridge proportions are approximate.'},
  {t:'A whole night: then and now',d:45,c:'Plug plates allowed 6 to 8 fields per night at du Pont; the robots allow about 25 to 30.',
   x:'With plug plates every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes. At du Pont, APOGEE-2S plates held 300 fibers and a standard visit took eight 500 s exposures, so only 6 to 8 fields fit in a night. With the robots a field change takes about 5 minutes at du Pont and needs no hardware: about 25 to 30 fields of 15 minutes each, with 500 BOSS and 298 APOGEE fibers every time. The shutter is open for a somewhat smaller fraction of the night; the gain is in how many different fields and targets are observed, and in the freedom to change plans.',
   f:[['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8'],['APOGEE plate','300 fibers; visit 8 × 500 s'],['Plate lead time','months (drill, ship, plug by hand)'],['Field change with robots (du Pont)','≈ 5 min'],['Fields per night (FPS)','≈ 25–30 of 15 min'],['Fibers per field (FPS)','500 BOSS + 298 APOGEE']],
@@ -362,7 +362,11 @@ function dupontTel(x,y,t,a){// after a photo of the du Pont 2.5 m: white dome, y
  X.lineWidth=6;X.beginPath();X.moveTo(120,-34);X.lineTo(120,34);X.stroke();X.fillStyle='#1b1d22';X.fillRect(124,-18,22,36);X.fillRect(104,-46,24,14);
  X.restore()}
 function warp(w,t){if(!w)return t;for(let i=1;i<w.length;i++)if(t<=w[i][0]){const [a0,b0]=w[i-1],[a1,b1]=w[i];return b0+(b1-b0)*(t-a0)/(a1-a0)}return t}
-let PLROT=Math.PI;const PL={img:null,seeds:[],holes:[]};{let q=9924;const r=()=>{q=(q*16807)%2147483647;return q/2147483647};for(let i=0;i<16;i++){const a=r()*7,d=Math.sqrt(r())*260;PL.seeds.push([d*Math.cos(a),d*Math.sin(a)])}for(let i=0;i<300;i++){const a=r()*7,d=Math.sqrt(r())*270;PL.holes.push([d*Math.cos(a),d*Math.sin(a)])}PL.holes=PL.holes.filter(h=>!(h[0]>220&&Math.abs(h[1])<62));PL.holes.sort((a,b)=>a[1]-b[1])}
+const PL={img:null,seeds:[],holes:[],sq:[]};{let q=12104;const r=()=>{q=(q*16807)%2147483647;return q/2147483647};for(let i=0;i<38;i++){const a=r()*7,d=Math.sqrt(r())*245;PL.seeds.push([d*Math.cos(a),d*Math.sin(a)])}
+ const bad=(x,y)=>x*x+y*y<42*42||(x>-80&&x<-22&&y>-140&&y<-94)||(Math.abs(x)<72&&y<-228);
+ while(PL.holes.length<300){const a=r()*7,d=Math.sqrt(r())*240,x=d*Math.cos(a),y=d*Math.sin(a);if(!bad(x,y))PL.holes.push([x,y])}
+ while(PL.sq.length<16){const a=r()*7,d=60+Math.sqrt(r())*175,x=d*Math.cos(a),y=d*Math.sin(a);if(!bad(x,y)&&PL.sq.every(([u,v])=>(u-x)**2+(v-y)**2>70*70))PL.sq.push([x,y])}
+ PL.holes.sort((a,b)=>a[1]-b[1])}
 const SC=[
  function sdss(t){
   const T=t;t=Math.min(T/0.7222,1);
@@ -964,25 +968,34 @@ const SC=[
   bg();const cx=520,cy=450,R=300,FC=['#e8452f','#2f6fd6','#15171b'],hf=v=>{const q=Math.sin(v)*43758.5453;return q-Math.floor(q)};
   if(!PL.img){const c=document.createElement('canvas');c.width=c.height=600;const g=c.getContext('2d'),im=g.createImageData(600,600);const near=(x,y)=>{let b=0,bd=1e9;PL.seeds.forEach(([sx,sy],i)=>{const d=(x-sx)**2+(y-sy)**2;if(d<bd){bd=d;b=i}});return b};
    const N=new Int16Array(600*600);for(let y=0;y<600;y++)for(let x=0;x<600;x++)N[y*600+x]=near(x-300,y-300);
-   for(let y=1;y<599;y++)for(let x=1;x<599;x++){const k=y*600+x,ins=(x-300)**2+(y-300)**2<285*285;if(ins&&(N[k]!=N[k+1]||N[k]!=N[k+600])){const r=N[k]%3==0;const o=k*4;im.data[o]=r?170:40;im.data[o+1]=r?60:40;im.data[o+2]=r?50:45;im.data[o+3]=220}}
+   for(let y=1;y<599;y++)for(let x=1;x<599;x++){const k=y*600+x,ins=(x-300)**2+(y-300)**2<250*250;if(ins&&(N[k]!=N[k+1]||N[k]!=N[k+600])){const r=PL.seeds[N[k]][0]<0;const o=k*4;im.data[o]=r?170:40;im.data[o+1]=r?60:40;im.data[o+2]=r?50:45;im.data[o+3]=220}}
    g.putImageData(im,0,0);PL.img=c}
   const A=1-cl((t-.3)/.03),B=cl((t-.31)/.03)*(1-cl((t-.62)/.03)),Cc=cl((t-.63)/.03);
   // metal ferrule standing on a hole
   const ferrule=(x,y,s)=>{const g=X.createLinearGradient(x-3*s,0,x+3*s,0);g.addColorStop(0,'#6d747e');g.addColorStop(.45,'#eef1f5');g.addColorStop(1,'#7c838d');X.fillStyle=g;X.fillRect(x-3*s,y-16*s,6*s,16*s);X.fillStyle='#a9b0ba';X.beginPath();X.ellipse(x,y-16*s,3*s,1.2*s,0,0,7);X.fill()};
-  if(A>0){X.globalAlpha=A;X.save();X.translate(cx,cy);X.rotate(PLROT);X.translate(-cx,-cy);// plate turned 180° (Pablo)
-   X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=40;X.shadowOffsetY=18;X.fillStyle='#b9bec7';X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.restore();
-   const g=X.createRadialGradient(cx-110,cy-120,30,cx,cy,R);g.addColorStop(0,'#f3f4f7');g.addColorStop(.7,'#cfd3da');g.addColorStop(1,'#aeb4be');X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();
-   X.save();X.beginPath();X.arc(cx,cy,R,0,7);X.clip();X.strokeStyle='rgba(255,255,255,.18)';X.lineWidth=1;for(let r=20;r<R;r+=9){X.beginPath();X.arc(cx,cy,r,0,7);X.stroke()}X.restore();
-   X.strokeStyle='#8a919c';X.lineWidth=3;X.beginPath();X.arc(cx,cy,R,0,7);X.stroke();X.strokeStyle='rgba(60,66,76,.5)';X.lineWidth=1;X.beginPath();X.arc(cx,cy,R-18,0,7);X.stroke();
-   X.fillStyle='#c4c9d1';X.fillRect(cx+R-2,cy-14,14,28);X.strokeStyle='#8a919c';X.strokeRect(cx+R-2,cy-14,14,28);
-   {const s='Plate 9924 · APOGEE-2S · du Pont 2.5 m',a0=-Math.PI/2-.62;X.font='500 15px Literata, Georgia, serif';X.fillStyle='#3a404a';X.textAlign='center';for(let i=0;i<s.length;i++){const a=a0+i*.033;X.save();X.translate(cx+(R-30)*Math.cos(a),cy+(R-30)*Math.sin(a));X.rotate(a+Math.PI/2);X.fillText(s[i],0,0);X.restore()}}
-   const kz=cl((t-.12)/.08);X.globalAlpha=A*kz;X.drawImage(PL.img,cx-300,cy-300);X.globalAlpha=A;
-   const kd=cl((t-.02)/.14);PL.holes.forEach((h,i)=>{if(i/PL.holes.length>kd||(h[0]>R-80&&Math.abs(h[1])<62))return;X.strokeStyle='#b35a3c';X.lineWidth=1.1;X.beginPath();X.arc(cx+h[0],cy+h[1],4.5,0,7);X.stroke();X.fillStyle='#1b1e24';X.beginPath();X.arc(cx+h[0],cy+h[1],1.8,0,7);X.fill()});
-   X.fillStyle='#1b1e24';X.beginPath();X.arc(cx-40,cy+10,26,0,7);X.fill();X.fillStyle='#b9bec7';X.fillRect(cx-44,cy-18,8,10);
-   X.fillStyle='#d9c3a0';X.fillRect(cx-170,cy+130,30,40);X.strokeStyle='#8a7a60';X.strokeRect(cx-170,cy+130,30,40);
-   X.save();X.translate(cx+R-48,cy);X.rotate(Math.PI/2);X.fillStyle='#dfe2e7';X.fillRect(-48,-20,96,40);X.strokeStyle='#22262d';X.lineWidth=1.5;X.strokeRect(-48,-20,96,40);txt('9924',0,12,{s:30,a:'center',c:'#22262d'});X.restore();
+  if(A>0){X.globalAlpha=A;const Ri=258;
+   // plate 12104, drawn after a photo of the real plate
+   X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=40;X.shadowOffsetY=18;X.fillStyle='#c3c7cd';X.beginPath();X.arc(cx,cy,R,0,7);X.fill();X.restore();
+   const g=X.createRadialGradient(cx-110,cy-120,30,cx,cy,R);g.addColorStop(0,'#e4e6ea');g.addColorStop(1,'#b8bdc5');X.fillStyle=g;X.beginPath();X.arc(cx,cy,R,0,7);X.fill();
+   X.fillStyle='#c9cdd3';X.fillRect(cx-13,cy-R-13,26,16);X.strokeStyle='#9aa0a8';X.lineWidth=1;X.strokeRect(cx-13,cy-R-13,26,16);
+   X.strokeStyle='#9aa0a8';X.lineWidth=1.5;X.beginPath();X.arc(cx,cy,R,0,7);X.stroke();
+   for(let k=0;k<18;k++){const a=-Math.PI/2+(k+.5)/18*Math.PI*2;if(Math.abs(Math.sin(a/2+Math.PI/4))<.05)continue;X.fillStyle='#2a2e35';X.beginPath();X.arc(cx+(R-22)*Math.cos(a),cy+(R-22)*Math.sin(a),3.2,0,7);X.fill()}
+   X.strokeStyle='#30343b';X.lineWidth=1.3;X.beginPath();X.arc(cx,cy,Ri,0,7);X.stroke();
+   // curved text: plate data on the left, survey name on the right (letters face the center)
+   const arcTxt=(str,a0,sz)=>{X.font=`400 ${sz}px Georgia, 'Times New Roman', serif`;X.fillStyle='#2c3037';X.textAlign='left';X.textBaseline='alphabetic';let a=a0;for(const ch of str){const w=X.measureText(ch).width;X.save();X.translate(cx+(Ri+6)*Math.cos(a),cy+(Ri+6)*Math.sin(a));X.rotate(a-Math.PI/2);X.fillText(ch,0,0);X.restore();a-=w/(Ri+6)}};
+   arcTxt('Plate=12104; Design=12396; Survey=apogee2s; Program=TeskeVanSaders 18a; RA=70.982960; Dec=-56.087850; HA=-45.0.',-1.78,12.5);
+   arcTxt('Una placa para APOGEE Sur',.42,13);
+   const kz=cl((t-.12)/.08);X.globalAlpha=A*kz;X.drawImage(PL.img,cx-300,cy-300);X.drawImage(PL.img,cx-299.3,cy-299.3);X.globalAlpha=A;
+   const kd=cl((t-.02)/.14);PL.holes.forEach((h,i)=>{if(i/PL.holes.length>kd)return;X.strokeStyle='#3a3e45';X.lineWidth=1;X.beginPath();X.arc(cx+h[0],cy+h[1],4.2,0,7);X.stroke();X.fillStyle='#1b1e24';X.beginPath();X.arc(cx+h[0],cy+h[1],1.6,0,7);X.fill()});
+   X.globalAlpha=A*kd;PL.sq.forEach(([x,y],i)=>{X.strokeStyle='#2c3037';X.lineWidth=1.1;X.strokeRect(cx+x-6,cy+y-6,12,12);X.fillStyle='#1b1e24';X.beginPath();X.arc(cx+x,cy+y,1.6,0,7);X.fill();X.save();X.translate(cx+x+9,cy+y+4);X.rotate(Math.PI/2);X.font="400 12px Georgia, serif";X.fillStyle='#2c3037';X.textAlign='left';X.fillText(String(i+1),0,0);X.restore()});X.globalAlpha=A;
+   // centre hole with its notch, and the rectangular window
+   X.fillStyle='#14171c';X.beginPath();X.arc(cx,cy,32,0,7);X.fill();X.fillStyle='#bfc4cb';X.fillRect(cx-4,cy-33,8,7);
+   X.fillStyle='#14171c';X.fillRect(cx-72,cy-132,42,30);X.strokeStyle='#8a9098';X.lineWidth=2;X.strokeRect(cx-72,cy-132,42,30);
+   // number box under the tab
+   X.fillStyle='#1b1e24';X.beginPath();X.arc(cx,cy-R+11,2.6,0,7);X.fill();X.fillStyle='#d3d6db';X.fillRect(cx-64,cy-R+24,128,38);X.strokeStyle='#30343b';X.lineWidth=1.3;X.strokeRect(cx-64,cy-R+24,128,38);
+   txt('12104',cx,cy-R+53,{s:28,a:'center',c:'#1b1e24'});
    if(t<.16){const h=PL.holes[Math.floor(kd*(PL.holes.length-1))];X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.arc(cx+h[0],cy+h[1],12,0,7);X.stroke()}
-   X.restore();
+   X.save();   X.restore();
    const T=[[.02,'One plate = one field','a drilled aluminum disc'],[.1,'One hole per target','drilled months in advance'],[.18,'Zones for each fiber bundle','drawn on the plate to guide the plugging']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=A*v;txt(a,1000,260+i*130,{s:30,w:600,c:'#e8eaf0'});txt(b,1000,296+i*130,{s:22,c:'#9aa1b2'})});X.globalAlpha=1}
   if(B>0){X.globalAlpha=B;const vx=60,vy=120,vw=960,vh=720,px=540,py=640,sx=1.9,sy=.6;X.save();X.beginPath();X.rect(vx,vy,vw,vh);X.clip();X.fillStyle='#0c1019';X.fillRect(vx,vy,vw,vh);
@@ -1191,7 +1204,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v81 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v82 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1279,7 +1292,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v81','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v82','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

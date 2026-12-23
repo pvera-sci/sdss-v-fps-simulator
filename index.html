@@ -190,8 +190,8 @@ const S=[
   x:'The pipelines extract the spectrum of each fiber, subtract the sky using the sky fibers and calibrate the flux with the standards. From these come radial velocities, temperatures, chemical abundances and redshifts. Meanwhile, the robots are already moving to the next field.',
   f:[['Spectra per configuration','up to 500 BOSS + 298 APOGEE'],['Public data','SDSS DR19 (2025)'],['Next field','≈ 5 min to change']],
   n:'The spectra shown are synthetic, made to show their typical shape.'},
- {t:'Before the robots: plug plates',d:48,c:'Until SDSS-V, each field was an aluminum plate with one hole per target, plugged by hand and carried under the telescope in a cartridge.',
-  x:'Every field needed its own plate, designed and drilled months ahead and shipped to the observatory. Lines drawn on the plate divide it into zones, one per fiber bundle. The day before observing, a technician plugged every fiber by hand into a hole of its zone. The plate rode under the telescope in a cartridge, together with its fibers; changing field meant swapping the whole cartridge, which took 15 to 20 minutes, so only 6 to 8 plates were observed per night at du Pont.',
+ {t:'Before the robots: plug plates',d:48,c:'Until SDSS-V, each field was an aluminum plate with one hole per target, plugged by hand and carried to the telescope in a cartridge.',
+  x:'Every field needed its own plate, designed and drilled months ahead and shipped to the observatory. Lines drawn on the plate divide it into zones, one per fiber bundle. The day before observing, a technician plugged every fiber by hand into a hole of its zone. The plate rode at the Cassegrain focus in a cartridge, together with its fibers; changing field meant swapping the whole cartridge, which took 15 to 20 minutes, so only 6 to 8 plates were observed per night at du Pont.',
   f:[['One field','one drilled aluminum plate'],['Fibers per plate (APOGEE-2S)','300'],['Plugging','by hand, the day before'],['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8']],
   n:'Drawn after photos from the du Pont team (plate 9924 in its crate, fibers plugged into a plate, a cartridge on the telescope). Hole pattern, zones and cartridge proportions are approximate.'},
  {t:'A whole night: then and now',d:45,c:'Plug plates allowed 6 to 8 fields per night at du Pont; the robots allow about 25 to 30.',
@@ -1010,12 +1010,13 @@ const SC=[
    const T=[[.33,'Plugged by hand','the day before observing'],[.42,'Each fiber into a hole of its zone','300 fibers for APOGEE-South'],[.52,'Then the plate is ready','one plate, one field, one night']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=B*v;txt(a,1080,400+i*120,{s:28,w:600,c:'#e8eaf0'});txt(b,1080,434+i*120,{s:21,c:'#9aa1b2'})});X.globalAlpha=1}
   if(Cc>0){X.globalAlpha=Cc;const sw=cl((t-.8)/.12),dy=Math.sin(sw*Math.PI)*620,ox=400,oy=150;
-   // underside of the telescope: mirror cell and instrument rotator
+   // the telescope seen from the side: the plate stands vertical
+   X.save();X.transform(0,-1,1,0,40,850);
    {const g=X.createLinearGradient(0,0,0,oy);g.addColorStop(0,'#1a2030');g.addColorStop(1,'#2c3446');X.fillStyle=g;X.beginPath();X.moveTo(ox-330,0);X.lineTo(ox+330,0);X.lineTo(ox+300,oy-20);X.lineTo(ox-300,oy-20);X.closePath();X.fill();
     X.fillStyle='#3a4458';X.fillRect(ox-300,oy-24,600,8);const rg=X.createLinearGradient(ox-240,0,ox+240,0);rg.addColorStop(0,'#2a3040');rg.addColorStop(.5,'#59647a');rg.addColorStop(1,'#2a3040');X.fillStyle=rg;X.fillRect(ox-240,oy-16,480,26);
     for(let k=0;k<12;k++){X.fillStyle='#1a1f2a';X.beginPath();X.arc(ox-225+k*41,oy-3,3,0,7);X.fill()}
-    txt('du Pont telescope · Cassegrain focus',ox,48,{s:18,a:'center',c:'#8e97aa'})}
-   X.save();X.translate(0,dy);const ry=oy+52,rx=250,re=40,pyl=ry+300;
+}
+   X.save();X.translate(-dy,0);const ry=oy+52,rx=250,re=40,pyl=ry+300;
    // back posts
    X.fillStyle='#262a31';[-120,120].forEach(d=>X.fillRect(ox+d-4,ry,8,pyl-ry));
    // ring top face and interior
@@ -1043,15 +1044,15 @@ const SC=[
     for(let i=0;i<110;i++){const ex=ox+(hf(i*3.1)-.5)*400,ey=pyl-6+(hf(i*5.7)-.5)*22;if(Math.sin(i/110*Math.PI*2+.03)>0)continue;X.fillStyle='#c3c8d0';X.fillRect(ex-1.5,ey-7,3,7)}
     for(let i=0;i<110;i++){const ex=ox+(hf(i*3.1)-.5)*400,ey=pyl-6+(hf(i*5.7)-.5)*22;if(Math.sin(i/110*Math.PI*2+.03)<=0)continue;X.fillStyle='#dfe3e9';X.fillRect(ex-1.5,ey-7,3,7)}}
    // gang connector on the side of the cartridge, cable to APOGEE
-   {const gx=ox+212,gy=ry+176;X.strokeStyle='#15171b';X.lineWidth=14;X.beginPath();X.moveTo(gx+70,gy+48);X.bezierCurveTo(gx+110,gy+120,gx+150,gy+200,gx+170,H-dy+40);X.stroke();X.strokeStyle='#3a3f48';X.lineWidth=2;X.stroke();
+   {const gx=ox+212,gy=ry+176;X.strokeStyle='#15171b';X.lineWidth=14;X.beginPath();X.moveTo(gx+70,gy+48);X.bezierCurveTo(gx+110,gy+120,gx+130,gy+200,gx+90,pyl+110);X.stroke();X.strokeStyle='#3a3f48';X.lineWidth=2;X.stroke();
     const cg=X.createLinearGradient(0,gy,0,gy+50);cg.addColorStop(0,'#3b414b');cg.addColorStop(1,'#15181d');X.fillStyle=cg;X.fillRect(gx,gy,90,50);X.strokeStyle='#5c6470';X.lineWidth=1.2;X.strokeRect(gx,gy,90,50);
     for(let k=0;k<10;k++){X.fillStyle='#e9eaec';X.fillRect(gx+6+(k%5)*16.5,gy+9+Math.floor(k/5)*19,11,13)}
     X.fillStyle='#14161a';X.fillRect(ox+178,gy+16,34,14)}
-   // labels with leader lines
-   const lab=(x0,y0,x1,y1,s1,s2)=>{X.strokeStyle='rgba(201,207,220,.55)';X.lineWidth=1;X.beginPath();X.moveTo(x0,y0);X.lineTo(x1-8,y1);X.stroke();X.fillStyle='#c9cfdc';X.beginPath();X.arc(x0,y0,3,0,7);X.fill();txt(s1,x1,y1+6,{s:19,w:600,c:'#e8eaf0'});if(s2)txt(s2,x1,y1+28,{s:15,c:'#9aa1b2'})};
-   lab(ox+rx-10,ry+18,ox+320,ry-30,'cartridge ring','the blue “wok”');lab(ox-60,ry+130,ox+320,ry+90,'300 fibers','one per target');lab(ox+302,ry+200,ox+330,ry+190,'gang connector','10 MTP plugs → APOGEE');lab(ox+150,pyl+18,ox+320,pyl+40,'plug plate','bent to the focal surface');
-   X.restore();
-   const T=[[.64,'The plate travels in a cartridge','a blue “wok” that hangs under the telescope with all its fibers'],[.76,'Changing field: swap the whole cartridge','15 to 20 minutes each time'],[.86,'Only 6 to 8 plates per night','and the next nights need new plates, plugged by hand']];
+   X.restore();X.restore();
+   {const P=(x,y)=>[y+40,850-x+dy],lab=(q,x1,y1,s1,s2)=>{const [x0,y0]=q;X.strokeStyle='rgba(201,207,220,.55)';X.lineWidth=1;X.beginPath();X.moveTo(x0,y0);X.lineTo(x1,y1-22);X.stroke();X.fillStyle='#c9cfdc';X.beginPath();X.arc(x0,y0,3,0,7);X.fill();txt(s1,x1,y1,{s:19,w:600,a:'center',c:'#e8eaf0'});if(s2)txt(s2,x1,y1+22,{s:15,a:'center',c:'#9aa1b2'})};
+    const ry=oy+52,pyl=ry+300;X.globalAlpha=Cc;txt('du Pont telescope',115,95,{s:18,w:600,a:'center',c:'#c9cfdc'});txt('Cassegrain focus',115,117,{s:15,a:'center',c:'#9aa1b2'});
+    if(sw==0||sw==1){lab(P(ox-235,ry+20),225,800,'cartridge ring','the blue “wok”');lab(P(ox-60,ry+140),395,840,'300 fibers','one per target');lab(P(ox-200,pyl+20),600,800,'plug plate','standing vertical, bent to the focal surface');lab(P(ox+255,ry+190),400,95,'gang connector','10 MTP plugs → APOGEE')}}
+   const T=[[.64,'The plate travels in a cartridge','a blue “wok” mounted at the Cassegrain focus with all its fibers'],[.76,'Changing field: swap the whole cartridge','15 to 20 minutes each time'],[.86,'Only 6 to 8 plates per night','and the next nights need new plates, plugged by hand']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=Cc*v;txt(a,900,300+i*140,{s:30,w:600,c:'#e8eaf0'});txt(b,900,336+i*140,{s:21,c:'#9aa1b2'})});
    if(sw>0&&sw<1){X.globalAlpha=Cc;txt(`swap in progress: ${Math.round(sw*18)} min`,900,H-60,{s:28,w:600,c:'#ffd166'})}X.globalAlpha=1}
   banner([[0,'One plate per field'],[.1,'A hole for every target'],[.18,'Zones for each fiber bundle'],[.33,'Plugging the fibers by hand'],[.64,'The cartridge under the telescope'],[.76,'Swapping plates: 15–20 minutes'],[.86,'6 to 8 plates per night']],t);
@@ -1188,7 +1189,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v75 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v76 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1211,7 +1212,7 @@ const NAR=[
  [[0,"Each spectrograph spreads the light by color, like a rainbow, across its detectors."],[.45,"Its lines tell us what each star is made of, and how fast it moves."]],
  [[0,"What the detectors record is not yet a spectrum. The pipeline cleans and calibrates the image, fiber by fiber."],[0.1591,"First, the raw image is cleaned of detector noise and cosmic rays.",54],[0.2773,"Then the light of each fiber is traced and added up, row by row.",55],[0.4159,"Arc lamps of helium, argon and neon give every pixel its exact wavelength.",56],[0.5523,"The faint glow of the night sky is measured and subtracted.",57],[0.7000,"Standard stars turn the counts into real brightness.",58],[0.8591,"The result: a calibrated spectrum of a distant quasar.",59]],
  [[0,"The result is one spectrum per target: a red giant seen in the infrared by APOGEE, a distant quasar seen by BOSS."],[.6,"And then the cycle starts again, with a new field."]],
- [[0,"Before the robots, every field needed its own aluminum plate, with a hole drilled for each target, months in advance.",79],[0.33,"The day before observing, a technician plugged every fiber by hand into its hole, zone by zone.",80],[0.64,"The plate rode under the telescope in a cartridge, together with its bundle of fibers.",81],[0.78,"Changing field meant swapping the whole cartridge: fifteen to twenty minutes, and only six to eight plates per night.",82]],
+ [[0,"Before the robots, every field needed its own aluminum plate, with a hole drilled for each target, months in advance.",79],[0.33,"The day before observing, a technician plugged every fiber by hand into its hole, zone by zone.",80],[0.64,"The plate rode at the Cassegrain focus in a cartridge, together with its bundle of fibers.",81],[0.78,"Changing field meant swapping the whole cartridge: fifteen to twenty minutes, and only six to eight plates per night.",82]],
  [[0,"Finally, a whole night. With plug plates, each new field meant changing a drilled aluminum plate by hand. With robots, a new field takes about five minutes."],[0.2356,"Over a whole night, that difference adds up.",60],[0.3333,"With plates, six to eight fields per night at du Pont. With robots, twenty-five to thirty.",61],[0.5111,"The shutter is open a little less of the night, but the robots observe four times more fields.",62],[0.6844,"And with more fibers per field, about ten times more spectra.",63],[0.8800,"More fields, more spectra, and the freedom to change the plan during the night.",64]]];
 const say0=x=>String(x).replace(/≈\s*/g,'about ').replace(/(\d)\s*µm/g,'$1 microns').replace(/µm/g,'microns').replace(/(\d)°/g,'$1 degrees').replace(/→/g,' to ').replace(/α/g,'alpha').replace(/β/g,'beta').replace(/\bFVC\b/g,'F V C').replace(/\bFBI\b/g,'F B I').replace(/\bFPS\b/g,'F P S').replace(/\bGFA\b/g,'G F A').replace(/\bMTPs?\b/g,'M T P').replace(/astrometry\.net/g,'astrometry dot net').replace(/(\d)\s*mm\b/g,'$1 millimetres').replace(/\.\.\.|…/g,'.');
 const NV={lang:'en',on:false,said:new Set(),voice:null,cur:null,clips:{}};
@@ -1276,7 +1277,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v75','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v76','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

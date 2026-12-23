@@ -204,6 +204,7 @@ const cv=document.getElementById('cv'),X=cv.getContext('2d');
 const W=1600,H=900,L1=7.4,L2=15,P=22.4,R3=Math.sqrt(3);
 let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2,lerp=(a,b,t)=>a+(b-a)*t;
+const A0F=-Math.PI/2;// folded: both arms vertical
 const COL={apogee:'#ff5a5f',boss:'#4ea8ff',sky:'#9aa3b5',std:'#ffd166',none:'#3a4256',qso:'#c39bff'};
 const NAME={apogee:'APOGEE',boss:'BOSS',sky:'sky',std:'standard',qso:'quasar'};
 // geometría del plano focal
@@ -223,7 +224,7 @@ rob.forEach((p,i)=>{
 const hero=rob.filter(p=>p.ty=='apogee'&&p.d>80&&p.d<150&&p.x<0)[0],heroQ=rob.filter(p=>p.ty=='boss'&&p.d>80&&p.d<150&&p.x>0)[0];
 function segD(a,b,c,d){const f=(p,q,r)=>{const vx=r[0]-q[0],vy=r[1]-q[1],L=vx*vx+vy*vy,u=cl(((p[0]-q[0])*vx+(p[1]-q[1])*vy)/L);return Math.hypot(p[0]-q[0]-u*vx,p[1]-q[1]-u*vy)};return Math.min(f(a,c,d),f(b,c,d),f(c,a,b),f(d,a,b))}
 const Un=(p,t)=>ease(cl((t*1.25-p.del*.45)/.55));
-function arm(p,u){const [a,b]=p.ty=='none'?[0,Math.PI]:ang(p,u),e=[p.x+L1*Math.cos(a),p.y+L1*Math.sin(a)];return[e,fib(p,a,b)]}
+function arm(p,u){const [a,b]=p.ty=='none'?[A0F,Math.PI]:ang(p,u),e=[p.x+L1*Math.cos(a),p.y+L1*Math.sin(a)];return[e,fib(p,a,b)]}
 const near0=rob.filter(p=>Math.hypot(p.x-rob[0].x,p.y-rob[0].y)<P*1.6&&p.ty!='none');let pair=null,best=1e9,tc=0;
 for(const p of near0)for(const q of near0){if(p===q||Math.hypot(p.x-q.x,p.y-q.y)>P*1.1)continue;for(let k=0;k<=40;k++){const t=k/40,A=arm(p,Un(p,t)),B=arm(q,Un(q,t)),d=segD(A[0],A[1],B[0],B[1]);if(d<best&&Un(p,t)>0&&Un(p,t)<1&&Un(q,t)>0&&Un(q,t)<1){best=d;pair=[p,q];tc=t}}}
 if(pair&&pair[1].del<pair[0].del)pair.reverse();
@@ -244,12 +245,12 @@ function txt(s,x,y,o={}){X.font=`${o.w||400} ${o.s||26}px Literata, Georgia, ser
 function bg(){const g=X.createRadialGradient(W/2,H/2,100,W/2,H/2,1000);g.addColorStop(0,'#0e1424');g.addColorStop(1,'#05070d');X.fillStyle=g;X.fillRect(0,0,W,H)}
 function hexPath(cx,cy,r){X.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;X[k?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}X.closePath()}
 function fib(p,a,b){return[p.x+L1*Math.cos(a)+L2*Math.cos(a+b),p.y+L1*Math.sin(a)+L2*Math.sin(a+b)]}
-function ang(p,u){return[lerp(0,p.a1,u),lerp(Math.PI,p.b1,u)]}
+function ang(p,u){const d=((p.a1-A0F)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return[A0F+d*u,lerp(Math.PI,p.b1,u)]}
 function drawRobots(cx,cy,s,o){
  const {u=0,col=true,patrol=0,dim=1,metro=0,err=0}=o,RL=o.list||rob;
  if(patrol){X.strokeStyle=`rgba(120,140,180,${.18*patrol})`;X.lineWidth=1;for(const p of RL){X.beginPath();X.arc(cx+p.x*s,cy+p.y*s,(L1+L2)*s,0,7);X.stroke()}}
  for(const p of RL){if(p===o.skip)continue;
-  const uu=typeof u=='function'?u(p):u,[a,b]=p.ty=='none'?[0,Math.PI]:ang(p,uu);
+  const uu=typeof u=='function'?u(p):u,[a,b]=p.ty=='none'?[A0F,Math.PI]:ang(p,uu);
   const ox=cx+p.x*s,oy=cy+p.y*s,ex=ox+L1*s*Math.cos(a),ey=oy+L1*s*Math.sin(a);let [fx,fy]=fib(p,a,b);fx=cx+fx*s+p.ex*err;fy=cy+fy*s+p.ey*err;
   X.globalAlpha=dim;X.fillStyle='#2a3142';X.beginPath();X.arc(ox,oy,3.2*s,0,7);X.fill();
   X.strokeStyle='#6c7690';X.lineWidth=1.6;X.beginPath();X.moveTo(ox,oy);X.lineTo(ex,ey);X.stroke();
@@ -477,7 +478,7 @@ const SC=[
   const near=rob.filter(p=>Math.hypot(p.x-c.x,p.y-c.y)<P*1.6);
   X.strokeStyle='rgba(120,140,180,.35)';X.setLineDash([5,5]);for(const p of near){X.beginPath();X.arc(zx+(p.x-c.x)*zs,zy+(p.y-c.y)*zs,(L1+L2)*zs,0,7);X.stroke()}X.setLineDash([]);
   if(pair&&late(pair[1])){const q=pair[1],un=Un(q,t);if(Uw(q,t)<.02&&un>.02){const [a,b]=ang(q,un),ox=zx+(q.x-c.x)*zs,oy=zy+(q.y-c.y)*zs,ex=ox+L1*zs*Math.cos(a),ey=oy+L1*zs*Math.sin(a);X.globalAlpha=.45;X.strokeStyle='#ff3040';X.lineCap='round';X.lineWidth=3*zs;X.beginPath();X.moveTo(ex,ey);X.lineTo(ex+L2*zs*Math.cos(a+b),ey+L2*zs*Math.sin(a+b));X.stroke();X.lineCap='butt';X.globalAlpha=1}}
-  for(const p of near){const [a,b]=p.ty=='none'?[0,Math.PI]:ang(p,Uw(p,t));const ox=zx+(p.x-c.x)*zs,oy=zy+(p.y-c.y)*zs,ex=ox+L1*zs*Math.cos(a),ey=oy+L1*zs*Math.sin(a),fx=ex+L2*zs*Math.cos(a+b),fy=ey+L2*zs*Math.sin(a+b);
+  for(const p of near){const [a,b]=p.ty=='none'?[A0F,Math.PI]:ang(p,Uw(p,t));const ox=zx+(p.x-c.x)*zs,oy=zy+(p.y-c.y)*zs,ex=ox+L1*zs*Math.cos(a),ey=oy+L1*zs*Math.sin(a),fx=ex+L2*zs*Math.cos(a+b),fy=ey+L2*zs*Math.sin(a+b);
    X.fillStyle='#2a3142';X.beginPath();X.arc(ox,oy,3.2*zs,0,7);X.fill();X.strokeStyle='#8a93a8';X.lineWidth=7;X.lineCap='round';X.beginPath();X.moveTo(ox,oy);X.lineTo(ex,ey);X.stroke();
    X.strokeStyle=COL[p.ty];X.lineWidth=3*zs;X.beginPath();X.moveTo(ex,ey);X.lineTo(fx,fy);X.stroke();X.lineCap='butt';X.fillStyle='#fff';X.beginPath();X.arc(fx,fy,4,0,7);X.fill()}
   X.restore();
@@ -623,7 +624,7 @@ const SC=[
    for(const f of fids){const [x,y]=W2(f.x,f.y,kk),px=CX-x*sc,py=CY+y*sc,kx=CX-f.x*sc,ky=CY+f.y*sc;
     if(kk>.02&&t>.76){X.strokeStyle='rgba(255,209,102,.8)';X.lineWidth=1.2;X.beginPath();X.arc(kx,ky,6,0,7);X.stroke();X.beginPath();X.moveTo(px,py);X.lineTo(kx,ky);X.stroke()}
     X.strokeStyle='#fff';X.lineWidth=1.6;X.strokeRect(px-4,py-4,8,8);X.fillStyle='#ff7a6e';X.fillRect(px-1.2,py-1.2,2.4,2.4)}
-   for(const p of rob){if(p.ord>img)continue;const [qx,qy]=p.ty=='none'?fib(p,0,Math.PI):fib(p,p.a1,p.b1);X.fillStyle='#ff7a6e';X.fillRect(CX-qx*sc-1,CY+qy*sc-1,2.4,2.4)}
+   for(const p of rob){if(p.ord>img)continue;const [qx,qy]=p.ty=='none'?fib(p,A0F,Math.PI):fib(p,p.a1,p.b1);X.fillStyle='#ff7a6e';X.fillRect(CX-qx*sc-1,CY+qy*sc-1,2.4,2.4)}
    const ly=iy+ih+36;
    if(t<.84){TX(.76,a,'□ where the fiducials appear   ○ where we know they are',ix,ly,{s:20,c:'#fff'});TX(.775,a,'The fit between them gives scale, rotation and distortion:',ix,ly+30,{s:20,c:'#ffd166'});TX(.785,a,'a map from FVC pixels to millimetres on the focal plane',ix,ly+58,{s:20,c:'#ffd166'})}
    else{TX(.85,a,'● each robot spot, passed through that map,',ix,ly,{s:20,c:'#ff7a6e'});TX(.86,a,'becomes its real position in millimetres',ix,ly+30,{s:20,c:'#ff7a6e'});TX(.89,a,'If the fiducials moved, the ruler itself would be wrong.',ix,ly+66,{s:20,c:'#ffd166'})}
@@ -1134,7 +1135,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v72 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v73 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1222,7 +1223,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v72','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v73','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

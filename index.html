@@ -995,7 +995,9 @@ const SC=[
    const cols=['#e8452f','#3b7dd8','#16181c'];for(let i=0;i<90;i++){const a=i/90*Math.PI*2,x0=ox+215*Math.cos(a),y0=by+70+24*Math.sin(a),x1=ox-170+((i*41)%340),y1=by+258;X.strokeStyle=cols[i%3];X.lineWidth=2.2;X.globalAlpha=Cc*(Math.sin(a)>0?1:.55);X.beginPath();X.moveTo(x0,y0);X.bezierCurveTo(x0*.9+ox*.1,by+170,x1+25*Math.sin(i),by+200,x1,y1);X.stroke()}X.globalAlpha=Cc;
    X.fillStyle='#16181c';X.fillRect(ox-190,by+255,380,52);X.strokeStyle='#3a4256';X.lineWidth=2;for(let k=0;k<6;k++)X.strokeRect(ox-180+k*62,by+262,54,38);
    X.fillStyle='#16181c';X.fillRect(ox-170,by+80,10,180);X.fillRect(ox+160,by+80,10,180);
-   const pg=X.createLinearGradient(ox-240,0,ox+240,0);pg.addColorStop(0,'#5d7fc9');pg.addColorStop(.5,'#c9d3e6');pg.addColorStop(1,'#5d7fc9');X.fillStyle=pg;X.beginPath();X.ellipse(ox,by+325,240,26,0,0,7);X.fill();X.fillStyle='#2a4f9e';X.beginPath();X.arc(ox,by+345,20,0,7);X.fill();
+   const pg=X.createLinearGradient(ox-240,0,ox+240,0);pg.addColorStop(0,'#5d7fc9');pg.addColorStop(.5,'#c9d3e6');pg.addColorStop(1,'#5d7fc9');X.fillStyle=pg;X.beginPath();X.ellipse(ox,by+325,240,26,0,0,7);X.fill();{const gx=ox+250,gy=by+420;X.strokeStyle='#e8a33a';X.lineWidth=9;X.beginPath();X.moveTo(ox+60,by+300);X.bezierCurveTo(ox+120,by+330,gx-40,gy,gx,gy+14);X.stroke();X.fillStyle='#16181c';X.fillRect(gx,gy,120,30);X.strokeStyle='#5c6470';X.lineWidth=1.5;X.strokeRect(gx,gy,120,30);for(let k=0;k<10;k++){X.fillStyle='#e8e8e8';X.fillRect(gx+6+k*11.3,gy+9,8,12)}
+ X.strokeStyle='#e8a33a';X.lineWidth=11;X.beginPath();X.moveTo(gx+120,gy+15);X.bezierCurveTo(gx+180,gy+15,gx+200,gy+60,gx+210,gy+120);X.stroke();
+ txt('gang connector',gx,gy-14,{s:20,c:'#ffd166'});txt('to the APOGEE spectrograph',gx+225,gy+75,{s:16,c:'#9aa1b2'})}
    txt('plate',ox+250,by+330,{s:20,c:'#c9cfdc'});txt('fibers',ox+260,by+180,{s:20,c:'#c9cfdc'});txt('blue cartridge ("wok")',ox+265,by+75,{s:20,c:'#c9cfdc'});
    X.restore();
    const T=[[.64,'The plate travels in a cartridge','a blue “wok” that hangs under the telescope with all its fibers'],[.76,'Changing field: swap the whole cartridge','15 to 20 minutes each time'],[.86,'Only 6 to 8 plates per night','and the next nights need new plates, plugged by hand']];
@@ -1135,7 +1137,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v73 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v74 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1223,7 +1225,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v73','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v74','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

@@ -82,7 +82,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 #tryp .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #tryp .dev{font-variant:small-caps;letter-spacing:.08em;font-size:13px;color:var(--gt);min-width:52px;border:0;padding:0}
 #tryp.ch .row:not(.chrow):not(:has(#chb)){display:none}.sl{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--gt)}.sl input{width:150px;height:32px;accent-color:#c98a3c}
-body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;order:-1}
+body.im #gfilm,body.im #steps{display:none}body.ph #tryb,body.imo #phb{display:none}body.ph #imstat{display:block;margin-top:8px}#phs{width:220px}body.im .grp.explore{flex-basis:100%;order:-1}
 #stage.crop canvas{width:152.381%;max-width:none}
 #imstat{display:none}#stage.crop~#imstat{display:block;margin-top:8px}
 #rot{display:none}
@@ -91,9 +91,10 @@ body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;
 @media(max-width:640px) and (orientation:portrait){#rot{display:block;margin-top:8px}}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
-<script src="js/map.js?v109"></script>
+<script src="js/map.js?v110"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
-<script type="module" src="js/fps3d.js?v109"></script>
+<script type="module" src="js/fps3d.js?v110"></script>
+<script type="module" src="js/photon.js?v110"></script>
 </head>
 <body>
 <header>
@@ -122,6 +123,16 @@ body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;
       </div>
       <div class="grp explore" role="group" aria-label="Explore the instrument"><b>Explore</b>
         <button id="tryb" title="Turn the instrument around, choose a sky field and move the robots yourself">Try it yourself</button>
+        <button id="phb" title="One continuous flight: from a quasar or a star, through the telescope and a robot's fiber, to a line in the spectrum">Follow a photon ✦</button>
+        <div id="php" hidden>
+          <div class="row"><span class="dev">Origin</span>
+            <button data-ph="quasar" class="on">From a quasar</button>
+            <button data-ph="star">From a red giant</button></div>
+          <div class="row"><span class="dev">Flight</span>
+            <button id="phpl">⏸ Pause</button>
+            <button id="phre">↺ Restart</button>
+            <label class="sl">Time <input id="phs" type="range" min="0" max="68" step="0.1" value="0" aria-label="Position in the flight"></label></div>
+        </div>
         <div id="tryp" hidden>
           <div class="row"><span class="dev">Field</span>
             <button data-cf="mixed" class="on">Mixed field</button>
@@ -182,7 +193,7 @@ body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v109';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v110';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -1338,13 +1349,13 @@ function setVideo(v,done){video=v;vt=0;ot=0;document.body.classList.toggle('vide
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function toggleFS(){const el=$('stage');try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else (el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}
 $('fs').onclick=toggleFS;let clickT=0,flash=0;
-cv.addEventListener('click',()=>{if(IM.on||performance.now()-(NV.unl||-1e9)<700)return;clearTimeout(clickT);clickT=setTimeout(()=>{setPlay(!play);flash=1},230)});
+cv.addEventListener('click',()=>{if(PH.on){phPlay(!PH.play);return}if(IM.on||performance.now()-(NV.unl||-1e9)<700)return;clearTimeout(clickT);clickT=setTimeout(()=>{setPlay(!play);flash=1},230)});
 cv.addEventListener('dblclick',()=>{clearTimeout(clickT);if(!video)toggleFS()});
 function drawFlash(dt){if(flash<=0)return;flash-=dt*1.6;const a=Math.max(0,flash),x=W/2,y=H/2;X.globalAlpha=a*.85;X.fillStyle='rgba(8,11,20,.8)';X.beginPath();X.arc(x,y,70,0,7);X.fill();X.fillStyle='#fff';
  if(play){X.beginPath();X.moveTo(x-22,y-34);X.lineTo(x+34,y);X.lineTo(x-22,y+34);X.closePath();X.fill()}else{X.fillRect(x-26,y-32,18,64);X.fillRect(x+8,y-32,18,64)}X.globalAlpha=1}
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{$('fs').textContent=fsEl()?'✕ Exit full screen':'⛶ Full screen';fit();imCrop()});
 $('exit').onclick=()=>setVideo(false);
-addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();setPlay(!play)}else if(e.key=='ArrowRight'&&e.target.id!='scrub')jump(10);else if(e.key=='ArrowLeft'&&e.target.id!='scrub')jump(-10)});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&video)setVideo(false);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();PH.on?phPlay(!PH.play):setPlay(!play)}else if(e.key=='ArrowRight'&&e.target.id!='scrub')jump(10);else if(e.key=='ArrowLeft'&&e.target.id!='scrub')jump(-10)});
 // Seek across the whole animation: drag the bar or jump ±10 s
 const DS=()=>S.map(s=>s.d||DUR),TOT=()=>DS().reduce((a,b)=>a+b,0);
 function gNow(){const d=DS();let g=0;for(let i=0;i<st;i++)g+=d[i];return g+tt*d[st]}
@@ -1355,7 +1366,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v109 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v110 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1420,8 +1431,54 @@ function genConf0(kind){let sd=({mixed:11,disk:23,qso:37,cluster:51,halo:67})[ki
   q.a1=((th-Math.atan2(L2*Math.sin(b),L1+L2*Math.cos(b)))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);q.b1=b;return q});return schedule(fixFinal(R0,sd||1),(p,t)=>ease(cl((t*1.25-p.del*.45)/.55)))}
 function imSet(kind){document.querySelectorAll('#tryp [data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf==kind));
  if(IM.u>0.001){IM.pend=kind;IM.goal=0}else{IM.cf=kind;IM.list=genConf(kind);IM.goal=1}}
-const NARROW=matchMedia('(max-width:700px)');function imCrop(){$('stage').classList.toggle('crop',IM.on&&NARROW.matches&&!document.fullscreenElement)}NARROW.addEventListener('change',imCrop);
-function imToggle(v){IM.on=v;if(!v&&IM.ch)chToggle(false);setTimeout(imCrop,0);cv.style.touchAction=v?'none':'';$('tryp').hidden=!v;$('tryb').classList.toggle('on',v);$('tryb').textContent=v?'◀ Back to the film':'Try it yourself';document.body.classList.toggle('im',v);
+const NARROW=matchMedia('(max-width:700px)');// ---------- Follow a photon: one continuous 3D flight (scene in js/photon.js, captions here) ----------
+const PH={on:false,kind:'quasar',t:0,play:true,T:68,Z:1.49};
+// Light-travel time for z = 1.49 in a flat ΛCDM universe with H0 = 67.4 km/s/Mpc and Ωm = 0.315 (Planck 2018): 9.5 billion years.
+const PHC={quasar:[[0,'A quasar: gas falling into a giant black hole, brighter than its whole galaxy.'],[3.2,'One photon of ultraviolet light sets out.'],[8,'It travels for about 9.5 billion years. For the first half of the trip, the Sun and the Earth do not exist yet.'],[12.5,'On the way the Universe expands and stretches the light: its wavelength grows 2.49 times, from ultraviolet to red.'],[17.5,'Our Galaxy, the Earth, the Andes of Chile: Las Campanas Observatory.'],[24.5,'The dome of the du Pont telescope is open.'],[30.5,'The photon falls on the 2.5 m primary mirror…'],[34,'…bounces up to the secondary mirror…'],[37,'…and comes back down through the hole in the primary and the corrector lens, to the focal plane.'],[41,'There a robot has placed an optical fiber, 120 µm wide, exactly where the photon lands.'],[45.2,'The blue fiber carries it to the BOSS spectrograph, mounted next to the robots.'],[54,'A grating spreads the light by color. Our photon lands on the detector where its color belongs.'],[60,'With millions of others it draws one line: magnesium, emitted at 279.8 nm and seen at 697 nm. That shift tells us how far the quasar is.']],
+ star:[[0,'A red giant: an old, swollen star in our own Galaxy.'],[3.2,'One photon of infrared light leaves its atmosphere.'],[8,'It crosses the Milky Way for thousands of years.'],[12.5,'Dust between the stars blocks visible light, but infrared light passes through. That is why APOGEE observes at 1.51 to 1.70 µm.'],[17.5,'The Earth, the Andes of Chile: Las Campanas Observatory.'],[24.5,'The dome of the du Pont telescope is open.'],[30.5,'The photon falls on the 2.5 m primary mirror…'],[34,'…bounces up to the secondary mirror…'],[37,'…and comes back down through the hole in the primary and the corrector lens, to the focal plane.'],[41,'There a robot has placed an optical fiber, 120 µm wide, exactly where the photon lands.'],[45.2,'The red fiber carries it about 46 m, out of the telescope, to the APOGEE spectrograph on the first floor of the building.'],[54,'A grating spreads the infrared light by wavelength. Our photon lands on the detector where it belongs.'],[60,'With millions of others it draws the spectrum. Each dark line is the fingerprint of a chemical element in the star.']]};
+function phPlay(v){PH.play=v;if(v&&PH.t>=PH.T)PH.t=0;$('phpl').textContent=v?'⏸ Pause':'▶ Play'}
+function phToggle(v){if(v&&IM.on)imToggle(false);PH.on=v;$('php').hidden=!v;$('phb').classList.toggle('on',v);$('phb').textContent=v?'◀ Back to the film':'Follow a photon ✦';document.body.classList.toggle('im',v);document.body.classList.toggle('ph',v);
+ if(v){PH.wasPlay=play;setPlay(false);held=false;PH.t=0;phPlay(true);if(window.PH3)PH3.init()}else{$('imstat').textContent='';if(PH.wasPlay)setPlay(true)}}
+$('phb').onclick=()=>phToggle(!PH.on);$('phpl').onclick=()=>phPlay(!PH.play);$('phre').onclick=()=>{PH.t=0;phPlay(true)};$('phs').oninput=e=>{PH.t=+e.target.value};
+document.querySelectorAll('#php [data-ph]').forEach(b=>b.onclick=()=>{PH.kind=b.dataset.ph;document.querySelectorAll('#php [data-ph]').forEach(c=>c.classList.toggle('on',c==b));PH.t=0;phPlay(true)});
+function phWrap(s,mw){const w=s.split(' '),out=[];let l='';for(const x of w){const t=l?l+' '+x:x;if(X.measureText(t).width>mw&&l){out.push(l);l=x}else l=t}if(l)out.push(l);return out}
+function phSpec(k,q){ // the last picture: a synthetic spectrum with the place of our photon
+ const x=330,y=150,w=940,h=330;X.save();X.globalAlpha=k;X.fillStyle='rgba(6,9,17,.9)';X.fillRect(x,y,w,h);X.strokeStyle='#3a4258';X.lineWidth=1.5;X.strokeRect(x,y,w,h);
+ const x0=x+50,x1=x+w-40,yb=y+h-60,yt=y+70,f=u=>{if(q){let v=.32-.12*u;for(const [c,a,s] of [[(385.7-360)/680,.5,.018],[(475.3-360)/680,.3,.02],[(696.7-360)/680,.42,.02]])v+=a*Math.exp(-(((u-c)/s)**2));return v+.012*Math.sin(u*310)+.01*Math.sin(u*731)}let v=.82+.02*Math.sin(u*9);for(let i=0;i<46;i++){const c=(i*.618034)%1,a=.08+.3*((i*7919)%13)/13;v-=a*Math.exp(-(((u-c)/.0035)**2))}return v};
+ X.beginPath();for(let i=0;i<=600;i++){const u=i/600,px=x0+(x1-x0)*u,py=yb-(yb-yt)*cl(f(u)*(q?1.15:1),0,1.05);i?X.lineTo(px,py):X.moveTo(px,py)}X.strokeStyle=q?'#cdb7ff':'#ffb38a';X.lineWidth=2;X.stroke();
+ X.strokeStyle='#59617a';X.lineWidth=1;X.beginPath();X.moveTo(x0,yb+6);X.lineTo(x1,yb+6);X.stroke();txt(q?'360 nm':'1.51 µm',x0,yb+34,{s:19,c:'#9aa1b2'});txt(q?'1040 nm':'1.70 µm',x1,yb+34,{s:19,c:'#9aa1b2',a:'right'});
+ txt(q?'BOSS · the quasar, z ≈ 1.49':'APOGEE · the red giant',x+24,y+38,{s:24,w:600});txt('synthetic spectrum',x+w-24,y+38,{s:18,c:'#9aa1b2',a:'right'});
+ const u=q?(696.7-360)/680:(23*.618034)%1,px=x0+(x1-x0)*u,py=yb-(yb-yt)*f(u)*(q?1.15:1);X.fillStyle=q?'#ff5a4d':'#ffd9a0';X.beginPath();X.arc(px,py,7+2*Math.sin(PH.t*5),0,7);X.fill();X.strokeStyle='#fff';X.lineWidth=1.5;X.beginPath();X.arc(px,py,14,0,7);X.stroke();
+ txt(q?'our photon · Mg II at 697 nm':'where our photon lands (illustrative)',q?px-22:px+24,q?py-22:yb-12,{s:20,c:'#ffd166',a:q?'right':'left'});
+ if(q){txt('C IV',x0+(x1-x0)*(385.7-360)/680+46,yt+40,{s:18,a:'center',c:'#c39bff'});txt('C III]',x0+(x1-x0)*(475.3-360)/680+52,yt+92,{s:18,a:'center',c:'#c39bff'})}X.restore()}
+function phScene(dt){const q=PH.kind=='quasar';if(!window.PH3||!PH3.ok){bg();txt('Follow a photon needs WebGL, which is not available in this browser.',W/2,H/2,{s:28,a:'center',c:'#c5cada'});return}
+ if(PH.play){PH.t+=dt;if(PH.t>=PH.T){PH.t=PH.T;phPlay(false)}}const t=PH.t;if(document.activeElement!=$('phs'))$('phs').value=t;
+ // stretching of the light on the way (quasar): shown evenly along the trip, which is a simplification
+ const e=cl((t-5)/12.5),fz=q?1+PH.Z*e:1,col=q?`hsl(${270-270*e*.985},100%,${66-6*e}%)`:'#ff9a5c';
+ const o=PH3.draw({kind:PH.kind,t,col});X.drawImage(PH3.cv,0,0,W,H);
+ const lab=(n,s,a,b,dx=0,dy=0,al='center',c='#dfe4f0')=>{const k=cl(Math.min((t-a)/.8,(b-t)/.8)),p=o.lab[n];if(k<=0||!p||!p[2])return;X.globalAlpha=k;X.strokeStyle='rgba(223,228,240,.5)';X.lineWidth=1;X.beginPath();X.moveTo(p[0],p[1]);X.lineTo(p[0]+dx*.8,p[1]+dy*.8);X.stroke();txt(s,p[0]+dx,p[1]+dy+(dy<0?-6:dy>0?22:7),{s:21,a:al,c});X.globalAlpha=1};
+ lab('src',q?'quasar · z ≈ 1.49':'red giant',0.3,7,300,-130,'left');lab('earth','Las Campanas, Chile',19,23.3,140,-90,'left');lab('dome','du Pont telescope',25.5,29.5,120,-60,'left');
+ lab('m1','primary mirror · 2.5 m',31.5,39,-150,30,'right');lab('m2','secondary mirror',33,39,-150,-10,'right');lab('corr','corrector lens',37.5,40.5,-170,20,'right');lab('fps','FPS: 500 robots',37.5,40.5,150,60,'left');
+ lab('robot','fiber · 120 µm',41.8,44.8,150,-70,'left','#ffd166');if(!q)lab('gc','gang connector',46,49,-150,30,'right');
+ lab('spec',q?'BOSS spectrograph (schematic)':'APOGEE spectrograph (schematic)',53,59.5,0,-40);lab('slit','fiber end (slit)',54.5,59.5,-60,70,'right');lab('coll','collimator mirror',55,59.5,60,70,'left');lab('grat','grating',56.5,59.5,-110,-50,'right');lab('det','detector',57.5,59.5,90,-30,'left');
+ // header and running figures
+ const g=X.createLinearGradient(0,0,0,130);g.addColorStop(0,'rgba(3,5,11,.75)');g.addColorStop(1,'rgba(3,5,11,0)');X.fillStyle=g;X.fillRect(0,0,W,130);
+ txt('Follow a photon',36,52,{s:30,w:600});txt(q?'from a quasar to a line in the BOSS spectrum':'from a red giant to a line in the APOGEE spectrum',36,84,{s:20,c:'#9aa1b2'});
+ if(t>4.5&&t<24){const k=cl(Math.min((t-4.5)/1,(24-t)/1));X.globalAlpha=k;const x=W-36;
+  if(q){txt(`${(9.5*e).toFixed(1)} of 9.5 billion years`,x,52,{s:26,w:600,a:'right'});txt(`wavelength ${(279.8*fz).toFixed(0)} nm · stretched × ${fz.toFixed(2)}`,x,84,{s:20,a:'right',c:col});
+   X.strokeStyle=col;X.lineWidth=2.5;X.beginPath();for(let i=0;i<=200;i++){const px=x-420+i*2.1,py=116+12*Math.sin(i*2.1/(5.5*fz)-t*4);i?X.lineTo(px,py):X.moveTo(px,py)}X.stroke()}
+  else{txt('thousands of years across the Milky Way',x,52,{s:26,w:600,a:'right'});txt('infrared light, 1.6 µm · shown in false color · distance illustrative',x,84,{s:20,a:'right',c:'#ffb38a'})}X.globalAlpha=1}
+ if(t>59.6)phSpec(cl((t-59.6)/1.2),q);
+ // caption
+ const C=PHC[PH.kind];let i=0;while(i<C.length-1&&t>=C[i+1][0])i++;const k=cl(Math.min((t-C[i][0])/.6,i<C.length-1?(C[i+1][0]-t)/.4:1));
+ const g2=X.createLinearGradient(0,H-210,0,H);g2.addColorStop(0,'rgba(3,5,11,0)');g2.addColorStop(.5,'rgba(3,5,11,.78)');g2.addColorStop(1,'rgba(3,5,11,.92)');X.fillStyle=g2;X.fillRect(0,H-210,W,210);
+ X.font='400 31px Literata, Georgia, serif';const ls=phWrap(C[i][1],1280);X.globalAlpha=k;ls.forEach((l,j)=>txt(l,W/2,H-62-(ls.length-1-j)*42,{s:31,a:'center'}));X.globalAlpha=1;
+ txt('Distances and sizes are compressed; shapes are simplified. Travel time: flat ΛCDM, Planck 2018.',W/2,H-22,{s:16,a:'center',c:'#6c7385'});
+ X.fillStyle='#232a3c';X.fillRect(0,H-5,W,5);X.fillStyle='#ffd166';X.fillRect(0,H-5,W*t/PH.T,5);
+ if(!PH.play&&t<PH.T){txt('paused · click to continue',W-36,H-22,{s:16,a:'right',c:'#ffd166'})}
+ if($('imstat').textContent!=C[i][1])$('imstat').textContent=C[i][1]}
+function imCrop(){$('stage').classList.toggle('crop',IM.on&&NARROW.matches&&!document.fullscreenElement)}NARROW.addEventListener('change',imCrop);
+function imToggle(v){if(v&&PH.on)phToggle(false);document.body.classList.toggle('imo',v);IM.on=v;if(!v&&IM.ch)chToggle(false);setTimeout(imCrop,0);cv.style.touchAction=v?'none':'';$('tryp').hidden=!v;$('tryb').classList.toggle('on',v);$('tryb').textContent=v?'◀ Back to the film':'Try it yourself';document.body.classList.toggle('im',v);
  if(v){IM.wasPlay=play;setPlay(false);held=false;if(!IM.list)IM.list=genConf(IM.cf);IM.u=0;IM.goal=0;IM.pend=null}else{if(IM.wasPlay)setPlay(true)}}
 // ---------- Try it yourself: the whole FPS as a 3D model you can turn with the mouse ----------
 // Units: mm. Focal plane at z=0, the telescope above (+z). World y = -(sim y) so the top view matches the 2D views.
@@ -1670,14 +1727,14 @@ function recToggle(){const b=$('recb');if(REC.mr){REC.mr.stop();return}
 $('recb').onclick=recToggle;
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(video&&play&&vt<4){vt+=dt;X.setTransform(cv.width/W,0,0,cv.height/H,0,0);titleCard(cl(Math.min(vt,4-vt)),['SDSS-V · du Pont Telescope · Las Campanas','From field to spectrum','The robotic Focal Plane System (FPS)'],1);requestAnimationFrame(frame);return}
- if(play&&!(NV.lock&&NV.on&&!IM.on)){tt+=dt*spd/(S[st].d||DUR);if(tt>=1&&NV.on&&busy())tt=1;else if(tt>=1){if(st<S.length-1){show(st+1);if(step){setPlay(false);held=true;if(window.speechSynthesis)speechSynthesis.resume();if(NV.cur&&!NV.cur.ended&&!NV.cur.bad)NV.cur.play().catch(()=>{})}}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
+ if(play&&!(NV.lock&&NV.on&&!IM.on&&!PH.on)){tt+=dt*spd/(S[st].d||DUR);if(tt>=1&&NV.on&&busy())tt=1;else if(tt>=1){if(st<S.length-1){show(st+1);if(step){setPlay(false);held=true;if(window.speechSynthesis)speechSynthesis.resume();if(NV.cur&&!NV.cur.ended&&!NV.cur.bad)NV.cur.play().catch(()=>{})}}else if(video){ot+=dt;tt=1;if(ot>6){setVideo(false,true);setPlay(false)}}else{tt=1;setPlay(false)}}}
  X.setTransform(cv.width/W,0,0,cv.height/H,0,0);
- if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
+ if(!IM.on&&!PH.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(PH.on)phScene(dt);else if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
- if(NV.lock&&NV.on&&!IM.on){X.fillStyle='rgba(5,7,13,.55)';X.fillRect(0,0,W,H);const w=560,x=(W-w)/2,y=H/2-60;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(x,y,w,120);X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(x,y,w,120);txt('▶  Tap to start',W/2,y+58,{s:40,w:600,a:'center',c:'#ffd166'});txt('with narration and music',W/2,y+96,{s:22,a:'center',c:'#c9cfdc'})}
+ if(NV.lock&&NV.on&&!IM.on&&!PH.on){X.fillStyle='rgba(5,7,13,.55)';X.fillRect(0,0,W,H);const w=560,x=(W-w)/2,y=H/2-60;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(x,y,w,120);X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(x,y,w,120);txt('▶  Tap to start',W/2,y+58,{s:40,w:600,a:'center',c:'#ffd166'});txt('with narration and music',W/2,y+96,{s:22,a:'center',c:'#c9cfdc'})}
  drawFlash(dt);
  {const crop=$('stage').classList.contains('crop');if(REC.mr){X.globalAlpha=.85;txt('github.com/pvera-sci',(crop?1050:W)-22,34,{s:22,a:'right',c:'#e8eaf0'});X.globalAlpha=1;const t=(performance.now()-REC.t0)/1000|0,l='■ Stop '+(t/60|0)+':'+String(t%60).padStart(2,'0');if(REC.lbl!==l){REC.lbl=l;$('recb').textContent=l}}}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v109','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v110','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

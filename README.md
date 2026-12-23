@@ -35,7 +35,7 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v109 · December 2026
+Created by Pablo Vera · v110 · December 2026
 
 ## Real spectra (optional)
 
@@ -52,6 +52,10 @@ Commit the new `data/spectra.json`; the page then labels them "real SDSS DR19 sp
 ## Try it yourself
 
 The interactive mode shows the whole FPS as a 3D model (drag to turn, scroll to zoom): thermal enclosure, focal plate with 500 robots, 60 fiducials and 6 guide cameras, glycol cooling, patch panels with the fibers running from the robots to the outside, the FBI integrating spheres, the BOSS slithead box and the APOGEE gang connector, latched to the du Pont Cassegrain focus. The enclosure turns see-through while the robots move. Component layout follows photos from the du Pont team and Kollmeier et al. 2025 (arXiv:2507.06989); proportions are approximate.
+
+## Follow a photon
+
+"Follow a photon" (Explore group) is one continuous 3D flight, from a quasar or a red giant, through the du Pont telescope and a robot's fiber, to a line in the spectrum. The scene is in `js/photon.js`. Distances and sizes are compressed and shapes are simplified; the spectra are synthetic. The quasar's light-travel time (9.5 billion years at z = 1.49) uses a flat ΛCDM cosmology with H0 = 67.4 km/s/Mpc and Ωm = 0.315 (Planck 2018).
 
 ## 3D model
 

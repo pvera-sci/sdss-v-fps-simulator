@@ -77,7 +77,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
-<script type="module" src="js/fps3d.js?v101"></script>
+<script type="module" src="js/fps3d.js?v102"></script>
 </head>
 <body>
 <header>
@@ -147,7 +147,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v101';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v102';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -1265,10 +1265,21 @@ const STY={doc:{name:'Documentary piano',wet:.42,lp:6500,vinyl:0,
 console.log('[music] style: documentary piano + strings');
 function mTick(){const c=M.ctx;while(M.next<c.currentTime+1){const d=STY[M.style].bar(M.next,M.ci);M.ci++;M.next+=d}}
 function setStyle(k){M.style=k;M.ci=0;if(!M.ctx)return;const c=M.ctx,s=STY[k],n=c.currentTime;M.wet.gain.setTargetAtTime(s.wet,n,.5);M.lp.frequency.setTargetAtTime(s.lp,n,.5);M.vinyl.gain.setTargetAtTime(s.vinyl,n,.5);M.next=Math.max(M.next,n+.2)}
-function mStart(){const c=M.ctx;if(!c||!M.on||c.state!='running')return;const n=c.currentTime,g=M.out.gain;g.cancelScheduledValues(n);g.setTargetAtTime(.9,n,.05);if(!M.timer){M.next=n+.01;M.ci=2;M.first=true;M.timer=setInterval(mTick,200);mTick()}}
-function music(v){try{if(v&&!M.ctx){mInit();setStyle(M.style);M.ctx.onstatechange=mStart}if(!M.ctx)return;const c=M.ctx,g=M.out.gain;M.on=v;
+// Recorded soundtrack: one calm instrumental track in a loop; its quiet ending is joined to its soft beginning by a crossfade between two players. They go through M.out, so the voice still ducks them and "Record" captures them.
+// If the files cannot be loaded, the synthesized piece above plays instead. (Before v102 the synthesized piece was the only music.)
+const TRK={src:['audio/music/v102-calma.mp3','audio/music/v102-calma.mp3'],lv:.25,el:[],g:[],cur:0,xf:false,bad:false,un:false};
+function trkInit(){const c=M.ctx;TRK.src.forEach((u,i)=>{const a=new Audio();a.preload=i?'none':'auto';a.src=u;a.onerror=()=>{if(!TRK.bad){TRK.bad=true;M.next=c.currentTime+.05;M.ci=2;M.first=true}};
+  const g=c.createGain();g.gain.value=i?0:TRK.lv;c.createMediaElementSource(a).connect(g);g.connect(M.out);TRK.el[i]=a;TRK.g[i]=g})}
+function trkTick(){if(TRK.bad){mTick();return}const a=TRK.el[TRK.cur],c=M.ctx;if(a.paused)a.play().catch(()=>{});
+ if(!TRK.xf&&a.duration&&a.currentTime>a.duration-12){TRK.xf=true;const o=1-TRK.cur,b=TRK.el[o],n=c.currentTime,go=TRK.g[o].gain,gc=TRK.g[TRK.cur].gain;b.currentTime=0;b.play().catch(()=>{});
+  go.cancelScheduledValues(n);go.setValueAtTime(0,n);go.linearRampToValueAtTime(TRK.lv,n+4);gc.cancelScheduledValues(n);gc.setValueAtTime(TRK.lv,n+4);gc.linearRampToValueAtTime(0,n+11.5);
+  setTimeout(()=>{a.pause();TRK.cur=o;TRK.xf=false},12500)}}
+function mStart(){const c=M.ctx;if(!c||!M.on||c.state!='running')return;const n=c.currentTime,g=M.out.gain;g.cancelScheduledValues(n);g.setTargetAtTime(.9,n,.05);
+ if(!TRK.un&&!TRK.bad){TRK.un=true;const b=TRK.el[1];b.play().then(()=>{if(TRK.cur==0&&!TRK.xf){b.pause();b.currentTime=0}}).catch(()=>{TRK.un=false})}
+ if(!M.timer){M.next=n+.01;M.ci=2;M.first=true;M.timer=setInterval(trkTick,250);trkTick()}}
+function music(v){try{if(v&&!M.ctx){mInit();trkInit();setStyle(M.style);M.ctx.onstatechange=mStart}if(!M.ctx)return;const c=M.ctx,g=M.out.gain;M.on=v;
  if(v){c.resume().then(mStart,()=>{});mStart()}
- else{g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(0,c.currentTime,.3);setTimeout(()=>{if(!M.on&&M.timer){clearInterval(M.timer);M.timer=null}},1500)}
+ else{g.cancelScheduledValues(c.currentTime);g.setTargetAtTime(0,c.currentTime,.3);setTimeout(()=>{if(!M.on&&M.timer){clearInterval(M.timer);M.timer=null;TRK.el.forEach(a=>a.pause())}},1500)}
  $('mus').textContent=v?'Music: on':'Music: off';$('mus').classList.toggle('on',v)}catch(e){console.error(e)}}
 $('mus').onclick=()=>{if(M.on&&M.ctx&&M.ctx.state=='running')music(false);else{M.on=true;fresh();music(true)}};
 // Music is on by default. Browsers only allow sound after a first click or key press, so the audio
@@ -1302,7 +1313,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v101 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v102 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1339,7 +1350,7 @@ function busy(){return (NV.cur&&!NV.cur.ended&&!NV.cur.bad)||(window.speechSynth
 function playLine(n,text){if(NV.cur&&!NV.cur.ended&&!NV.cur.paused&&!NV.cur.bad){const prev=NV.cur;prev.onended=()=>{duck(false);playLine(n,text)};return}const a=clip(n);const fb=()=>{if(n<=22&&NV.lang=='en')say(text)};if(a.bad){fb();return}NV.cur=a;a.currentTime=0;duck(true);a.onended=()=>duck(false);a.play().catch(e=>{duck(false);if(e&&e.name=='NotAllowedError'){NV.cur=null;NV.pend=[n,text];return}a.bad=true;fb()})}
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const pref=[/Daniel/,/Google UK English Male/,/Arthur/,/Serena/,/Google US English/,/Samantha/,/Microsoft (Guy|Ryan|Aria|Jenny)/,/en-GB/];for(const r of pref){const v=vs.find(v=>r.test(v.name)||r.test(v.lang));if(v)return v}return vs[0]||null}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{NV.voice=pickVoice()};
-function duck(d){if(!M.ctx||!M.on)return;const c=M.ctx;M.out.gain.setTargetAtTime(d?.28:.9,c.currentTime,.4)}
+function duck(d){if(!M.ctx||!M.on)return;const c=M.ctx;M.out.gain.setTargetAtTime(d?.28:.9,c.currentTime,d?.12:.5)}
 function say(text){if(!NV.on||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(say0(text));u.lang='en-GB';u.rate=.95;u.pitch=1;NV.voice=NV.voice||pickVoice();if(NV.voice)u.voice=NV.voice;
  u.onstart=()=>duck(true);u.onend=()=>{if(!speechSynthesis.pending)duck(false)};speechSynthesis.speak(u)}
 function narReset(){NV.said.clear();if(window.speechSynthesis)speechSynthesis.cancel();if(NV.cur){NV.cur.pause();NV.cur=null}duck(false);(NAR[st]||[]).forEach(([t0],k)=>{if(t0<tt-.002)NV.said.add(st+':'+k)})}
@@ -1531,7 +1542,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(held&&!play)holdHint();
  drawFlash(dt);
  {const crop=$('stage').classList.contains('crop');if(REC.mr){X.globalAlpha=.85;txt('github.com/pvera-sci',(crop?1050:W)-22,34,{s:22,a:'right',c:'#e8eaf0'});X.globalAlpha=1;const t=(performance.now()-REC.t0)/1000|0,l='■ Stop '+(t/60|0)+':'+String(t%60).padStart(2,'0');if(REC.lbl!==l){REC.lbl=l;$('recb').textContent=l}}}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v101','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v102','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

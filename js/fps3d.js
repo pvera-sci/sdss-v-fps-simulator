@@ -70,8 +70,8 @@ function make(rob, fids) {
     add(cylZ(5, 5, 200, 16), M.steel, x, y, 160); box(x - 25, x + 25, y - 25, y + 25, 40, 70, M.alu);
   }
   // thermal enclosure: front ring, main drum, base
-  add(cylZ(395, 395, 85, 96, true), M.anod, 0, 0, 2.5);
-  add(ringZ(355, 395), M.anod2, 0, 0, 45);
+  add(cylZ(395, 395, 150, 96, true), M.anod, 0, 0, 35);
+  add(ringZ(378, 395), M.anod2, 0, 0, 110);
   add(cylZ(432, 432, 220, 96, true), M.anod, 0, 0, -150);
   add(ringZ(395, 432), M.anod2, 0, 0, -40);
   add(new THREE.CircleGeometry(432, 96), M.anod2, 0, 0, -260).rotation.x = Math.PI;
@@ -139,33 +139,45 @@ function make(rob, fids) {
 
   // the wok (focal plate): brushed metal disk with a hole for each robot and fiducial
   { const T = 2048, c = document.createElement('canvas'); c.width = c.height = T; const x = c.getContext('2d'), k = T / 2 / 360;
-    const g = x.createRadialGradient(T / 2, T / 2, 0, T / 2, T / 2, T / 2); g.addColorStop(0, '#5a606c'); g.addColorStop(1, '#474c57'); x.fillStyle = g; x.fillRect(0, 0, T, T);
+    const g = x.createRadialGradient(T / 2, T / 2, 0, T / 2, T / 2, T / 2); g.addColorStop(0, '#2b2e35'); g.addColorStop(1, '#22252b'); x.fillStyle = g; x.fillRect(0, 0, T, T);
     x.globalAlpha = .06; for (let i = 0; i < 360; i++) { x.strokeStyle = i % 2 ? '#fff' : '#000'; x.beginPath(); x.arc(T / 2, T / 2, i * k, 0, 7); x.stroke(); } x.globalAlpha = 1;
-    for (const p of rob) { x.fillStyle = '#15171c'; x.beginPath(); x.arc(T / 2 + p.x * k, T / 2 + p.y * k, 5.2 * k, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1.5; x.stroke(); }
+    for (const p of rob) { x.fillStyle = '#0c0d10'; x.beginPath(); x.arc(T / 2 + p.x * k, T / 2 + p.y * k, 6.2 * k, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1.5; x.stroke(); }
     for (const p of fids) { x.fillStyle = '#3a3f48'; x.beginPath(); x.arc(T / 2 + p.x * k, T / 2 + p.y * k, 3.2 * k, 0, 7); x.fill(); }
     const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
-    const top = std(0xffffff, .7, .5, {map: tx});
+    const top = std(0xffffff, .6, .45, {map: tx});
     const g2 = new THREE.CircleGeometry(360, 128); add(g2, top, 0, 0, 0, false).receiveShadow = true;
     add(cylZ(360, 360, 12, 128, true), M.alu, 0, 0, -6);
     const back = add(new THREE.RingGeometry(0, 360, 128), M.anod2, 0, 0, -12, false); back.rotation.x = Math.PI; }
-  // six guide cameras (GFA) around the plate
-  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; add(cylZ(24, 24, 28, 8), M.gfa, 372 * Math.cos(a), 372 * Math.sin(a), 8).rotation.z = Math.PI / 8;
-    add(new THREE.CircleGeometry(10, 24), std(0x0a0c12, .2, .05), 372 * Math.cos(a), 372 * Math.sin(a), 22.2, false); }
-  // fiducials: fixed pins with a metrology fiber in the middle
-  const fidG = cylZ(2.6, 2.6, 6, 16), fidI = new THREE.InstancedMesh(fidG, M.alu, fids.length); const mt = new THREE.Matrix4(), I = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
-  fids.forEach((p, i) => fidI.setMatrixAt(i, mt.compose(new THREE.Vector3(p.x, -p.y, 3), I, ONE))); S.add(fidI);
+  // Heights above the plate (mm). As in the photos, almost the whole robot stands in front of the plate:
+  // the metal collar is bolted to it, and the fiber tips sit HT above it, on the focal surface.
+  const HT = 92;
+  // six guide cameras (GFA) around the plate, raised on posts to the focal surface
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6, x = 372 * Math.cos(a), y = 372 * Math.sin(a);
+    add(cylZ(11, 13, HT - 28, 20), M.anod2, x, y, (HT - 28) / 2); add(cylZ(24, 24, 28, 8), M.gfa, x, y, HT - 14).rotation.z = Math.PI / 8;
+    add(new THREE.CircleGeometry(10, 24), std(0x0a0c12, .2, .05), x, y, HT + .2, false); }
+  // fiducials: fixed black posts with metal rings and a gray tip that carries a metrology fiber
+  const mt = new THREE.Matrix4(), I = new THREE.Quaternion(), ONE = new THREE.Vector3(1, 1, 1);
+  const fixedAt = (g, m, list, z, n = list.length) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = true; o.receiveShadow = true; list.forEach((p, i) => o.setMatrixAt(i, mt.compose(new THREE.Vector3(p.x, -p.y, z), I, ONE))); S.add(o); return o; };
+  fixedAt(cylZ(3.6, 3.6, 66, 14), M.arm, fids, 33); fixedAt(cylZ(4.6, 4.6, 3, 14), M.steel, fids, 56); fixedAt(cylZ(4.6, 4.6, 3, 14), M.steel, fids, 63);
+  fixedAt(cylZ(1.7, 3.6, 12, 14), M.arm, fids, 72); fixedAt(cylZ(2, 1.7, HT - 78, 14), M.alu, fids, (HT + 78) / 2); fixedAt(cylZ(5.4, 5.4, 4, 14), M.steel, fids, 2);
 
-  // the 500 robots: vertical bodies behind the plate, alpha and beta arms in front of it
+  // the 500 robots
   const N = rob.length, inst = (g, m) => { const o = new THREE.InstancedMesh(g, m, N); o.castShadow = true; o.receiveShadow = true; S.add(o); return o; };
-  const bodyParts = [[cylZ(4.6, 4.6, 87, 16), M.rbody, -51.5], [cylZ(5.2, 5.2, 13, 16), M.rgear, -101.5], [cylZ(5.6, 5.6, 67, 16), M.rmot, -141.5], [new THREE.BoxGeometry(9, 3, 70), M.rpcb, -210]];
-  for (const [g, m, z] of bodyParts) { const o = inst(g, m); rob.forEach((p, i) => o.setMatrixAt(i, mt.compose(new THREE.Vector3(p.x, -p.y, z), I, ONE))); }
-  const aI = inst(cylZ(3.2, 3.2, 6, 20), M.arm);
-  const alphaI = inst(new THREE.BoxGeometry(1, 4.4, 2.6), M.anod2);
-  const betaI = inst(new THREE.BoxGeometry(1, 3.6, 3.2), M.arm);
+  // fixed parts: behind the plate the gray motor housing and the electronics; on the plate the bolted metal collar; above it the black alpha housing
+  fixedAt(cylZ(5.6, 5.6, 100, 16), M.rmot, rob, -62); fixedAt(cylZ(5.2, 5.2, 12, 16), M.rgear, rob, -118); fixedAt(cylZ(5, 5, 50, 16), M.rbody, rob, -149); fixedAt(new THREE.BoxGeometry(9, 3, 70), M.rpcb, rob, -210);
+  fixedAt(cylZ(7.2, 7.2, 7, 24), M.alu, rob, 3.5);
+  { const ear = new THREE.BoxGeometry(21, 6, 3), o = fixedAt(ear, M.alu, rob, 1.5), qe = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 6);
+    rob.forEach((p, i) => o.setMatrixAt(i, mt.compose(new THREE.Vector3(p.x, -p.y, 1.5), qe, ONE)));
+    const bolts = []; rob.forEach(p => { for (const s of [-1, 1]) bolts.push({x: p.x + s * 8.6 * Math.cos(Math.PI / 6), y: p.y - s * 8.6 * Math.sin(Math.PI / 6)}); }); fixedAt(cylZ(1.5, 1.5, 1.6, 8), M.steel, bolts, 3.6); }
+  fixedAt(cylZ(5.8, 5.8, 20, 20), M.arm, rob, 17);
+  // moving parts: the alpha stage turns about the robot axis and carries the slender column of the beta axis; the beta arm on top holds the fibers
+  const alphaI = inst(new THREE.BoxGeometry(1, 7.5, 7), M.arm);
+  const colI = inst(cylZ(2.7, 2.9, 52, 14), M.arm);
+  const colFib = inst(cylZ(.55, .55, 48, 6), std(FC.met, 0, .4));
+  const betaI = inst(new THREE.BoxGeometry(1, 3.8, 3.4), M.arm);
   const betaFib = inst(new THREE.BoxGeometry(1, .7, .5), std(FC.met, 0, .4));
-  const ferI = inst(cylZ(1.9, 1.9, 3.2, 16), M.ferr);
+  const ferI = inst(cylZ(1.9, 2.1, 6, 16), M.ferr);
   const capI = inst(cylZ(1.25, 1.25, .4, 16), new THREE.MeshBasicMaterial({color: 0xffffff}));
-  rob.forEach((p, i) => aI.setMatrixAt(i, mt.compose(new THREE.Vector3(p.x, -p.y, 3), I, ONE)));
   // fibers from each robot down to the bundles: APOGEE red (robots that have one), BOSS blue, metrology yellow
   const fp = [], fcol = [], metIdx = [];
   rob.forEach(p => { const x = p.x, y = -p.y; [[FC.apogee, -2.2, p.ap], [FC.boss, 0, 1], [FC.met, 2.2, 1]].forEach(([c, dx, on], j) => { if (!on) return;
@@ -211,17 +223,19 @@ function make(rob, fids) {
     L.forEach((p, i) => {
       const u = U(p), [a, b] = p.ty == 'none' ? [A0F, Math.PI] : ang(p, u), ex = p.x + L1 * Math.cos(a), ey = p.y + L1 * Math.sin(a), ff = fib(p, a, b);
       // alpha arm (from the robot axis to the elbow), beta arm (elbow to fiber tip)
-      const ax = -a; q.setFromAxisAngle(Z, ax);
-      alphaI.setMatrixAt(i, mt.compose(v3.set((p.x + ex) / 2, -(p.y + ey) / 2, 6.5), q, sc.set(L1 + 4, 1, 1)));
+      q.setFromAxisAngle(Z, -a);
+      alphaI.setMatrixAt(i, mt.compose(v3.set((p.x + ex) / 2, -(p.y + ey) / 2, 30.5), q, sc.set(L1 + 7, 1, 1)));
+      colI.setMatrixAt(i, mt.compose(v3.set(ex, -ey, 60), I, ONE));
+      colFib.setMatrixAt(i, mt.compose(v3.set(ex + 3.4 * Math.sin(a), -(ey - 3.4 * Math.cos(a)), 60), I, ONE));
       const bx = ff[0] - ex, by = ff[1] - ey, bl = Math.hypot(bx, by); q.setFromAxisAngle(Z, -Math.atan2(by, bx));
-      betaI.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, 9.4), q, sc.set(bl + 3, 1, 1)));
-      betaFib.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, 11.1), q, sc.set(bl - 2, 1, 1)));
-      ferI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], 10), I, ONE));
-      capI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], 11.65), I, ONE)); capI.setColorAt(i, col.set(p.ty == 'none' ? '#596178' : COL[p.ty]));
-      if (fbiK > .01) { fg.position.setXYZ(nf, ff[0], -ff[1], 12.5); fg.color.setXYZ(nf++, fbiK, .16 * fbiK, .1 * fbiK); capI.setColorAt(i, col.lerp(RED, fbiK)); }
+      betaI.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 4.7), q, sc.set(bl + 4, 1, 1)));
+      betaFib.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 2.8), q, sc.set(bl - 2, 1, 1)));
+      ferI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], HT - 3), I, ONE));
+      capI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], HT + .25), I, ONE)); capI.setColorAt(i, col.set(p.ty == 'none' ? '#596178' : COL[p.ty]));
+      if (fbiK > .01) { fg.position.setXYZ(nf, ff[0], -ff[1], HT + 1.5); fg.color.setXYZ(nf++, fbiK, .16 * fbiK, .1 * fbiK); capI.setColorAt(i, col.lerp(RED, fbiK)); }
     });
-    for (const o2 of [alphaI, betaI, betaFib, ferI, capI]) o2.instanceMatrix.needsUpdate = true; capI.instanceColor.needsUpdate = true;
-    if (fbiK > .01) for (const f of fids) { fg.position.setXYZ(nf, f.x, -f.y, 7); fg.color.setXYZ(nf++, fbiK, .16 * fbiK, .1 * fbiK); }
+    for (const o2 of [alphaI, colI, colFib, betaI, betaFib, ferI, capI]) o2.instanceMatrix.needsUpdate = true; capI.instanceColor.needsUpdate = true;
+    if (fbiK > .01) for (const f of fids) { fg.position.setXYZ(nf, f.x, -f.y, HT + 1.5); fg.color.setXYZ(nf++, fbiK, .16 * fbiK, .1 * fbiK); }
     fbiGlow.geometry.setDrawRange(0, nf); fg.position.needsUpdate = fg.color.needsUpdate = true; fbiGlow.visible = nf > 0;
     // metrology fibers behind the plate carry the FBI light: yellow jacket, red light
     for (const k of metIdx) for (let j = 0; j < 12; j += 3) { fCol.array[k + j] = metBase[k + j] * (1 - fbiK) + 1 * fbiK; fCol.array[k + j + 1] = metBase[k + j + 1] * (1 - fbiK) + .25 * fbiK; fCol.array[k + j + 2] = metBase[k + j + 2] * (1 - fbiK) + .2 * fbiK; }
@@ -232,8 +246,8 @@ function make(rob, fids) {
       if (p.ty == 'none') continue; const po = p.ord ?? p.del, ff = fib(p, p.a1, p.b1);
       if (p.ty == 'sky') { if (sh >= 1) SH.nS++; continue; }
       const f = Math.min(1, Math.max(0, (sh - po * .6) / .4)); col.set(SKC[p.ty] || '#fff');
-      if (f > 0 && f < 1) { bg.position.setXYZ(nb * 2, ff[0], -ff[1], 650); bg.position.setXYZ(nb * 2 + 1, ff[0], -ff[1], 12 + 638 * (1 - f)); bg.color.setXYZ(nb * 2, col.r, col.g, col.b); bg.color.setXYZ(nb * 2 + 1, col.r, col.g, col.b); nb++; }
-      if (f >= 1) { SH.lit++; if (p.ty == 'apogee') SH.lA++; sg.position.setXYZ(ns, ff[0], -ff[1], 12.5); sg.color.setXYZ(ns++, col.r, col.g, col.b); }
+      if (f > 0 && f < 1) { bg.position.setXYZ(nb * 2, ff[0], -ff[1], 650); bg.position.setXYZ(nb * 2 + 1, ff[0], -ff[1], HT + 2 + (648 - HT) * (1 - f)); bg.color.setXYZ(nb * 2, col.r, col.g, col.b); bg.color.setXYZ(nb * 2 + 1, col.r, col.g, col.b); nb++; }
+      if (f >= 1) { SH.lit++; if (p.ty == 'apogee') SH.lA++; sg.position.setXYZ(ns, ff[0], -ff[1], HT + 1.5); sg.color.setXYZ(ns++, col.r, col.g, col.b); }
     }
     beams.geometry.setDrawRange(0, nb * 2); bg.position.needsUpdate = bg.color.needsUpdate = true; starGlow.geometry.setDrawRange(0, ns); sg.position.needsUpdate = sg.color.needsUpdate = true;
     R.render(S, cam);

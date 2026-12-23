@@ -134,7 +134,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v94';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v95';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -1284,7 +1284,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v94 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v95 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1373,7 +1373,7 @@ function im3D(dt,L,U){
  const cyl=(r,z0,z1,fill,a,n=48,a0=0,a1=2*Math.PI,edge)=>{for(let i=0;i<n;i++){const t0=a0+(a1-a0)*i/n,t1=a0+(a1-a0)*(i+1)/n,tm=(t0+t1)/2;poly([[r*Math.cos(t0),r*Math.sin(t0),z0],[r*Math.cos(t1),r*Math.sin(t1),z0],[r*Math.cos(t1),r*Math.sin(t1),z1],[r*Math.cos(t0),r*Math.sin(t0),z1]],shade(fill,Math.cos(tm),Math.sin(tm),0),a,edge)}};
  const ann=(r0,r1,z,fill,a,n=48,bias=0)=>{for(let i=0;i<n;i++){const t0=2*Math.PI*i/n,t1=2*Math.PI*(i+1)/n;poly([[r0*Math.cos(t0),r0*Math.sin(t0),z],[r1*Math.cos(t0),r1*Math.sin(t0),z],[r1*Math.cos(t1),r1*Math.sin(t1),z],[r0*Math.cos(t1),r0*Math.sin(t1),z]],fill,a,null,bias)}};
  const box=(x0,x1,y0,y1,z0,z1,fill,a,edge)=>{const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],N=[[0,0,-1],[0,0,1],[0,-1,0],[0,1,0],[1,0,0],[-1,0,0]];[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]].forEach((f,k)=>poly(f.map(i=>v[i]),shade(fill,...N[k]),a,edge))};
- const K='#14171e',KE='rgba(80,92,115,.35)';
+ const above=V.c[2]>-6,K='#14171e',KE='rgba(80,92,115,.35)';
  const LD=(()=>{const l=[-.35*V.r[0]+.55*V.u[0]-.75*V.f[0],-.35*V.r[1]+.55*V.u[1]-.75*V.f[1],-.35*V.r[2]+.55*V.u[2]-.75*V.f[2]],n=Math.hypot(...l);return l.map(v=>v/n)})();
  const shade=(hex,nx,ny,nz)=>{const k=.45+.75*Math.max(0,nx*LD[0]+ny*LD[1]+nz*LD[2]),v=parseInt(hex.slice(1),16);return`rgb(${Math.min(255,((v>>16)&255)*k+8*k)|0},${Math.min(255,((v>>8)&255)*k+9*k)|0},${Math.min(255,(v&255)*k+12*k)|0})`};
  // the telescope above: Cassegrain flange of the instrument rotator (wireframe, so it never hides the robots)
@@ -1391,7 +1391,7 @@ function im3D(dt,L,U){
  const OA=400,OR=OA/Math.cos(Math.PI/8),Z0=-640,Z1=-262,fc=(k,u,v,o=0)=>{const a0=-Math.PI/2+k*Math.PI/4-Math.PI/8,a1=a0+Math.PI/4,x0=OR*Math.cos(a0),y0=OR*Math.sin(a0),x1=OR*Math.cos(a1),y1=OR*Math.sin(a1),nm=-Math.PI/2+k*Math.PI/4;return[x0+(x1-x0)*u+o*Math.cos(nm),y0+(y1-y0)*u+o*Math.sin(nm),Z1+(Z0-Z1)*v]};
  for(let k=0;k<8;k++){const nm=-Math.PI/2+k*Math.PI/4;poly([fc(k,0,0),fc(k,1,0),fc(k,1,1),fc(k,0,1)],shade(k==0?'#8d95a3':'#16191f',Math.cos(nm),Math.sin(nm),0),HA,KE)}
  {const top=[],bot=[];for(let k=0;k<8;k++){top.push(fc(k,0,0));bot.push(fc(k,0,1))}poly(bot,'#0d1016',Math.min(1,HA+.15),KE);poly(top,'#141821',HA*.8,KE)}
- const FC=['#f2c230','#2f6fdb','#7fd3e6'];
+ const FC=['#e2403f','#2f6fdb','#f2c230'];// APOGEE red, BOSS blue, metrology yellow (Pablo)
  for(const k of[1,7]){const s=k==1?1:-1,nm=-Math.PI/2+k*Math.PI/4,PP=(u,v,o=3)=>fc(k,.1+.8*u,.1+.75*v,o);
   poly([PP(-.04,-.05,2),PP(1.04,-.05,2),PP(1.04,1.05,2),PP(-.04,1.05,2)],shade('#5a1616',Math.cos(nm),Math.sin(nm),0),.98,'#2a0c0c');// red-framed panel
   seg(PP(.3,-.12,8),PP(.7,-.12,8),'#2a2f3a',7,1);for(const u of[.15,.5,.85])box(...(()=>{const q=PP(u,1.1,4);return[q[0]-14,q[0]+14,q[1]-14,q[1]+14,q[2]-10,q[2]+6]})(),'#1a1d24',.98);// handle and hinges
@@ -1412,12 +1412,14 @@ function im3D(dt,L,U){
  // APOGEE gang connector on the side face, with its cable
  box(OA+2,OA+70,-45,45,-600,-530,'#2a2f3a',.98,'#5d6679');pline([[OA+36,0,-600],[OA+36,0,-720],[OA-40,60,-800]],'#1a1a1a',18,.95);
  // focal plate (wok) with its 500 robots, 60 fiducials and 6 guide cameras
- const above=V.c[2]>-6;ann(0,360,-6,'#262c38',1,72,above?6000:-6000);
+ ann(0,360,-6,'#262c38',HA<.6?.45:1,72,above?6000:-6000);
  for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,cx=372*Math.cos(a),cy=372*Math.sin(a),pts=[];for(let j=0;j<8;j++){const b=j*Math.PI/4+Math.PI/8;pts.push([cx+24*Math.cos(b),cy+24*Math.sin(b),2])}poly(pts,'#7b4fa8',.95,'#c39bff')}
  for(const f of fids){const A=[f.x,-f.y,1];Q.push([P(...A)[2],()=>{const p=P(...A);X.globalAlpha=1;const r=Math.max(1.4,Math.min(4*FL/p[2],1.6*FL/p[2]+1.5));X.fillStyle='#e8eaf0';if(r<4)X.fillRect(p[0]-r,p[1]-r,2*r,2*r);else{X.fillStyle='#8a93a8';X.beginPath();X.arc(p[0],p[1],r,0,7);X.fill();X.fillStyle='#ffd0c8';X.beginPath();X.arc(p[0],p[1],r*.35,0,7);X.fill()}}])}
  for(const p of L){const u=U(p),[a,b]=p.ty=='none'?[A0F,Math.PI]:ang(p,u),e=[p.x+L1*Math.cos(a),p.y+L1*Math.sin(a)],ff=fib(p,a,b);
-  if(HA<.6){const k=(.6-HA)/.46;seg([p.x,-p.y,-8],[p.x,-p.y,-150],'#2b3140',7,.55*k);seg([p.x,-p.y,-150],[p.x*.8,-p.y*.8,-235],'#f2c230',1.4,.45*k)}
-  const sc=FL/P(p.x,-p.y,0)[2];// pixels per mm here
+  const sc=FL/P(p.x,-p.y,0)[2];
+  if(HA<.6||!above){// the robot itself stands vertical behind the plate, like the robot in "What a robot looks like": black body, motors and gearboxes, electronics board, three fibers
+   const k=above?Math.min(1,(.6-HA)/.46):1,x=p.x,y=-p.y;seg([x,y,-8],[x,y,-95],'#1b1f27',7,k);seg([x,y,-95],[x,y,-108],'#b08a3e',7.5,k);seg([x,y,-108],[x,y,-175],'#8f97a5',8,k);seg([x,y,-175],[x,y,-245],'#2f6b3e',5,k);
+   if(sc>1.2)for(const [c,dx] of [['#e2403f',-2.5],['#2f6fdb',0],['#f2c230',2.5]])seg([x+dx,y,-245],[x*.92+dx*3,y*.92,-290],c,.9,.8*k)}
   if(sc<2.2){seg([p.x,-p.y,3],[e[0],-e[1],3],'#7f889c',2.4,.95);seg([e[0],-e[1],5],[ff[0],-ff[1],5],p.ty=='none'?'#596178':COL[p.ty],3,1,-.5);continue}
   // close-up: as in the photos, a black β arm with its yellow fiber, a numbered tag and the ferrule at the tip
   const tc=p.ty=='none'?'#596178':COL[p.ty],ux=(ff[0]-e[0])/L2,uy=(ff[1]-e[1])/L2;
@@ -1433,11 +1435,11 @@ function im3D(dt,L,U){
    if(f>=1){SH.lit++;if(p.ty=='apogee')SH.lA++;Q.push([P(...T)[2]-1,()=>{const q=P(...T),R=Math.max(3,14*FL/q[2]);X.globalAlpha=1;const g=X.createRadialGradient(q[0],q[1],0,q[0],q[1],R);g.addColorStop(0,'#fffbe8');g.addColorStop(.3,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.beginPath();X.arc(q[0],q[1],R,0,7);X.fill()}])}}}
  Q.sort((a,b)=>b[0]-a[0]);X.save();X.beginPath();X.rect(0,0,1050,H);X.clip();for(const q of Q)q[1]();X.globalAlpha=1;
  // labels
- const LAB=[[[0,0,60],'500 robots on the focal plate (wok)',[0,0,1]],[[-150,120,-150],'robot bodies and their fibers, behind the plate',null,1],[[372*Math.cos(Math.PI/6),372*Math.sin(Math.PI/6),10],'6 guide cameras (GFA)',[0,0,1]],[[0,395,45],'thermal enclosure',[0,1,0]],[[-150,-455,-160],'glycol cooling: manifolds and hoses',[0,-1,0]],[[-560,-300,-560],'fiber bundles to the spectrographs',[-1,-1,0]],[[470,0,-565],'APOGEE gang connector',[1,0,0]],[[0,-404,-330],'services: connectors, gauges, valves',[0,-1,0]],[[-283,-283,-420],'patch panels: every robot fiber plugs in here',[-1,-1,0]],[[-95,-445,-215],'FBI integrating spheres: light the metrology fibers',[0,-1,0]],[[0,565,-350],'BOSS slithead box: the 500 BOSS fibers end here',[0,1,0]],[[0,455,260],'latches to the du Pont Cassegrain focus',null]];
- if(IM.lab){const la=moving?.35:1,used=[];for(const [p,t,nrm,xr] of LAB){if(xr&&HA>.5)continue;if(nrm&&nrm[0]*(V.c[0]-p[0])+nrm[1]*(V.c[1]-p[1])+nrm[2]*(V.c[2]-p[2])<0)continue;const A=P(...p);if(A[2]<50||A[1]>H-80||A[1]<20||A[0]<10||A[0]>1040)continue;X.font='400 17px Literata, Georgia, serif';const oy=A[1];{const tw0=X.measureText(t).width;let k=0;while(k<6&&used.some(u=>Math.abs(u[1]-A[1])<28&&A[0]-30<u[0]+u[2]&&A[0]+tw0+30>u[0]-30)){A[1]+=30;k++}used.push([A[0],A[1],tw0])}const w=X.measureText?0:0;X.globalAlpha=la;X.fillStyle='rgba(8,11,20,.72)';const tw=X.measureText(t).width,sd=A[0]+tw+40>1040?-1:1,bx=sd>0?A[0]+10:A[0]-10-tw-16;X.fillRect(bx,A[1]-30,tw+16,26);X.strokeStyle='#ffd166';X.lineWidth=1;X.beginPath();X.moveTo(A[0],oy);X.lineTo(A[0]+10*sd,A[1]-17);X.stroke();X.fillStyle='#ffd166';X.beginPath();X.arc(A[0],oy,3,0,7);X.fill();txt(t,bx+8,A[1]-11,{s:17,c:'#e8eaf0'})}X.globalAlpha=1}
+ const LAB=[[[0,0,60],'500 robots on the focal plate (wok)',[0,0,1]],[[-150,120,-150],'500 robots standing vertical: body, motors, electronics',null,1],[[372*Math.cos(Math.PI/6),372*Math.sin(Math.PI/6),10],'6 guide cameras (GFA)',[0,0,1]],[[0,395,45],'thermal enclosure',[0,1,0]],[[-150,-455,-160],'glycol cooling: manifolds and hoses',[0,-1,0]],[[-560,-300,-560],'fiber bundles to the spectrographs',[-1,-1,0]],[[470,0,-565],'APOGEE gang connector',[1,0,0]],[[0,-404,-330],'services: connectors, gauges, valves',[0,-1,0]],[[-283,-283,-420],'patch panels: every robot fiber plugs in here',[-1,-1,0]],[[-95,-445,-215],'FBI integrating spheres: light the metrology fibers',[0,-1,0]],[[0,565,-350],'BOSS slithead box: the 500 BOSS fibers end here',[0,1,0]],[[0,455,260],'latches to the du Pont Cassegrain focus',null]];
+ if(IM.lab){const la=moving?.35:1,used=[];for(const [p,t,nrm,xr] of LAB){if(xr&&HA>.5)continue;if(nrm&&nrm[0]*(V.c[0]-p[0])+nrm[1]*(V.c[1]-p[1])+nrm[2]*(V.c[2]-p[2])<0)continue;const A=P(...p);if(A[2]<50||A[1]>H-80||A[1]<20||A[0]<10||A[0]>1040)continue;X.font='400 17px Literata, Georgia, serif';const oy=A[1];{const tw0=X.measureText(t).width;let k=0;while(k<6&&used.some(u=>Math.abs(u[1]-A[1])<28&&A[0]-30<u[0]+u[2]&&A[0]+tw0+30>u[0]-30)){A[1]+=30;k++}used.push([A[0],A[1],tw0])}const w=X.measureText?0:0;X.globalAlpha=la;X.fillStyle='rgba(8,11,20,.72)';const tw=X.measureText(t).width,sd=A[0]+tw+40>1040?-1:1,bx=Math.max(8,sd>0?A[0]+10:A[0]-10-tw-16);X.fillRect(bx,A[1]-30,tw+16,26);X.strokeStyle='#ffd166';X.lineWidth=1;X.beginPath();X.moveTo(A[0],oy);X.lineTo(A[0]+10*sd,A[1]-17);X.stroke();X.fillStyle='#ffd166';X.beginPath();X.arc(A[0],oy,3,0,7);X.fill();txt(t,bx+8,A[1]-11,{s:17,c:'#e8eaf0'})}X.globalAlpha=1}
  X.restore();
  txt(CAM.touched?'drag to turn · scroll to zoom toward the pointer':'drag to turn · scroll over the robots to zoom in',30,H-24,{s:17,c:'#9aa1b2'});
- txt(moving?'enclosure see-through while the robots move':IM.xray?'enclosure see-through':'',30,H-50,{s:16,c:'#6c7385'});
+ txt(moving?'enclosure see-through while the robots move':IM.xray?'enclosure see-through':'',30,H-50,{s:16,c:'#6c7385'});{let x=30;txt('fibers:',x,H-76,{s:16,c:'#9aa1b2'});x+=62;for(const [c,l] of [['#e2403f','APOGEE'],['#2f6fdb','BOSS'],['#f2c230','metrology']]){X.fillStyle=c;X.fillRect(x,H-86,18,5);txt(l,x+24,H-76,{s:16,c:'#c9cfdc'});x+=40+l.length*9}}
  return SH}
 function camEv(){const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
  cv.addEventListener('pointerdown',e=>{if(!IM.on)return;const [x]=pt(e);if(x>1050)return;CAM.drag=[e.clientX,e.clientY];CAM.touched=true;cv.setPointerCapture(e.pointerId)});
@@ -1473,7 +1475,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v94','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v95','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

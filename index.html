@@ -102,6 +102,10 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
       <button id="imfold">Fold all</button>
       <button id="imgo">Configure ▶</button>
       <button id="imsh">Open the shutter ✦</button>
+      <span class="dev">View:</span>
+      <button id="imxr">See-through</button>
+      <button id="imlab" class="on">Labels</button>
+      <button id="imcam">Reset view</button>
       <button id="imexit">Back to the film</button>
     </div>
     <div id="steps"></div>
@@ -130,7 +134,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v90';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v91';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -1279,7 +1283,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v90 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v91 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1344,16 +1348,89 @@ function genConf0(kind){let sd=({mixed:11,disk:23,qso:37,cluster:51,halo:67})[ki
   q.a1=((th-Math.atan2(L2*Math.sin(b),L1+L2*Math.cos(b)))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);q.b1=b;return q});return schedule(fixFinal(R0,sd||1),(p,t)=>ease(cl((t*1.25-p.del*.45)/.55)))}
 function imSet(kind){document.querySelectorAll('#tryp [data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf==kind));
  if(IM.u>0.001){IM.pend=kind;IM.goal=0}else{IM.cf=kind;IM.list=genConf(kind);IM.goal=1}}
-function imToggle(v){IM.on=v;$('tryp').hidden=!v;$('tryb').classList.toggle('on',v);
+function imToggle(v){IM.on=v;cv.style.touchAction=v?'none':'';$('tryp').hidden=!v;$('tryb').classList.toggle('on',v);
  if(v){IM.wasPlay=play;setPlay(false);held=false;if(!IM.list)IM.list=genConf(IM.cf);IM.u=0;IM.goal=0;IM.pend=null}else{if(IM.wasPlay)setPlay(true)}}
+// ---------- Try it yourself: the whole FPS as a 3D model you can turn with the mouse ----------
+// Units: mm. Focal plane at z=0, the telescope above (+z). World y = -(sim y) so the top view matches the 2D views.
+const CAM={az:-.55,el:.92,d:2050,tx:0,ty:0,tz:-170,drag:null,touched:false};
+const CAM0={az:CAM.az,el:CAM.el,d:CAM.d};
+IM.ha=.15;IM.xray=false;IM.lab=true;
+function cam3(){const {az,el,d}=CAM,ce=Math.cos(el),c=[CAM.tx+d*ce*Math.sin(az),CAM.ty-d*ce*Math.cos(az),CAM.tz+d*Math.sin(el)];
+ let f=[CAM.tx-c[0],CAM.ty-c[1],CAM.tz-c[2]];const n=Math.hypot(...f);f=f.map(v=>v/n);
+ let r=[f[1],-f[0],0];const rn=Math.hypot(...r)||1;r=r.map(v=>v/rn);const u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];return{c,f,r,u}}
+function im3D(dt,L,U){
+ const V=cam3(),SX=520,SY=450,FL=1250;
+ const P=(x,y,z)=>{const dx=x-V.c[0],dy=y-V.c[1],dz=z-V.c[2],zz=dx*V.f[0]+dy*V.f[1]+dz*V.f[2];return[SX+FL*(dx*V.r[0]+dy*V.r[1]+dz*V.r[2])/zz,SY-FL*(dx*V.u[0]+dy*V.u[1]+dz*V.u[2])/zz,zz]};
+ const Q=[];// draw list: [depth, fn]
+ const moving=Math.abs(IM.u-IM.goal)>1e-3;
+ IM.ha+=((moving||IM.xray?.14:.82)-IM.ha)*Math.min(1,dt*3);const HA=IM.ha;
+ const poly=(pts,fill,a,stroke,bias=0)=>{const pp=pts.map(p=>P(...p));if(pp.some(p=>p[2]<50))return;const d=pp.reduce((s,p)=>s+p[2],0)/pp.length+bias;
+  Q.push([d,()=>{X.globalAlpha=a;X.fillStyle=fill;X.beginPath();pp.forEach((p,i)=>X[i?'lineTo':'moveTo'](p[0],p[1]));X.closePath();X.fill();if(stroke){X.strokeStyle=stroke;X.lineWidth=1;X.stroke()}}])};
+ const seg=(a,b,c,w,al=1,bias=0)=>{const A=P(...a),B=P(...b);if(A[2]<50||B[2]<50)return;const d=(A[2]+B[2])/2+bias;Q.push([d,()=>{X.globalAlpha=al;X.strokeStyle=c;X.lineWidth=Math.max(.6,w*FL/d);X.lineCap='round';X.beginPath();X.moveTo(A[0],A[1]);X.lineTo(B[0],B[1]);X.stroke()}])};
+ const pline=(pts,c,w,al=1)=>{const pp=pts.map(p=>P(...p));if(pp.some(p=>p[2]<50))return;const d=pp.reduce((s,p)=>s+p[2],0)/pp.length;Q.push([d,()=>{X.globalAlpha=al;X.strokeStyle=c;X.lineWidth=Math.max(.6,w*FL/d);X.lineCap='round';X.lineJoin='round';X.beginPath();pp.forEach((p,i)=>X[i?'lineTo':'moveTo'](p[0],p[1]));X.stroke()}])};
+ const ball=(p,r,c1,c2,al=1)=>{const A=P(...p);if(A[2]<50)return;const R=r*FL/A[2];Q.push([A[2]+r,()=>{X.globalAlpha=al;const g=X.createRadialGradient(A[0]-R*.35,A[1]-R*.35,R*.1,A[0],A[1],R);g.addColorStop(0,c1);g.addColorStop(1,c2);X.fillStyle=g;X.beginPath();X.arc(A[0],A[1],R,0,7);X.fill()}])};
+ const cyl=(r,z0,z1,fill,a,n=48,a0=0,a1=2*Math.PI,edge)=>{for(let i=0;i<n;i++){const t0=a0+(a1-a0)*i/n,t1=a0+(a1-a0)*(i+1)/n;poly([[r*Math.cos(t0),r*Math.sin(t0),z0],[r*Math.cos(t1),r*Math.sin(t1),z0],[r*Math.cos(t1),r*Math.sin(t1),z1],[r*Math.cos(t0),r*Math.sin(t0),z1]],fill,a,edge)}};
+ const ann=(r0,r1,z,fill,a,n=48,bias=0)=>{for(let i=0;i<n;i++){const t0=2*Math.PI*i/n,t1=2*Math.PI*(i+1)/n;poly([[r0*Math.cos(t0),r0*Math.sin(t0),z],[r1*Math.cos(t0),r1*Math.sin(t0),z],[r1*Math.cos(t1),r1*Math.sin(t1),z],[r0*Math.cos(t1),r0*Math.sin(t1),z]],fill,a,null,bias)}};
+ const box=(x0,x1,y0,y1,z0,z1,fill,a,edge)=>{const v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];for(const f of [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,3,7,4]])poly(f.map(i=>v[i]),fill,a,edge)};
+ const K='#14171e',KE='rgba(80,92,115,.5)';
+ // the telescope above: Cassegrain flange of the instrument rotator (wireframe, so it never hides the robots)
+ for(let i=0;i<64;i++){const a=i/64*2*Math.PI,b=(i+1)/64*2*Math.PI;seg([560*Math.cos(a),560*Math.sin(a),260],[560*Math.cos(b),560*Math.sin(b),260],'#5d6679',2,.55);seg([470*Math.cos(a),470*Math.sin(a),260],[470*Math.cos(b),470*Math.sin(b),260],'#5d6679',1.2,.35)}
+ for(let k=0;k<3;k++){const a=Math.PI/2+k*2*Math.PI/3,x=455*Math.cos(a),y=455*Math.sin(a);seg([x,y,60],[x,y,260],'#8a93a8',5,.6);box(x-25,x+25,y-25,y+25,40,70,'#9aa3b5',.9)}
+ // thermal enclosure: front ring around the focal plane, main drum, frame and base plate below
+ cyl(395,-40,45,K,HA,64,0,2*Math.PI,KE);ann(355,395,45,'#1b1f28',Math.min(1,HA+.1),64);
+ cyl(432,-260,-40,K,HA,64,0,2*Math.PI,KE);ann(395,432,-40,'#1b1f28',HA,64);ann(0,432,-260,'#10131a',HA*.9,64);
+ box(-330,330,-300,300,-640,-260,'#101319',HA,KE);
+ poly([[-520,-380,-640],[520,-380,-640],[600,-300,-640],[600,300,-640],[520,380,-640],[-520,380,-640],[-600,300,-640],[-600,-300,-640]],'#0d1016',Math.min(1,HA+.15),KE);
+ // handles on the drum
+ for(const s of[-1,1]){const x=s*432;pline([[x,-60,10],[x+s*95,-60,10],[x+s*95,-60,-200],[x,-60,-200]],'#22262f',34,Math.min(1,HA+.25));pline([[x,60,10],[x+s*95,60,10],[x+s*95,60,-200],[x,60,-200]],'#22262f',34,Math.min(1,HA+.25))}
+ // glycol cooling: copper manifolds on the drum and blue hoses
+ const man=[-Math.PI/2,-Math.PI/2-.75,-Math.PI/2+.75,Math.PI/2];
+ for(const a of man){const c=Math.cos(a),s=Math.sin(a),r=444;for(let j=0;j<4;j++){const z=-110-j*22;seg([r*c-70*s,r*s+70*c,z],[r*c+70*s,r*s-70*c,z],'#c87533',12,.95)}box(r*c-75*Math.abs(s)-4,r*c+75*Math.abs(s)+4,r*s-75*Math.abs(c)-4,r*s+75*Math.abs(c)+4,-185,-100,'#3a414f',.5)}
+ const hose=(pts)=>pline(pts,'#2fa3d6',13,.95);
+ hose([[-310,-330,-150],[-150,-455,-160],[0,-460,-170],[150,-455,-160],[310,-330,-150]]);hose([[-120,-448,-200],[-90,-330,-330],[-60,-305,-420]]);hose([[120,-448,-200],[90,-330,-330],[60,-305,-420]]);
+ hose([[-400,-200,-160],[-360,-260,-330],[-300,-305,-380]]);hose([[400,-200,-160],[360,-260,-330],[300,-305,-380]]);
+ // two dark-blue spheres on the front of the frame (photo); connector panel and gauges
+ ball([-95,-345,-300],46,'#5a6f96','#18233a',.98);ball([95,-345,-300],46,'#5a6f96','#18233a',.98);
+ poly([[-170,-301,-350],[170,-301,-350],[170,-301,-460],[-170,-301,-460]],'#0b0d12',.98,'#3a4256');
+ for(let i=0;i<6;i++)for(let j=0;j<2;j++){const x=-140+i*56,z=-378-j*52;ball([x,-304,z],12,'#9aa3b5','#2a2f3a',.95)}
+ for(const x of[-110,110])ball([x,-304,-520],22,'#f4f4f4','#9aa1b2',.95);
+ // fiber bundles leaving both sides of the frame (yellow, blue, light blue)
+ const FC=['#f2c230','#2f6fdb','#7fd3e6'];
+ for(const s of[-1,1])for(let i=0;i<54;i++){const c=FC[i%3],y0=-260+i*9.5,z0=-300-((i*37)%140),pts=[];for(let k=0;k<=8;k++){const u=k/8;pts.push([s*(330+40*Math.sin(u*Math.PI)+u*90),y0*(1-u*.25),z0-u*(220+((i*13)%90))])}pline(pts,c,2.2,.85)}
+ // APOGEE gang connector and BOSS fibers
+ box(250,330,-180,-110,-560,-500,'#2a2f3a',.98,'#5d6679');pline([[290,-145,-560],[290,-145,-700],[260,-60,-760]],'#1a1a1a',18,.95);
+ // focal plate (wok) with its 500 robots, 60 fiducials and 6 guide cameras
+ const above=V.c[2]>-6;ann(0,360,-6,'#262c38',1,72,above?6000:-6000);
+ for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6,cx=372*Math.cos(a),cy=372*Math.sin(a),pts=[];for(let j=0;j<8;j++){const b=j*Math.PI/4+Math.PI/8;pts.push([cx+24*Math.cos(b),cy+24*Math.sin(b),2])}poly(pts,'#7b4fa8',.95,'#c39bff')}
+ for(const f of fids){const A=[f.x,-f.y,1];Q.push([P(...A)[2],()=>{const p=P(...A);X.globalAlpha=1;X.fillStyle='#e8eaf0';const r=Math.max(1.2,4*FL/p[2]);X.fillRect(p[0]-r,p[1]-r,2*r,2*r)}])}
+ for(const p of L){const u=U(p),[a,b]=p.ty=='none'?[A0F,Math.PI]:ang(p,u),e=[p.x+L1*Math.cos(a),p.y+L1*Math.sin(a)],ff=fib(p,a,b);
+  if(HA<.6){const k=(.6-HA)/.46;seg([p.x,-p.y,-8],[p.x,-p.y,-150],'#2b3140',7,.55*k);seg([p.x,-p.y,-150],[p.x*.8,-p.y*.8,-235],'#f2c230',1.4,.45*k)}
+  seg([p.x,-p.y,3],[e[0],-e[1],3],'#7f889c',2.4,.95);seg([e[0],-e[1],5],[ff[0],-ff[1],5],p.ty=='none'?'#596178':COL[p.ty],3,1,-.5)}
+ // starlight when the shutter is open
+ let SH=null;if(IM.sh>0){SH={lA:0,lit:0,nS:0};const kL=IM.sh;for(const p of L){if(p.ty=='none')continue;const po=p.ord??p.del,kd=p.ty,ff=fib(p,p.a1,p.b1),T=[ff[0],-ff[1],6];
+   if(kd=='sky'){if(kL>=1)SH.nS++;continue}const f=cl((kL-po*.6)/.4),c=SKC[kd]||'#fff';
+   if(f>0&&f<1)seg([T[0],T[1],650],[T[0],T[1],6+644*(1-f)],c,1.5,.5);
+   if(f>=1){SH.lit++;if(p.ty=='apogee')SH.lA++;Q.push([P(...T)[2]-1,()=>{const q=P(...T),R=Math.max(3,14*FL/q[2]);X.globalAlpha=1;const g=X.createRadialGradient(q[0],q[1],0,q[0],q[1],R);g.addColorStop(0,'#fffbe8');g.addColorStop(.3,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.beginPath();X.arc(q[0],q[1],R,0,7);X.fill()}])}}}
+ Q.sort((a,b)=>b[0]-a[0]);X.save();X.beginPath();X.rect(0,0,1050,H);X.clip();for(const q of Q)q[1]();X.globalAlpha=1;
+ // labels
+ const LAB=[[[0,0,60],'500 robots on the focal plate (wok)'],[[-150,120,-150],'robot bodies and their fibers, behind the plate'],[[372*Math.cos(Math.PI/6),372*Math.sin(Math.PI/6),10],'6 guide cameras (GFA)'],[[0,395,45],'thermal enclosure'],[[-150,-455,-160],'glycol cooling: manifolds and hoses'],[[-560,0,-480],'fiber bundles to the spectrographs'],[[290,-145,-560],'APOGEE gang connector'],[[150,-301,-420],'connector panel'],[[455*Math.cos(Math.PI/2),455*Math.sin(Math.PI/2),260],'latches to the du Pont Cassegrain focus']];
+ if(IM.lab){const la=moving?.35:1;for(const [p,t] of LAB){const A=P(...p);if(A[2]<50)continue;const w=X.measureText?0:0;X.globalAlpha=la;X.fillStyle='rgba(8,11,20,.72)';X.font='400 17px Literata, Georgia, serif';const tw=X.measureText(t).width;X.fillRect(A[0]+10,A[1]-30,tw+16,26);X.strokeStyle='#ffd166';X.lineWidth=1;X.beginPath();X.moveTo(A[0],A[1]);X.lineTo(A[0]+10,A[1]-17);X.stroke();X.fillStyle='#ffd166';X.beginPath();X.arc(A[0],A[1],3,0,7);X.fill();txt(t,A[0]+18,A[1]-11,{s:17,c:'#e8eaf0'})}X.globalAlpha=1}
+ X.restore();
+ txt(CAM.touched?'drag to turn · scroll to zoom':'drag the model to turn it · scroll to zoom',30,H-24,{s:17,c:'#9aa1b2'});
+ txt(moving?'enclosure see-through while the robots move':IM.xray?'enclosure see-through':'',30,H-50,{s:16,c:'#6c7385'});
+ return SH}
+function camEv(){const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+ cv.addEventListener('pointerdown',e=>{if(!IM.on)return;const [x]=pt(e);if(x>1050)return;CAM.drag=[e.clientX,e.clientY];CAM.touched=true;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!CAM.drag)return;const dx=e.clientX-CAM.drag[0],dy=e.clientY-CAM.drag[1];CAM.drag=[e.clientX,e.clientY];CAM.az-=dx*.008;CAM.el=cl(CAM.el+dy*.008,-1.25,1.55)});
+ const up=()=>{CAM.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{if(!IM.on)return;e.preventDefault();CAM.d=cl(CAM.d*Math.exp(e.deltaY*.0012),1100,6000);CAM.touched=true},{passive:false})}
+camEv();
 function imScene(dt){
  const sp=dt/7;if(IM.u<IM.goal)IM.u=Math.min(IM.goal,IM.u+sp);else if(IM.u>IM.goal)IM.u=Math.max(IM.goal,IM.u-sp*1.4);
  if(IM.pend&&IM.u<=0){IM.cf=IM.pend;IM.pend=null;IM.list=genConf(IM.cf);IM.goal=1}
  bg();const cx=560,cy=H/2,s=410/330,L=IM.list,U=p=>ease(cl((IM.u*1.25-p.del*.45)/.55));
- for(const p of L){if(p.ty=='none')continue;X.fillStyle=COL[p.ty];X.globalAlpha=.85;X.beginPath();X.arc(cx+p.tx*s,cy+p.ty2*s,3,0,7);X.fill()}X.globalAlpha=1;
- drawRobots(cx,cy,s,{u:U,col:true,list:L,patrol:.5});
- X.strokeStyle='#ff5a66';X.lineWidth=2;hexPath(cx,cy,335*s);X.stroke();
- if(IM.u<1||IM.goal<1)IM.sh=0;if(IM.shq&&IM.u>=1&&IM.goal>=1){IM.shq=0;IM.sh=.001}if(IM.goal<1)IM.shq=0;let SH=null;if(IM.sh>0){IM.sh=Math.min(1,IM.sh+dt/7);SH=shutterFX(L,cx,cy,s,IM.sh,0,{gr:11})}
+ if(IM.u<1||IM.goal<1)IM.sh=0;if(IM.shq&&IM.u>=1&&IM.goal>=1){IM.shq=0;IM.sh=.001}if(IM.goal<1)IM.shq=0;if(IM.sh>0)IM.sh=Math.min(1,IM.sh+dt/7);
+ const SH=im3D(dt,L,U);
  const [nm,ds]=CFG[IM.cf],x0=1080;txt('Try it yourself',x0,90,{s:22,c:'#9aa1b2'});txt(nm,x0,135,{s:36,w:600,c:'#e8eaf0'});
  const words=ds.split(' ');let line='',yy=180;X.font='400 20px Literata, Georgia, serif';for(const w of words){if(X.measureText(line+w).width>460){txt(line,x0,yy,{s:20,c:'#c9cfdc'});line='';yy+=28}line+=w+' '}txt(line,x0,yy,{s:20,c:'#c9cfdc'});
  const cnt={};for(const p of L)cnt[p.ty]=(cnt[p.ty]||0)+1;let y=yy+60;
@@ -1365,6 +1442,7 @@ function imScene(dt){
  X.fillStyle='#1d2433';X.fillRect(x0,y+20,460,12);X.fillStyle=moving?'#ffd166':'#b6ff9e';X.fillRect(x0,y+20,460*IM.u,12);
  txt(SH?'Pick another field, or Fold all.':IM.u>=1?'Now press Open the shutter.':'Pick a field below, then press Configure.',x0,H-50,{s:18,c:'#9aa1b2'});
  txt('Fields are illustrative; target mixes are simplified.',x0,H-24,{s:16,c:'#6c7385'})}
+$('imxr').onclick=()=>{IM.xray=!IM.xray;$('imxr').classList.toggle('on',IM.xray)};$('imlab').onclick=()=>{IM.lab=!IM.lab;$('imlab').classList.toggle('on',IM.lab)};$('imcam').onclick=()=>{Object.assign(CAM,CAM0)};
 $('tryb').onclick=()=>imToggle(!IM.on);$('imexit').onclick=()=>imToggle(false);$('imfold').onclick=()=>{IM.pend=null;IM.goal=0};$('imgo').onclick=()=>{IM.goal=1};$('imsh').onclick=()=>{if(IM.u<1){IM.goal=1;IM.shq=1}else IM.sh=.001};
 document.querySelectorAll('#tryp [data-cf]').forEach(b=>b.onclick=()=>imSet(b.dataset.cf));
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
@@ -1374,7 +1452,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v90','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v91','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

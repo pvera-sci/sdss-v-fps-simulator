@@ -224,12 +224,12 @@ function make(rob, fids) {
       const u = U(p), [a, b] = p.ty == 'none' ? [A0F, Math.PI] : ang(p, u), ex = p.x + L1 * Math.cos(a), ey = p.y + L1 * Math.sin(a), ff = fib(p, a, b);
       // alpha arm (from the robot axis to the elbow), beta arm (elbow to fiber tip)
       q.setFromAxisAngle(Z, -a);
-      alphaI.setMatrixAt(i, mt.compose(v3.set((p.x + ex) / 2, -(p.y + ey) / 2, 30.5), q, sc.set(L1 + 7, 1, 1)));
+      alphaI.setMatrixAt(i, mt.compose(v3.set((p.x + ex) / 2, -(p.y + ey) / 2, 30.5), q, sc.set(L1 + 5, 1, 1)));
       colI.setMatrixAt(i, mt.compose(v3.set(ex, -ey, 60), I, ONE));
       colFib.setMatrixAt(i, mt.compose(v3.set(ex + 3.4 * Math.sin(a), -(ey - 3.4 * Math.cos(a)), 60), I, ONE));
       const bx = ff[0] - ex, by = ff[1] - ey, bl = Math.hypot(bx, by); q.setFromAxisAngle(Z, -Math.atan2(by, bx));
-      betaI.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 4.7), q, sc.set(bl + 4, 1, 1)));
-      betaFib.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 2.8), q, sc.set(bl - 2, 1, 1)));
+      betaI.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 4.7), q, sc.set(bl - 1, 1, 1)));
+      betaFib.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 2.8), q, sc.set(bl - 4.5, 1, 1)));
       ferI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], HT - 3), I, ONE));
       capI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], HT + .25), I, ONE)); capI.setColorAt(i, col.set(p.ty == 'none' ? '#596178' : COL[p.ty]));
       if (fbiK > .01) { fg.position.setXYZ(nf, ff[0], -ff[1], HT + 1.5); fg.color.setXYZ(nf++, fbiK, .16 * fbiK, .1 * fbiK); capI.setColorAt(i, col.lerp(RED, fbiK)); }

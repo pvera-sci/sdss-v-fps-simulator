@@ -35,7 +35,7 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v111 · December 2026
+Created by Pablo Vera · v112 · December 2026
 
 ## Real spectra (optional)
 

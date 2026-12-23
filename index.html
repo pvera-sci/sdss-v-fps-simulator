@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDSS-V FPS simulator</title>
-<meta name="claude:search" content="Step-by-step educational animation with original calm piano-and-strings music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through fifteen stages, from choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, light entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a seek bar, a stage timeline and full-screen mode. It resembles an instrument explorer or an astronomy explainer video.">
+<meta name="claude:search" content="Step-by-step educational animation with original calm piano-and-strings music of the SDSS-V robotic Focal Plane System (FPS) on the du Pont telescope. It walks through eighteen stages, from what SDSS-V is and how plug plates worked, through choosing the field and assigning targets to 500 robots, to back-illuminated metrology, guiding, the light of stars and quasars entering the fibers and BOSS and APOGEE spectra, data reduction and a whole night of observing compared with plug plates. It has playback controls, a seek bar, a stage timeline and full-screen mode. It resembles an instrument explorer or an astronomy explainer video.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,300;1,7..72,400&display=swap" rel="stylesheet">
 <style>
@@ -74,7 +74,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 <body>
 <header>
   <h1>From field to spectrum: the SDSS-V FPS at du Pont</h1>
-  <p class="by"><span class="au">by Pablo Vera</span><span class="dev">Development version</span><span class="dev">17 stages · 10½ min</span></p>
+  <p class="by"><span class="au">by Pablo Vera</span><span class="dev">Development version</span><span class="dev">18 stages · 11½ min</span></p>
 </header>
 <main>
   <section>
@@ -101,6 +101,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
       <span class="dev">Robots:</span>
       <button id="imfold">Fold all</button>
       <button id="imgo">Configure ▶</button>
+      <button id="imsh">Open the shutter ✦</button>
       <button id="imexit">Back to the film</button>
     </div>
     <div id="steps"></div>
@@ -129,12 +130,12 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v84';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v85';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
 const S=[
- {t:'What is SDSS-V?',d:75,w:[[0,0],[0.1202,0.123],[0.2083,0.217],[0.3306,0.303],[0.4153,0.383],[0.5341,0.477],[0.6327,0.549],[0.7133,0.74],[0.8091,0.84],[0.93,0.95],[1,1]],c:'The Sloan Digital Sky Survey has mapped the sky since 2000. Its fifth phase, SDSS-V, uses robots to take spectra of millions of stars and black holes across the whole sky.',
+ {t:'What is SDSS-V?',d:72,w:[[0.0,0],[0.1252,0.123],[0.217,0.217],[0.3444,0.303],[0.4326,0.383],[0.5564,0.477],[0.6591,0.549],[0.743,0.74],[0.8428,0.84],[1,1]],c:'The Sloan Digital Sky Survey has mapped the sky since 2000. Its fifth phase, SDSS-V, uses robots to take spectra of millions of stars and black holes across the whole sky.',
   x:'The Sloan Digital Sky Survey (SDSS) began routine observations in 2000 with the 2.5 m Sloan telescope at Apache Point, New Mexico, and has since produced one of the largest maps of the Universe. Each phase asked new questions. SDSS-V adds a twin telescope in the south, the 2.5 m du Pont at Las Campanas, Chile, so it can observe the whole sky, and it replaces hand-plugged plates with 500 fiber robots that can change field in minutes. It has three programs: the Milky Way Mapper, which takes spectra of more than 7 million stars to reconstruct how our Galaxy formed and how stars live; the Black Hole Mapper, with more than 700,000 quasars and X-ray sources, to see how supermassive black holes grow and change; and the Local Volume Mapper, which maps the glowing gas of the Milky Way and nearby galaxies with its own small telescopes at Las Campanas. This animation follows the robots at du Pont.',
   f:[['Survey','Sloan Digital Sky Survey, since 2000'],['Phases','SDSS-I to IV (2000–2020), SDSS-V (2020–)'],['Telescopes','Sloan 2.5 m (APO, north) · du Pont 2.5 m (LCO, south)'],['Robots on the sky','since 2021'],['Milky Way Mapper','> 7 million stars'],['Black Hole Mapper','> 700,000 quasars and X-ray sources'],['Local Volume Mapper','gas in the Milky Way and Magellanic Clouds (since 2023)']],
   n:'Target counts and start dates from Kollmeier et al. 2025, "Sloan Digital Sky Survey-V: Pioneering Panoptic Spectroscopy" (arXiv:2507.06989). The icons are illustrative.'},
@@ -144,7 +145,7 @@ const S=[
   n:'The stars and targets in the drawing are made up; their distribution is illustrative.'},
  {t:'Meet the robots, then give them targets',d:44,w:[[0,0],[0.1378,0.12],[0.313,0.27],[0.5174,0.43],[0.6522,0.6],[1,1]],c:'A closer look at one of the 500 robots; then each one gets a target within its reach.',
   x:'Each robot is a slim tube: an electronics board at the back, a body with two small brushless motors and gearboxes, and at the front the α arm, which turns the whole head, and the β arm, which carries a ferrule with three fibers (APOGEE, BOSS and metrology). The fibers run back along the robot and out to the spectrographs and the back-illumination system. Each robot can only reach a small patch around its own axis. The design gives every robot a science target, a blank piece of sky (to subtract the sky glow) or a standard star (for flux calibration). Only 298 robots have an APOGEE fiber connected; every robot has a BOSS fiber.',
-  f:[['Robots','500 in a hexagonal array'],['Arms','α 7.4 mm · β 15 mm'],['Spacing between robots','22.4 mm'],['Fibers per robot','3: APOGEE, BOSS and metrology'],['APOGEE connected','298'],['Fixed fiducials','60'],['Reach of each robot','7.6 to 22.4 mm from its axis'],['Calibration (example)','≈ 150 of 500 robots']],
+  f:[['Robots','500 in a hexagonal array'],['Arms','α 7.4 mm · β 15 mm'],['Spacing between robots','22.4 mm'],['Fibers per robot','3: APOGEE, BOSS and metrology'],['APOGEE connected','298'],['Fixed fiducials','60'],['Reach of each robot','7.6 to 22.4 mm from its axis'],['Calibration (in this drawing)','≈ 96 of 500: 70 sky + 26 standard stars']],
   n:'The side view is drawn after a photo of robot P0683 (courtesy of the du Pont team); proportions are approximate. The mix of target types and which robots carry APOGEE are simplified; the real pattern is fixed and different.'},
  {t:'Moving without collisions',d:32,c:'The robots unfold along paths that avoid hitting their neighbors.',
   x:'Each robot has two arms: α rotates about the robot axis and β carries the fibers at its tip. Neighboring β arms can collide, so the kaiju software computes safe paths from the folded position to the targets. Changing field takes about 5 minutes at du Pont, including the FVC checks; swapping a drilled aluminum plug plate used to take 15 to 20.',
@@ -167,8 +168,8 @@ const S=[
   f:[['5 µm (per-robot goal)','≈ 99.6% of the light'],['12 µm (upper end of operating range)','≈ 97.5%'],['25 µm','≈ 90%'],['50 µm (no FVC)','≈ 64%'],['Assumed seeing','1″ ≈ 91 µm at the focal plane']],
   n:'Percentages computed for a star with a Gaussian 1″ FWHM profile on a 120 µm core, relative to a perfectly centered fiber. It is a simple model that ignores diffraction and guiding errors.'},
  {t:'How precise is that?',c:'5 µm: smaller than a red blood cell, inside a fiber thicker than a human hair.',
-  x:'The star has to land inside the core of one of the robot\'s three fibers. That core is 120 µm across, thicker than a typical human hair (about 75 µm). The 5 µm requirement is smaller than a red blood cell (about 7.5 µm), and the FVC measures to better than 3 µm, less than half a red blood cell. On the sky, 5 µm at the du Pont focal plane is 0.05″, like seeing a 2 cm coin from about 75 km away.',
-  f:[['Fiber core','120 µm = 1.3″ on the sky'],['Human hair','≈ 75 µm (typical)'],['Red blood cell','≈ 7.5 µm (typical)'],['Requirement','5 µm ≈ 0.05″'],['FVC measurement','< 3 µm, under half a blood cell']],
+  x:'The star has to land inside the core of one of the robot\'s three fibers. That core is 120 µm across, thicker than a typical human hair (about 75 µm). The 5 µm goal is smaller than a red blood cell (about 7.5 µm), and the FVC measures to better than 3 µm, less than half a red blood cell. On the sky, 5 µm at the du Pont focal plane is 0.05″, like seeing a 2 cm coin from about 75 km away.',
+  f:[['Fiber core','120 µm = 1.3″ on the sky'],['Human hair','≈ 75 µm (typical)'],['Red blood cell','≈ 7.5 µm (typical)'],['Goal','5 µm ≈ 0.05″'],['FVC measurement','< 3 µm, under half a blood cell']],
   n:'Hair and red blood cell sizes are typical reference values, not from the papers. Everything is drawn to the same scale.'},
  {t:'Guiding',d:45,c:'Six GFA cameras photograph star fields, recognize them against Gaia and keep the pointing on target.',
   x:'Six guide, focus and acquisition (GFA) cameras sit around the robot array and take a 15-second picture of the sky, one after another. The guider software (cherno) finds the stars in each image, identifies the field with astrometry.net using an index built from Gaia (or, if that fails, matches the stars directly against Gaia), and compares where the stars are with where they should be. Combining the six cameras gives the shift, rotation and scale of the whole field, which are sent as small corrections to the telescope and the rotator, over and over, so every star stays in its fiber for the whole exposure.',
@@ -180,7 +181,7 @@ const S=[
   n:'That the science fibers share a common ferrule is stated in the kaiju paper (Sayres et al. 2021). The ≈ 0.75 mm triangle follows the FPS geometry (coordio; Sayres et al., FPS coordinate systems) and was checked by the du Pont team; the outer ferrule size is drawn approximately. The star size (seeing) is illustrative.'},
  {t:'To the spectrographs',d:48,c:'Two fiber cables carry the light: 298 fibers to APOGEE through MTP connectors, 500 fibers to the BOSS slithead.',
   x:'The APOGEE fibers leave the FPS through a gang connector that joins all of them at once: ten MTP connectors, each a ferrule with 32 positions of which 30 carry fibers, for 300 fibers: 298 science fibers plus 2 that carry light from the Fabry-Pérot interferometer (FPI) used for calibration. About 46 m of fiber run down to the APOGEE spectrograph on the first floor of the du Pont building, which works cold and in vacuum: the fibers enter its cryostat through sealed feedthroughs and line up on a pseudo-slit; a VPH grating disperses the light onto three infrared detectors. The BOSS spectrograph is mounted on the telescope next to the FPS; its fibers end on a slithead, where 500 fiber ends form the slit. A collimator sends the light to a dichroic that splits it near 600 nm into a blue and a red camera, each with a 4K × 4K CCD.',
-  f:[['APOGEE connector','gang connector, 10 MTPs × 30 fibers'],['APOGEE fibers','298 science + 2 FPI'],['APOGEE location','first floor of the du Pont building, ≈ 46 m of fiber'],['BOSS location','on the telescope, next to the FPS'],['APOGEE detectors','3 H2RG, 2048 × 2048, 18 µm pixels'],['APOGEE grating','VPH, ≈ 1,009 lines/mm'],['BOSS fibers','500 on one slithead'],['BOSS split','dichroic ≈ 600 nm'],['BOSS cameras','blue ≈ 360–635 nm, red ≈ 565–1000 nm; 4K × 4K CCDs, 15 µm']],
+  f:[['APOGEE connector','gang connector, 10 MTPs × 30 fibers'],['APOGEE fibers','298 science + 2 FPI'],['APOGEE location','first floor of the du Pont building, ≈ 46 m of fiber in total (to confirm at du Pont)'],['BOSS location','on the telescope, next to the FPS'],['APOGEE detectors','3 H2RG, 2048 × 2048, 18 µm pixels'],['APOGEE grating','VPH, ≈ 1,009 lines/mm'],['BOSS fibers','500 on one slithead'],['BOSS split','dichroic ≈ 600 nm'],['BOSS cameras','blue ≈ 360–635 nm, red ≈ 565–1000 nm; 4K × 4K CCDs, 15 µm']],
   n:'The layout is schematic and not to scale. APOGEE numbers come from Wilson et al. 2019 (APOGEE spectrographs) and US Conec 2022; the 46 m length, the 2 FPI fibers and the location of both spectrographs were confirmed by the du Pont team. BOSS numbers come from the APO SDSS BOSS page (Smee et al. 2013).'},
  {t:'Dispersing the light',c:'The spectrographs spread the light by color across the detectors.',
   x:'The fibers are lined up along a slit. A diffraction grating spreads the light and each fiber leaves a trace on the detector: color along one direction, fiber number along the other. The bright horizontal lines are emission from the night sky.',
@@ -194,14 +195,18 @@ const S=[
   x:'The pipelines extract the spectrum of each fiber, subtract the sky using the sky fibers and calibrate the flux with the standards. From these come radial velocities, temperatures, chemical abundances and redshifts. Meanwhile, the robots are already moving to the next field.',
   f:[['Spectra per configuration','up to 500 BOSS + 298 APOGEE'],['Public data','SDSS DR19 (2025)'],['Next field','≈ 5 min to change']],
   n:'The spectra shown are synthetic, made to show their typical shape.'},
- {t:'Before the robots: plug plates',d:48,c:'Until SDSS-V, each field was an aluminum plate with one hole per target, plugged by hand and carried under the telescope in a cartridge.',
+ {t:'Before the robots: plug plates',d:54,w:[[0,0],[0.2933,0.33],[0.5689,0.64],[0.6933,0.78],[0.87,0.96],[1,1]],c:'Until SDSS-V, each field was an aluminum plate with one hole per target, plugged by hand and carried under the telescope in a cartridge.',
   x:'Every field needed its own plate, designed and drilled months ahead and shipped to the observatory. Lines drawn on the plate divide it into zones, one per fiber bundle. The day before observing, a technician plugged every fiber by hand into a hole of its zone. The plate rode at the Cassegrain focus in a cartridge, together with its fibers; changing field meant swapping the whole cartridge, which took 15 to 20 minutes, so only 6 to 8 plates were observed per night at du Pont.',
   f:[['One field','one drilled aluminum plate'],['Fibers per plate (APOGEE-2S)','300'],['Plugging','by hand, the day before'],['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8']],
   n:'Drawn after photos from the du Pont team (plate 9924 in its crate, plate 12104, fibers plugged into a plate, a cartridge on the telescope). Hole pattern, zones and cartridge proportions are approximate.'},
  {t:'A whole night: then and now',d:45,c:'Plug plates allowed 6 to 8 fields per night at du Pont; the robots allow about 25 to 30.',
-  x:'With plug plates every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes. At du Pont, APOGEE-2S plates held 300 fibers and a standard visit took eight 500 s exposures, so only 6 to 8 fields fit in a night. With the robots a field change takes about 5 minutes at du Pont and needs no hardware: about 25 to 30 fields of 15 minutes each, with 500 BOSS and 298 APOGEE fibers every time. The shutter is open for a somewhat smaller fraction of the night; the gain is in how many different fields and targets are observed, and in the freedom to change plans.',
-  f:[['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8'],['APOGEE plate','300 fibers; visit 8 × 500 s'],['Plate lead time','months (drill, ship, plug by hand)'],['Field change with robots (du Pont)','≈ 5 min'],['Fields per night (FPS)','≈ 25–30 of 15 min'],['Fibers per field (FPS)','500 BOSS + 298 APOGEE']],
+  x:'With plug plates every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes. At du Pont, APOGEE-2S plates held 300 fibers and a standard visit took eight 500 s exposures, so only 6 to 8 fields fit in a night. With the robots a field change takes about 5 minutes at du Pont and needs no hardware: about 25 to 30 fields of 15 minutes each, with up to 500 targets every time, each on its robot’s BOSS or APOGEE fiber. The shutter is open for a somewhat smaller fraction of the night; the gain is in how many different fields and targets are observed, and in the freedom to change plans.',
+  f:[['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8'],['APOGEE plate','300 fibers; visit 8 × 500 s'],['Plate lead time','months (drill, ship, plug by hand)'],['Field change with robots (du Pont)','≈ 5 min'],['Fields per night (FPS)','≈ 25–30 of 15 min'],['Targets per field (FPS)','up to 500 (298 robots can use APOGEE)']],
   n:'The night is drawn as 10 hours with fixed blocks; the acquire-and-guide time (3 min) is illustrative, so the counts and percentages are approximate. Sources: Kollmeier et al. 2025, arXiv:2506.15475 and the SDSS-IV APOGEE observing pages.'}
+,{t:'Opening the shutter: stars and quasars',d:40,c:'Every target in the field sends its light onto the fiber of its own robot, and each robot feeds one spectrograph: APOGEE or BOSS.',
+  x:'Once the fibers are in place, the shutter opens. The light of each star, quasar or galaxy in the field falls on the fiber its robot carries. A robot uses only one spectrograph at a time: if its target was chosen for APOGEE, the light goes to its APOGEE fiber (only 298 robots have one); otherwise it goes to BOSS. Sky fibers point at blank sky and help subtract its glow. In a single field both spectrographs observe at once, each with its own set of targets.',
+  f:[['Robots with an APOGEE fiber','298 of 500'],['Robots with a BOSS fiber','all 500'],['Per robot','one spectrograph at a time'],['Exposure','≈ 15 min']],
+  n:'The field and the mix of targets are illustrative; the sky is drawn above the focal plane only to show where each light goes.'},
 ];
 const cv=document.getElementById('cv'),X=cv.getContext('2d');
 
@@ -212,8 +217,9 @@ const A0F=-Math.PI/2;// folded: both arms vertical
 const COL={apogee:'#ff5a5f',boss:'#4ea8ff',sky:'#9aa3b5',std:'#ffd166',none:'#3a4256',qso:'#c39bff'};
 const NAME={apogee:'APOGEE',boss:'BOSS',sky:'sky',std:'standard',qso:'quasar'};
 // geometría del plano focal
-let pts=[];for(let q=-15;q<=15;q++)for(let r=-15;r<=15;r++){const x=P*(q+r/2),y=P*r*R3/2;pts.push({x,y,d:Math.hypot(x,y)})}
-pts.sort((a,b)=>a.d-b.d);pts=pts.slice(0,560);
+// a hexagonal array (pointy top), as on the real FPS
+let pts=[];for(let q=-15;q<=15;q++)for(let r=-15;r<=15;r++){const y=P*(q+r/2),x=P*r*R3/2;pts.push({x,y,d:Math.hypot(x,y),h:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))})}
+pts.sort((a,b)=>a.h-b.h||a.d-b.d);pts=pts.slice(0,560);pts.sort((a,b)=>a.d-b.d);
 const fids=[],rob=[];pts.forEach((p,i)=>(i%9==4&&fids.length<60?fids:rob).push(p));
 rob.length=500;
 const ap=new Set();while(ap.size<298)ap.add(Math.floor(rnd()*500));
@@ -250,6 +256,19 @@ function bg(){const g=X.createRadialGradient(W/2,H/2,100,W/2,H/2,1000);g.addColo
 function hexPath(cx,cy,r){X.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;X[k?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}X.closePath()}
 function fib(p,a,b){return[p.x+L1*Math.cos(a)+L2*Math.cos(a+b),p.y+L1*Math.sin(a)+L2*Math.sin(a+b)]}
 function ang(p,u){const d=((p.a1-A0F)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;return[A0F+d*u,lerp(Math.PI,p.b1,u)]}
+
+// light from each target down to its robot, then along its fiber to APOGEE or BOSS (one spectrograph per robot)
+const SKC={apogee:'#ffb347',boss:'#9fd3ff',qso:'#c39bff',std:'#ffd166',sky:'#5d6679'};
+function skyKind(p){return p.ty=='boss'&&p.ord<.45?'qso':p.ty}
+function shutterFX(L,cx,cy,s,kL,kF,o={}){let nA=0,nB=0,lit=0,lA=0;
+ for(const p of L){if(p.ty=='none')continue;const po=p.ord??p.del;const kd=o.kind?o.kind(p):p.ty,[qx,qy]=fib(p,p.a1,p.b1),tx=cx+qx*s,ty=cy+qy*s,c=SKC[kd]||'#ffffff',sx=tx,sy=o.skyY!=null?o.skyY+qy*s*o.skyS:-20;
+  const f=kd=='sky'?0:cl((kL-po*.6)/.4);
+  if(f>0&&f<1){const hy=lerp(sy,ty,f),hx=lerp(sx,tx,f);X.strokeStyle=c;X.globalAlpha=.22;X.lineWidth=1;X.beginPath();X.moveTo(sx,sy);X.lineTo(hx,hy);X.stroke();X.globalAlpha=1;X.fillStyle=c;X.beginPath();X.arc(hx,hy,2,0,7);X.fill()}
+  if(f>=1){lit++;if(p.ty=='apogee')lA++;const gr=o.gr||6,g=X.createRadialGradient(tx,ty,0,tx,ty,gr);g.addColorStop(0,'#fffbe8');g.addColorStop(.3,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.beginPath();X.arc(tx,ty,gr,0,7);X.fill()}
+  const ap=p.ty=='apogee';
+  if(o.box&&kF>0){const b=ap?o.box.ap:o.box.bs,gk=cl((kF-po*.6)/.4);if(gk>0&&(f>=1||kd=='sky')){const ex=b[0],ey=b[1]+(po-.5)*b[2],c1x=lerp(tx,ex,.55);X.strokeStyle=ap?'rgba(255,90,95,.32)':'rgba(78,168,255,.26)';X.lineWidth=1;X.beginPath();X.moveTo(tx,ty);
+    const N=16;for(let i=1;i<=N*gk;i++){const u=i/N,a=(1-u)*(1-u),b2=2*u*(1-u),c2=u*u;X.lineTo(a*tx+b2*c1x+c2*ex,a*ty+b2*ty+c2*ey)}X.stroke();if(gk>=1){if(ap)nA++;else nB++}}}}
+ return{nA,nB,lit,lA}}
 function drawRobots(cx,cy,s,o){
  const {u=0,col=true,patrol=0,dim=1,metro=0,err=0}=o,RL=o.list||rob;
  if(patrol){X.strokeStyle=`rgba(120,140,180,${.18*patrol})`;X.lineWidth=1;for(const p of RL){X.beginPath();X.arc(cx+p.x*s,cy+p.y*s,(L1+L2)*s,0,7);X.stroke()}}
@@ -390,7 +409,7 @@ const SC=[
    site(32.8,'#ffd166','Apache Point, New Mexico','Sloan 2.5 m telescope · northern sky',-40);sloanTel(1385,350,t*40,P2);
    const v=cl((t-.36)/.03);X.globalAlpha=P2*v;site(-29,'#7dffb2','Las Campanas, Chile','du Pont 2.5 m telescope · southern sky',40);dupontTel(1380,640,t*40,P2*v);X.globalAlpha=P2;
    const v2=cl((t-.42)/.03);if(v2>0){X.globalAlpha=P2*v2;const bx=870,by=690;X.fillStyle='rgba(8,11,20,.9)';X.fillRect(bx,by,620,130);X.strokeStyle='#3a4256';X.strokeRect(bx,by,620,130);
-    txt('SDSS-V: the whole sky, with robots',bx+24,by+42,{s:26,w:600,c:'#b6ff9e'});txt('500 fiber robots replace hand-plugged plates:',bx+24,by+78,{s:20,c:'#c9cfdc'});txt('a new field in minutes, not hours (since 2021)',bx+24,by+106,{s:20,c:'#c9cfdc'})}
+    txt('SDSS-V: the whole sky, with robots',bx+24,by+42,{s:26,w:600,c:'#b6ff9e'});txt('500 fiber robots replace hand-plugged plates:',bx+24,by+78,{s:20,c:'#c9cfdc'});txt('a new field in ≈ 5 minutes, not 15–20 (since 2021)',bx+24,by+106,{s:20,c:'#c9cfdc'})}
    X.globalAlpha=1}
   if(P3>0){X.globalAlpha=P3;txt('Three programs, one question: how did the Universe around us come to be?',W/2,110,{s:30,w:600,a:'center',c:'#e8eaf0'});
    const M=[['Milky Way Mapper','> 7 million stars','How our Galaxy formed,','and how stars are born, live and die.','#ffd166',.55],
@@ -418,7 +437,7 @@ const SC=[
    const tx=900;const L=[[.75,'One field, hundreds of targets','stars and quasars, each in a different place'],[.84,'One fiber on each, to a few microns','every target must get its own fiber'],[.9,'Many fields every night','change fast, and waste no starlight']];
    L.forEach(([t0,a,b],i)=>{const v=cl((T-t0)/.02);if(v<=0)return;X.globalAlpha=P4*v;const y=230+i*150;X.fillStyle='rgba(8,11,20,.85)';X.fillRect(tx,y-50,620,110);X.strokeStyle='#3a4256';X.strokeRect(tx,y-50,620,110);txt(a,tx+24,y,{s:28,w:600,c:'#e8eaf0'});txt(b,tx+24,y+36,{s:22,c:'#c9cfdc'})});
    const v3=cl((T-.9)/.02);if(v3>0){X.globalAlpha=P4*v3;const by=650,bx=tx,bw=620;X.fillStyle='#1d2433';X.fillRect(bx,by,bw,22);const n=Math.floor(cl((T-.9)/.08)*26);for(let j=0;j<n;j++){X.fillStyle=j%2?'#7dffb2':'#5fd99a';X.fillRect(bx+j*bw/26+1,by,bw/26-2,22)}txt('one night',bx,by+50,{s:18,c:'#9aa1b2'});txt(n+' fields',bx+bw,by+50,{s:18,a:'right',c:'#7dffb2'})}
-   const v4=cl((T-.95)/.02);X.globalAlpha=P4*v4;txt('This film: how the robots',tx+310,790,{s:30,w:600,a:'center',c:'#b6ff9e'});txt('at du Pont solve it.',tx+310,830,{s:30,w:600,a:'center',c:'#b6ff9e'});X.globalAlpha=1}
+   const v4=cl((T-.95)/.02);X.globalAlpha=P4*v4;txt('How was it done',tx+310,790,{s:30,w:600,a:'center',c:'#b6ff9e'});txt('before the robots?',tx+310,830,{s:30,w:600,a:'center',c:'#b6ff9e'});X.globalAlpha=1}
   banner([[0,'SDSS: mapping the sky since 2000'],[0.123,'Five phases, each with new questions'],[0.217,'Two twin telescopes: north and south'],[0.303,'SDSS-V: the whole sky, with robots'],[0.383,'Three programs'],[0.397,'Milky Way Mapper: millions of stars'],[0.477,'Black Hole Mapper: growing black holes'],[0.549,'Local Volume Mapper: gas between the stars'],[.735,'The challenge: many targets, one fiber each'],[.84,'Every fiber placed to a few microns'],[.9,'Many fields per night, no time to lose'],[.95,'This film: how the robots solve it']],T);
  },
  function campo(t){
@@ -494,7 +513,7 @@ const SC=[
    txt('kaiju: this robot waits its turn',zx,zy-265,{s:22,a:'center',w:600,c:'#ffd166'});txt('red ghost = the path that would collide',zx,zy-238,{s:20,a:'center',c:'#ff8a93'})}}
   const c0=zx+0,c1=zy;X.strokeStyle='#ff5a66';X.lineWidth=1.5;X.beginPath();X.moveTo(cx+c.x*s,cy+c.y*s);X.lineTo(zx-240,zy);X.stroke();
   txt('α arm (7.4 mm) turns on the axis',zx,zy+275,{s:22,a:'center',c:'#c9cfdc'});txt('β arm (15 mm) carries the fibers',zx,zy+305,{s:22,a:'center',c:'#c9cfdc'});
-  const sec=Math.round(cl(t*1.25)*180);txt(`real time ≈ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} min`,40,60,{s:28,w:600});
+  const sec=Math.round(cl(t*1.25)*180);txt(`robot motion, real time ≈ ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} min`,40,60,{s:28,w:600});txt('with the FVC loops that follow, a field change takes ≈ 5 min',40,90,{s:18,c:'#9aa1b2'});
  },
  function apuntar(t){
   const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1330');g.addColorStop(1,'#03050a');X.fillStyle=g;X.fillRect(0,0,W,H);
@@ -528,10 +547,10 @@ const SC=[
    drawRobots(fx,fy,s,{u:1,dim:.75});
    X.strokeStyle='#ff5a66';X.lineWidth=2;hexPath(fx,fy,315*s*1.03);X.stroke();
    for(let k=0;k<6;k++){const g=k*Math.PI/3+Math.PI/6,r=355*s;X.save();X.translate(fx+r*Math.cos(g),fy+r*Math.sin(g));X.rotate(g);X.fillStyle='#1d2a44';X.strokeStyle='#ffd166';X.lineWidth=2;X.fillRect(-7,-12,14,24);X.strokeRect(-7,-12,14,24);X.restore()}
-   if(lit>0)for(const p of rob){if(p.ty=='none'||p.ord>lit)continue;const [qx,qy]=fib(p,p.a1,p.b1);X.fillStyle='rgba(255,240,190,.9)';X.beginPath();X.arc(fx+qx*s,fy+qy*s,1.8,0,7);X.fill()}
+   if(lit>0)for(const p of rob){if(p.ty=='none'||p.ord>lit)continue;const sx=fx+(p.tx+p.ex*9)*s,sy=fy+(p.ty2+p.ey*9)*s,g=X.createRadialGradient(sx,sy,0,sx,sy,4.5);g.addColorStop(0,'rgba(255,244,200,.95)');g.addColorStop(1,'rgba(255,244,200,0)');X.fillStyle=g;X.beginPath();X.arc(sx,sy,4.5,0,7);X.fill()}
    X.restore();X.strokeStyle='#ff8a93';X.lineWidth=2;X.beginPath();X.arc(fx,fy,fr,0,7);X.stroke();
    txt('the focal plane, seen from the sky',fx,fy-fr-40,{s:22,a:'center',c:'#ff8a93'});txt('500 robots in a hexagon + 6 GFA guide cameras (yellow)',fx,fy-fr-14,{s:18,a:'center',c:'#c9cfdc'});
-   if(lit>0){X.globalAlpha=lit;txt('starlight lands on the fiber tips',fx,fy+fr+32,{s:20,a:'center',c:'#ffe9b8'});X.globalAlpha=1}}
+   if(lit>0){X.globalAlpha=lit;txt('starlight reaches the focal plane',fx,fy+fr+32,{s:20,a:'center',c:'#ffe9b8'});txt('but is every fiber exactly under its star?',fx,fy+fr+56,{s:17,a:'center',c:'#9aa1b2'});X.globalAlpha=1}}
  },
  function fvcA(t){
   bg();const seg=(a,b)=>cl((t-a)/(b-a)),TX=(t0,A,...r)=>{const v=seg(t0,t0+.012);if(v<=0)return;const g=X.globalAlpha;X.globalAlpha=A*v;txt(...r);X.globalAlpha=g};
@@ -640,7 +659,7 @@ const SC=[
   banner([[0,'The robots have just moved to a new field'],[.08,'Each robot moves by turning its two motors, α and β'],[.14,'Without the FVC, we do not know where each fiber is'],[.2,'Motor counts only give a blind guess, ≈ 50 µm off'],[.26,'Every robot carries 3 fibers; one is for metrology'],[.31,'The FBI lights the metrology fibers from behind'],[.4,'Their light travels backwards through the telescope'],[.53,'A pick-off mirror sends it to the FVC'],[.655,'The 60 fiducials never move: they are fixed'],[.745,'Fixed and known, they are the FVC\'s ruler'],[.84,'With that ruler, each spot becomes a real position'],[.94,'Now we know where every fiber really is']],t);
  },
  function fvcB(t){
-  bg();const HR=rob.find(p=>p.ty!='none'&&p.d>30&&p.d<70),T=fib(HR,HR.a1,HR.b1),dl=Math.hypot(HR.ex,HR.ey)||1,ux=HR.ex/dl,uy=HR.ey/dl;
+  bg();const HR=rob.find(p=>p.ty=='apogee'&&p.d>30&&p.d<70),T=fib(HR,HR.a1,HR.b1),dl=Math.hypot(HR.ex,HR.ey)||1,ux=HR.ex/dl,uy=HR.ey/dl;
   const ik=(p,x,y)=>{const dx=x-p.x,dy=y-p.y,r=Math.hypot(dx,dy),b=Math.acos(cl((r*r-L1*L1-L2*L2)/(2*L1*L2),-1,1));return[Math.atan2(dy,dx)-Math.atan2(L2*Math.sin(b),L1+L2*Math.cos(b)),b]};
   const seg=(a,b)=>cl((t-a)/(b-a));
   // error (µm) over time
@@ -732,13 +751,13 @@ const SC=[
   if(a3){X.globalAlpha=a3;const r=3.75*u;X.fillStyle='#c1121f';X.beginPath();X.arc(cx+90,cy+70,r,0,7);X.fill();X.fillStyle='#8a0d16';X.beginPath();X.arc(cx+90,cy+70,r*.45,0,7);X.fill();
    X.strokeStyle='#e8eaf0';X.lineWidth=1.5;X.beginPath();X.moveTo(cx+90+r+4,cy+70);X.lineTo(cx+160,cy+120);X.stroke();txt('red blood cell ≈ 7.5 µm',cx+166,cy+128,{s:22});
    X.strokeStyle='#b6ff9e';X.lineWidth=2;X.beginPath();X.arc(cx,cy,5*u,0,7);X.stroke();X.beginPath();X.moveTo(cx-8,cy);X.lineTo(cx+8,cy);X.moveTo(cx,cy-8);X.lineTo(cx,cy+8);X.stroke();
-   txt('requirement: 5 µm',cx-30,cy-30,{s:22,a:'right',c:'#b6ff9e'});X.globalAlpha=1}
+   txt('goal: 5 µm',cx-30,cy-30,{s:22,a:'right',c:'#b6ff9e'});X.globalAlpha=1}
   // lupa x10
   const zx=1260,zy=330,z=30;X.save();X.globalAlpha=a4;X.beginPath();X.arc(zx,zy,240,0,7);X.fillStyle='#0a0e18';X.fill();X.strokeStyle='#e8eaf0';X.lineWidth=2;X.stroke();X.clip();
   X.fillStyle='#c1121f';X.beginPath();X.arc(zx,zy-40,3.75*z,0,7);X.fill();X.fillStyle='#8a0d16';X.beginPath();X.arc(zx,zy-40,3.75*z*.45,0,7);X.fill();
   X.fillStyle='#b6ff9e';X.fillRect(zx-2.5*z,zy+110,5*z,10);X.fillStyle='#4ea8ff';X.fillRect(zx-1.5*z,zy+150,3*z,10);X.restore();
   if(a4){X.globalAlpha=a4;txt('magnified ×10',zx,zy-255,{s:22,a:'center',c:'#c9cfdc'});txt('5 µm',zx+2.5*z+12,zy+122,{s:20,c:'#b6ff9e'});txt('3 µm: FVC precision',zx+1.5*z+12,zy+162,{s:20,c:'#4ea8ff'});
-   txt('On the sky: the fiber (1.3″) is a 2 cm coin seen from 3 km;',1000,640,{s:22});txt('the requirement (0.05″), the same coin from 75 km.',1000,672,{s:22});X.globalAlpha=1}
+   txt('On the sky: the fiber (1.3″) is a 2 cm coin seen from 3 km;',1000,640,{s:22});txt('the goal (0.05″), the same coin from 75 km.',1000,672,{s:22});X.globalAlpha=1}
  },
  function guiar(t){
   bg();const seg=(a,b)=>cl((t-a)/(b-a));
@@ -828,7 +847,7 @@ const SC=[
   txt('APOGEE-South',A[0]+150,A[1]-10,{s:30,w:600,a:'center'});txt('298 fibers · infrared',A[0]+150,A[1]+30,{s:22,a:'center',c:'#ffb0b4'});
   X.fillStyle='#0f1d33';X.fillRect(B[0],B[1]-80,300,160);X.strokeStyle='#4ea8ff';X.strokeRect(B[0],B[1]-80,300,160);
   txt('BOSS',B[0]+150,B[1]-10,{s:30,w:600,a:'center'});txt('500 fibers · optical',B[0]+150,B[1]+30,{s:22,a:'center',c:'#a9d4ff'});
-  txt('to the spectrographs (next stage)',820,640,{s:22,c:'#9aa1b2'});
+  txt('to the spectrographs',820,640,{s:22,c:'#9aa1b2'});
  },
  function aespec(t){
   bg();const seg=(a,b)=>cl((t-a)/(b-a));
@@ -856,7 +875,7 @@ const SC=[
   if(t>.27&&t<.3){X.fillStyle=`rgba(255,240,200,${1-seg(.27,.3)})`;X.beginPath();X.arc(455,200,40,0,7);X.fill()}
   L('gang connector',455,148,{s:18,a:'center',c:'#ffb0b4'});
   if(z>2.5){L('10 MTP connectors per side',455,262,{s:15,a:'center',c:'#ffb0b4'});L('each MTP: 4 × 8 = 32 positions, 30 fibers',455,280,{s:15,a:'center',c:'#c9cfdc'});L('300 = 298 science fibers + 2 FPI calibration fibers',455,298,{s:15,a:'center',c:'#ffd166'})}
-  L('≈ 46 m of fiber',800,185,{s:18,a:'center',c:'#ffb0b4'});
+  L('≈ 46 m of fiber in total (to confirm)',800,185,{s:18,a:'center',c:'#ffb0b4'});
   pulses(PA1,'#ffb0b4',1.2,t<.62||t>.86?1:.35);pulses(PA2,'#ffb0b4',1,t>.28&&(t<.62||t>.86)?1:t>.28?.35:0);
   // ---------- APOGEE cryostat
   const C0=1135,C1=75,CW=420,CH=290;X.fillStyle='#10131f';X.strokeStyle='#8fb7ff';X.lineWidth=lw(3);X.beginPath();X.roundRect?X.roundRect(C0,C1,CW,CH,22):X.rect(C0,C1,CW,CH);X.fill();X.stroke();
@@ -894,7 +913,7 @@ const SC=[
     if(blue){g.addColorStop(0,'#7b5cff');g.addColorStop(.5,'#3fa9ff');g.addColorStop(1,'#3fe0a0')}else{g.addColorStop(0,'#ffd34a');g.addColorStop(.5,'#ff6a3a');g.addColorStop(1,'#b3123a')}
     X.fillStyle=g;X.fillRect(xx,y+18,1.8,84*k);for(let s2=0;s2<3;s2++){X.fillStyle='rgba(255,255,255,.8)';X.fillRect(xx-.3,y+18+((s2*29+(blue?13:7))%80)*k,2.4,1.2)}}
    if(z>1.3)L('4K × 4K CCD',x+75,y+138,{s:12,a:'center',c:'#9aa1b2'})};
-  camBox(dx-75,dy-345,'#6fb0ff','blue camera','≈ 360–635 nm',1);camBox(dx+258,dy-60,'#ff8a74','red camera','≈ 565–1000 nm',0);
+  camBox(dx-75,dy-345,'#6fb0ff','blue camera','≈ 360–635 nm',1);camBox(dx+258,dy-60,'#ff8a74','red camera','≈ 565–1040 nm',0);
   X.restore();
   if(z<1.2)txt('schematic, not to scale',W-30,H-24,{s:16,a:'right',c:'#5d6a85'});
   banner([[0,'Every robot sends its light down two fiber cables'],[.07,'At the FPS: 298 APOGEE fibers and 500 BOSS fibers'],[.17,'APOGEE: a gang connector mates 300 fibers at once'],[.31,'About 46 m of fiber down to APOGEE, on the first floor'],[.4,'Through a sealed wall into the cold: slit → grating → 3 detectors'],[.56,'BOSS rides on the telescope: the fibers end on its slithead'],[.68,'A collimator sends the light to a dichroic'],[.74,'Blue is reflected, red passes through'],[.8,'Two cameras record the blue and red halves'],[.88,'Both spectrographs record during the whole exposure']],t);
@@ -941,7 +960,7 @@ const SC=[
   const xAt=p=>px+lerp(p,p*.9+.1*p*p,wl)*pw;
   const val=p=>{const l=lp(p);let o=qso(l)*resp(l)+sky(l)*(1-sk);if(fl>0)o=lerp(o,qso(l)*resp(l)/lerp(1,resp(l),1)*1,fl)*lerp(1,.75,fl);return o};
   if(t>.22){const upto=t<.36?ex:1;X.strokeStyle=sk>0&&sk<1?'#c39bff':'#c39bff';X.lineWidth=2;X.beginPath();for(let i=0;i<=pw*upto;i++){const p=i/pw,y=py+ph-cl(val(p)/1.35)*ph*.92-6;i?X.lineTo(xAt(p),y):X.moveTo(xAt(p),y)}X.stroke()}
-  if(t>.56&&t<.7){const a=ease(seg(.56,.6))*(1-ease(seg(.66,.7)));X.globalAlpha=a;X.strokeStyle='#7dffb2';X.lineWidth=1.5;X.beginPath();for(let i=0;i<=pw;i++){const u=i/pw,l=360+680*u,y=py+ph-cl(sky(l)/1.35)*ph*.92-6;i?X.lineTo(px+i,y):X.moveTo(px+i,y)}X.stroke();txt('sky model from ≈ 50 sky fibers (green)',px+10,py+28,{s:20,c:'#7dffb2'});X.globalAlpha=1}
+  if(t>.56&&t<.7){const a=ease(seg(.56,.6))*(1-ease(seg(.66,.7)));X.globalAlpha=a;X.strokeStyle='#7dffb2';X.lineWidth=1.5;X.beginPath();for(let i=0;i<=pw;i++){const u=i/pw,l=360+680*u,y=py+ph-cl(sky(l)/1.35)*ph*.92-6;i?X.lineTo(px+i,y):X.moveTo(px+i,y)}X.stroke();txt('sky model from ≈ 70 sky fibers (green)',px+10,py+28,{s:20,c:'#7dffb2'});X.globalAlpha=1}
   txt(wl<.5?'pixel →':'wavelength (nm) →',px+pw,py+ph+(wl<.5?28:54),{s:20,a:'right',c:'#9aa1b2'});
   if(wl>.5){for(const v of[400,500,600,700,800,900]){const x=px+(v-360)/680*pw;X.fillStyle='#3a4256';X.fillRect(x,py+ph,1,8);txt(v,x,py+ph+28,{s:16,a:'center',c:'#9aa1b2'})}}
   txt(fl>.5?'flux (calibrated)':'counts',px,py-14,{s:20,c:'#c9cfdc'});
@@ -1025,7 +1044,7 @@ const SC=[
    const vg=X.createRadialGradient(px,vy+vh/2,200,px,vy+vh/2,720);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=vg;X.fillRect(-300,-300,1700,1500);
    X.restore();X.strokeStyle='#3a4256';X.lineWidth=1;X.strokeRect(vx,vy,vw,vh);
    txt(`plugged: ${Math.round(k*300)} / 300`,1080,300,{s:40,w:600,c:'#ffd166'});
-   const T=[[.33,'Plugged by hand','the day before observing'],[.42,'Each fiber into a hole of its zone','300 fibers for APOGEE-South'],[.52,'Then the plate is ready','one plate, one field, one night']];
+   const T=[[.33,'Plugged by hand','the day before observing'],[.42,'Each fiber into a hole of its zone','300 fibers for APOGEE-South'],[.52,'Then the plate is ready','one plate, one field']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=B*v;txt(a,1080,400+i*120,{s:28,w:600,c:'#e8eaf0'});txt(b,1080,434+i*120,{s:21,c:'#9aa1b2'})});X.globalAlpha=1}
   if(Cc>0){X.globalAlpha=Cc;const sw=cl((t-.8)/.12),dy=Math.sin(sw*Math.PI)*620,ox=400,oy=150;
    // telescope above, cartridge hanging below on the vertical axis
@@ -1072,13 +1091,14 @@ const SC=[
     X.strokeStyle='#8a919c';X.lineWidth=1;X.strokeRect(gx-36,gy,72,40);
     if(k>.5)for(let m=0;m<5;m++){X.fillStyle='#e9eaec';X.fillRect(gx-31+m*13,gy-6,9,5)}
     if(sw==0||sw==1){X.globalAlpha=Cc;X.strokeStyle='rgba(201,207,220,.55)';X.lineWidth=1;X.beginPath();X.moveTo(gx+36,gy+20);X.lineTo(ox+320,pyl+110);X.stroke();X.fillStyle='#c9cfdc';X.beginPath();X.arc(gx+36,gy+20,3,0,7);X.fill();
-     txt('gang connector',ox+330,pyl+116,{s:19,w:600,c:'#e8eaf0'});txt('10 MTP plugs, pushed in from below',ox+330,pyl+137,{s:15,c:'#9aa1b2'});txt('≈ 44 m of fiber to APOGEE',ox+330,pyl+156,{s:15,c:'#9aa1b2'})}}
+     txt('gang connector',ox+330,pyl+116,{s:19,w:600,c:'#e8eaf0'});txt('10 MTP plugs, pushed in from below',ox+330,pyl+137,{s:15,c:'#9aa1b2'});txt('≈ 44 m from here to APOGEE',ox+330,pyl+156,{s:15,c:'#9aa1b2'})}}
    {const lab=(x0,y0,x1,y1,s1,s2)=>{X.strokeStyle='rgba(201,207,220,.55)';X.lineWidth=1;X.beginPath();X.moveTo(x0,y0);X.lineTo(x1-10,y1-6);X.stroke();X.fillStyle='#c9cfdc';X.beginPath();X.arc(x0,y0,3,0,7);X.fill();txt(s1,x1,y1,{s:19,w:600,c:'#e8eaf0'});if(s2)txt(s2,x1,y1+21,{s:15,c:'#9aa1b2'})};
     const ry=oy+52,pyl=ry+300;X.globalAlpha=Cc;txt('du Pont telescope · Cassegrain focus',ox,48,{s:18,a:'center',c:'#8e97aa'});
     if(sw==0||sw==1){lab(ox+150,ry-4,ox+330,ry-60,'plug plate','inside the ring, facing the sky');lab(ox+rx-4,ry+22,ox+330,ry+10,'cartridge ring','the blue “wok”');lab(ox+40,ry+130,ox+330,ry+100,'300 fibers','one per target');lab(ox+200,pyl+22,ox+330,pyl+40,'bottom cover','closes the cartridge')}}
    const T=[[.64,'The plate travels in a cartridge','a blue “wok” that hangs under the telescope with all its fibers'],[.76,'Changing field: swap the whole cartridge','15 to 20 minutes each time'],[.86,'Only 6 to 8 plates per night','and the next nights need new plates, plugged by hand']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=Cc*v;txt(a,900,300+i*140,{s:30,w:600,c:'#e8eaf0'});txt(b,900,336+i*140,{s:21,c:'#9aa1b2'})});
    if(sw>0&&sw<1){X.globalAlpha=Cc;txt(sw<.12||sw>.88?'gang connector unplugged':`swap in progress: ${Math.round(sw*18)} min`,900,H-60,{s:28,w:600,c:'#ffd166'})}X.globalAlpha=1}
+  if(t>.9){const v=cl((t-.9)/.03);X.globalAlpha=v;txt('This film: how the robots at du Pont',900,760,{s:28,w:600,c:'#b6ff9e'});txt('meet that challenge.',900,798,{s:28,w:600,c:'#b6ff9e'});X.globalAlpha=1}
   banner([[0,'One plate per field'],[.1,'A hole for every target'],[.18,'Zones for each fiber bundle'],[.33,'Plugging the fibers by hand'],[.64,'The cartridge under the telescope'],[.76,'Swapping plates: 15–20 minutes'],[.86,'6 to 8 plates per night']],t);
  },
  function noche(t){
@@ -1094,8 +1114,8 @@ const SC=[
   // comparison table that fills in row by row
   const T=[['Time to change field','15–20 min','≈ 5 min',[18,5,20]],
    ['Fields per night','≈ 6–8','≈ 25–30',[nP,nR,30]],
-   ['Fibers per field','300 APOGEE','500 BOSS + 298 APOGEE',[300,798,800]],
-   ['Fiber spectra per night','≈ '+(Math.round(nP*3)/10).toFixed(1)+' thousand','≈ '+Math.round(nR*.798)+' thousand',[nP*300,nR*798,nR*798]],
+   ['Targets per field','300 (APOGEE)','up to 500, one fiber each',[300,500,500]],
+   ['Spectra per night','≈ '+(Math.round(nP*3)/10).toFixed(1)+' thousand','≈ '+Math.round(nR*.5)+' thousand',[nP*300,nR*500,nR*500]],
    ['Shutter open','≈ '+Math.round(oP/6)+'% of the night','≈ '+Math.round(oR/6)+'% (a bit less)',[oP,oR,600]],
    ['Daytime work','plug every fiber by hand','none: robots move alone',null],
    ['Planning ahead','months (drill, ship, plug)','minutes: new design any time',null],
@@ -1116,10 +1136,31 @@ const SC=[
    for(let i=0;i<nP;i++){const [x,y]=pos(i,1),fr=i==nP-1&&now<600?.6+.4*Math.sin(t*90):1;X.strokeStyle='#4ea8ff';X.globalAlpha=fr;X.lineWidth=2.5;X.fillStyle='rgba(78,168,255,.12)';X.beginPath();X.arc(x,y,24,0,7);X.fill();X.stroke();X.globalAlpha=1}
    for(let i=0;i<nR;i++){const [x,y]=pos(i,0),fr=i==nR-1&&now<600?.6+.4*Math.sin(t*90):1;X.strokeStyle='#7dffb2';X.globalAlpha=fr;X.lineWidth=2;X.fillStyle='rgba(125,255,178,.1)';hexPath(x,y,22);X.fill();X.stroke();X.globalAlpha=1}}
   if(t>.88){const a=ease(seg(.88,.92));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(250,120,1100,140);X.strokeStyle='#b6ff9e';X.lineWidth=2;X.strokeRect(250,120,1100,140);
-   txt(`The robots observe ${Math.round(nR/nP)}× more fields`,800,175,{s:28,w:600,a:'center',c:'#b6ff9e'});txt(`and collect about ${Math.round(nR*798/(nP*300))}× more spectra per night, with no daytime plugging.`,800,222,{s:26,a:'center'});X.globalAlpha=1}
+   txt(`The robots observe ${Math.round(nR/nP)}× more fields`,800,175,{s:28,w:600,a:'center',c:'#b6ff9e'});txt(`and collect about ${Math.round(nR*500/(nP*300))}× more spectra per night, with no daytime plugging.`,800,222,{s:26,a:'center'});X.globalAlpha=1}
   banner([[0,'One night at du Pont, from dusk to dawn'],[.12,'Plates: each change of field costs 15–20 minutes'],[.22,'Robots: about 5 minutes, so many more fields fit'],[.32,'Side by side, row by row'],[.88,'Result: more fields, more spectra, more flexibility']],t);
+ },
+ function cielo(t){
+  bg();for(const st_ of stars){const x=W/2+st_.x*110,y=H/2+st_.y*110;if(x<0||x>W||y<0||y>H)continue;X.globalAlpha=.1+st_.m*.25;X.fillStyle='#cfe0ff';X.fillRect(x,y,1.3,1.3)}X.globalAlpha=1;
+  const cx=400,cy=575,s=.6,skyY=150,skyS=.3,ks=cl(t/.06);
+  // the field on the sky: stars, quasars, galaxies (one robot each)
+  X.globalAlpha=ks;X.strokeStyle='rgba(255,209,102,.35)';X.lineWidth=1;X.save();X.translate(cx,skyY);X.scale(1,skyS);hexPath(0,0,325*s);X.restore();X.stroke();
+  for(const p of rob){if(p.ty=='none'||p.ty=='sky')continue;const k=skyKind(p),[qx,qy]=fib(p,p.a1,p.b1),x=cx+qx*s,y=skyY+qy*s*skyS,c=SKC[k],r=k=='qso'?1.7:k=='apogee'?2.6:2;const g=X.createRadialGradient(x,y,0,x,y,r*2.6);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.beginPath();X.arc(x,y,r*2.6,0,7);X.fill()}
+  txt('the field on the sky',cx,62,{s:22,w:600,a:'center',c:'#ffd166'});X.globalAlpha=1;
+  // the focal plane, robots configured
+  X.fillStyle='#070a12';hexPath(cx,cy,335*s);X.fill();drawRobots(cx,cy,s,{u:1,dim:.55});X.strokeStyle='#ff5a66';X.lineWidth=2;hexPath(cx,cy,335*s);X.stroke();
+  txt('the focal plane: 500 robots',cx,cy+335*s+34,{s:20,a:'center',c:'#ff8a93'});
+  const box={ap:[850,330,90],bs:[850,620,110]},kL=cl((t-.08)/.3),kF=cl((t-.42)/.3),r=shutterFX(rob,cx,cy,s,kL,kF,{skyY,skyS,kind:skyKind,box});
+  // the two spectrographs
+  const bx=(y,h,c,t1,t2,n,lab)=>{X.fillStyle='#10131f';X.strokeStyle=c;X.lineWidth=2;X.fillRect(850,y-h/2,320,h);X.strokeRect(850,y-h/2,320,h);txt(t1,870,y-h/2+34,{s:24,w:600,c});txt(t2,870,y-h/2+58,{s:16,c:'#9aa1b2'});txt(`${n} ${lab}`,870,y+h/2-16,{s:19,c:'#e8eaf0'})};
+  bx(330,120,'#ff5a5f','APOGEE','infrared · stars of the Milky Way',r.nA,'fibers receiving light');bx(620,150,'#4ea8ff','BOSS','optical · quasars, galaxies, stars, sky',r.nB,'fibers receiving light');
+  const T=[[.08,'The shutter opens','each target’s light falls on its robot’s fiber'],[.42,'One robot, one spectrograph','APOGEE gets the stars it needs; BOSS the quasars, galaxies and other stars'],[.78,'One field, two spectrographs','both work at once, each on its own targets']];
+  T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=v;txt(a,1220,250+i*190,{s:25,w:600,c:'#e8eaf0'});const w=b.split(' ');let l='',yy=282+i*190;X.font='400 18px Literata, Georgia, serif';for(const q of w){if(X.measureText(l+q).width>340){txt(l,1220,yy,{s:18,c:'#9aa1b2'});l='';yy+=24}l+=q+' '}txt(l,1220,yy,{s:18,c:'#9aa1b2'});X.globalAlpha=1});
+  legend(40,868,[['#ffb347','star for APOGEE'],['#c39bff','quasar'],['#9fd3ff','galaxy or star for BOSS'],['#ffd166','standard star'],['#5d6679','blank sky (BOSS)']]);
+  banner([[0,'A field of stars and quasars'],[.08,'The shutter opens: light falls on every fiber'],[.42,'Each robot feeds one spectrograph'],[.78,'Both spectrographs work at once']],t);
  }
+
 ];
+const ORD=[0,15,1,2,3,4,5,6,7,8,17,10,9,11,12,13,14,16];{const re=a=>{const c=a.slice();ORD.forEach((o,i)=>a[i]=c[o])};re(S);re(SC)}
 const seedvC=[];for(let i=0;i<60;i++)seedvC.push(.4+rnd()*.6);function seedv(i){return seedvC[i%60]}
 // UI
 const $=id=>document.getElementById(id);
@@ -1213,7 +1254,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v84 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v85 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1221,26 +1262,29 @@ let last=performance.now();
 
 // ---- Narration (spoken by the browser's own English voice) ----
 const NAR=[
- [[0,"Before the robots, a little history. The Sloan Digital Sky Survey has mapped the sky since the year two thousand, one spectrum at a time.",65],[0.1202,"Over five phases, it has measured millions of galaxies, quasars and stars.",66],[0.2083,"Its fifth phase, SDSS five, uses two twin telescopes: the Sloan telescope in New Mexico, and the du Pont telescope in Chile.",67],[0.3306,"Together they see the whole sky, and five hundred robots replace the plates that were once plugged by hand.",68],[0.4153,"SDSS five has three programs. The Milky Way Mapper will take spectra of more than seven million stars, to learn how our Galaxy formed.",69],[0.5341,"The Black Hole Mapper follows more than seven hundred thousand quasars and X-ray sources, to see how giant black holes grow.",70],[0.6327,"And the Local Volume Mapper maps the glowing gas between the stars, with its own small telescopes.",71],[0.7133,"But observing them is a challenge. A single field holds hundreds of stars and quasars, each in a different place.",72],[0.8091,"Each one needs its own fiber, placed to within a few microns. And the telescope must change fields many times every night, without wasting starlight.",73],[0.9300,"This film shows how the robots at du Pont meet that challenge.",74]],
+ [[0.0,"Before the robots, a little history. The Sloan Digital Sky Survey has mapped the sky since the year two thousand, one spectrum at a time.",65],[0.1252,"Over five phases, it has measured millions of galaxies, quasars and stars.",66],[0.217,"Its fifth phase, SDSS five, uses two twin telescopes: the Sloan telescope in New Mexico, and the du Pont telescope in Chile.",67],[0.3444,"Together they see the whole sky, and five hundred robots replace the plates that were once plugged by hand.",68],[0.4326,"SDSS five has three programs. The Milky Way Mapper will take spectra of more than seven million stars, to learn how our Galaxy formed.",69],[0.5564,"The Black Hole Mapper follows more than seven hundred thousand quasars and X-ray sources, to see how giant black holes grow.",70],[0.6591,"And the Local Volume Mapper maps the glowing gas between the stars, with its own small telescopes.",71],[0.743,"But observing them is a challenge. A single field holds hundreds of stars and quasars, each in a different place.",72],[0.8428,"Each one needs its own fiber, placed to within a few microns. And the telescope must change fields many times every night, without wasting starlight.",73]],
  [[0,"It starts with a plan: which patch of sky to observe tonight, and which stars, quasars and galaxies get a fiber."],[.64,"The field is about two degrees across: four full Moons."]],
- [[0,"Let's look closer at the robots. Five hundred of them are packed side by side on the focal plane.",75],[0.1378,"Each robot has two arms. The alpha arm turns the whole head, and the beta arm carries the fibers at its tip.",76],[0.3130,"Seen from the side, a robot is a slim tube: an electronics board, two small motors with gearboxes, and the arms at the front.",77],[0.5174,"Three fibers ride in a ferrule at the tip of the beta arm, and run all the way back to the spectrographs.",78],[0.6522,"Each of the five hundred robots can only reach a small circle, so every target must fall within some robot's reach."]],
+ [[0,"Let's look closer at the robots. Five hundred of them are packed side by side on the focal plane.",75],[0.1378,"Each robot has two arms. The alpha arm turns the whole head, and the beta arm carries the fibers at its tip.",76],[0.3130,"Seen from the side, a robot is a slim tube: an electronics board, two small motors with gearboxes, and the arms at the front.",77],[0.5174,"Three fibers ride in a ferrule at the tip of the beta arm: two carry starlight to the spectrographs, and one is used for measuring.",78],[0.6522,"Each of the five hundred robots can only reach a small circle, so every target must fall within some robot's reach."]],
  [[0,"Now the robots move. All the arms unfold at once, along paths planned in advance so that no two arms ever touch."],[.5,"The planning software is called kaiju. When two paths would cross, one robot simply waits for its neighbor to pass."]],
  [[0,"The two and a half meter du Pont telescope slews to the field. Starlight comes to a focus right where the robots sit."],[.7,"Six guide cameras surround the robots."]],
  [[0,"The robots have moved. But where exactly is each fiber? To find out, we light the fibers from behind, and photograph them through the telescope itself."],[0.1111,"Each arm is turned by a tiny motor, and the robot only knows how far that motor has turned.",23],[0.2022,"That estimate is only good to about fifty microns. Not nearly enough.",24],[0.2644,"Every robot carries three fibers. One of them is reserved for measuring.",25],[0.3222,"The back-illumination system shines light into that fiber, and into sixty fixed reference fibers as well.",26],[0.4111,"This light travels the starlight's path in reverse: up to the secondary mirror, and back down to the primary.",27],[0.5389,"A small pick-off mirror above the primary catches part of the beam, and sends it into the Fiber Viewing Camera.",28],[0.6611,"The sixty fiducials have no motors. They never move, and their positions are known.",29],[0.7444,"That makes them a ruler. Comparing where they appear with where they really are corrects the scale, rotation and distortion of the image.",30],[0.8556,"Through that ruler, every robot spot becomes a true position, in millimetres.",31],[0.9422,"Now we know where every fiber really is.",32]],
  [[0,"Each spot of light is measured to a few microns, and every robot receives a small correction."],[0.1310,"Let's follow one robot. Its metrology fiber lights up, and the camera sees it.",33],[0.2690,"In the image, the fiber is a blur a few pixels wide. Fitting it finds the center very precisely.",34],[0.4524,"Compared with its target, this fiber is fifty microns off.",35],[0.5666,"The error becomes two tiny turns of the arms, a fraction of a degree.",36],[0.7190,"All five hundred robots do the same at once. Measure, correct, and measure again.",37],[0.8300,"The goal is five microns for every robot. In operation, the fibers stay within about twelve microns, and after at most two loops they are ready for starlight.",38]],
- [[0,"Why does five microns matter? Because the image of a star is only a little larger than the fiber core, and every micron of offset loses light."],[0.3167,"Fifty microns off, a third of the light would be lost.",39],[0.5700,"The camera measures that offset, and the robot corrects it.",40],[0.8000,"Anywhere within that range of up to twelve microns, the fiber still keeps about ninety-eight percent of the light.",41]],
+ [[0,"Why does five microns matter? Because the image of a star is almost as wide as the fiber core, and every micron of offset loses light."],[0.3167,"Fifty microns off, a third of the light would be lost.",39],[0.5700,"The camera measures that offset, and the robot corrects it.",40],[0.8000,"Anywhere within that range of up to twelve microns, the fiber still keeps about ninety-eight percent of the light.",41]],
  [[0,"Five microns is smaller than a single cell of the human body."],[.4,"The robots aim for that precision five hundred times over, in about five minutes."]],
  [[0,"While the exposure runs, the telescope must not drift. The guide cameras watch the stars around the field, and correct the pointing every fifteen seconds."],[0.2044,"Let's follow one camera. First, the software finds every star and measures its center.",42],[0.3644,"Then it recognizes the pattern of stars, like a fingerprint, and compares it with the Gaia catalog.",43],[0.5289,"Gaia gives the exact sky position of each star, so each camera knows how far it is off.",44],[0.6978,"Together, the six cameras give the shift, rotation and scale of the whole field.",45],[0.8356,"The telescope corrects, and the loop repeats, keeping every star on its fiber.",46]],
  [[0,"Starlight reaches the fibers. Each robot carries three in a single tip: APOGEE, BOSS and metrology."],[.55,"The light must land inside a core one hundred and twenty microns wide."]],
- [[0,"From the focal plane, the light travels through the fibers to two spectrographs."],[0.0896,"Two hundred ninety-eight fibers go to APOGEE, and five hundred to BOSS.",47],[0.2000,"For APOGEE, a gang connector joins three hundred fibers in a single step.",48],[0.3125,"About forty-six meters of fiber carry the light down to the first floor.",49],[0.4292,"There, inside a cold vacuum chamber, a grating spreads the infrared light across three detectors.",50],[0.5667,"BOSS rides on the telescope itself. Its fibers end in a slit, a straight line of light.",51],[0.7188,"A dichroic mirror splits that light: blue to one camera, red to the other.",52],[0.8792,"Both spectrographs record for the whole exposure.",53]],
+ [[0,"From the focal plane, the light travels through the fibers to two spectrographs."],[0.0896,"Two hundred ninety-eight fibers go to APOGEE, and five hundred to BOSS.",47],[0.2000,"For APOGEE, a gang connector joins three hundred fibers in a single step.",48],[0.3125,"About forty-six meters of fiber carry the light down to the first floor.",49],[0.4292,"There, inside a cold vacuum chamber, a grating spreads the infrared light across three detectors.",50],[0.5667,"BOSS rides on the telescope itself. Its fibers end in a slit: a single line of light.",51],[0.7188,"A dichroic mirror splits that light: blue to one camera, red to the other.",52],[0.8792,"Both spectrographs record for the whole exposure.",53]],
  [[0,"Each spectrograph spreads the light by color, like a rainbow, across its detectors."],[.45,"Its lines tell us what each star is made of, and how fast it moves."]],
  [[0,"What the detectors record is not yet a spectrum. The pipeline cleans and calibrates the image, fiber by fiber."],[0.1591,"First, the raw image is cleaned of detector noise and cosmic rays.",54],[0.2773,"Then the light of each fiber is traced and added up, row by row.",55],[0.4159,"Arc lamps of helium, argon and neon give every pixel its exact wavelength.",56],[0.5523,"The faint glow of the night sky is measured and subtracted.",57],[0.7000,"Standard stars turn the counts into real brightness.",58],[0.8591,"The result: a calibrated spectrum of a distant quasar.",59]],
  [[0,"The result is one spectrum per target: a red giant seen in the infrared by APOGEE, a distant quasar seen by BOSS."],[.6,"And then the cycle starts again, with a new field."]],
- [[0,"Before the robots, every field needed its own aluminum plate, with a hole drilled for each target, months in advance.",79],[0.33,"The day before observing, a technician plugged every fiber by hand into its hole, zone by zone.",80],[0.64,"The plate rode at the Cassegrain focus in a cartridge, together with its bundle of fibers.",81],[0.78,"Changing field meant swapping the whole cartridge: fifteen to twenty minutes, and only six to eight plates per night.",82]],
- [[0,"Finally, a whole night. With plug plates, each new field meant changing a drilled aluminum plate by hand. With robots, a new field takes about five minutes."],[0.2356,"Over a whole night, that difference adds up.",60],[0.3333,"With plates, six to eight fields per night at du Pont. With robots, twenty-five to thirty.",61],[0.5111,"The shutter is open a little less of the night, but the robots observe four times more fields.",62],[0.6844,"And with more fibers per field, about ten times more spectra.",63],[0.8800,"More fields, more spectra, and the freedom to change the plan during the night.",64]]];
+ [[0,"Before the robots, every field needed its own aluminum plate, with a hole drilled for each target, months in advance.",79],[0.2933,"The day before observing, a technician plugged every fiber by hand into its hole, zone by zone.",80],[0.5689,"The plate rode at the Cassegrain focus in a cartridge, together with its bundle of fibers.",81],[0.6933,"Changing field meant swapping the whole cartridge: fifteen to twenty minutes, and only six to eight plates per night.",82],[0.87,"This film shows how the robots at du Pont meet that challenge.",74]],
+ [[0,"Finally, a whole night. With plug plates, each new field meant changing a drilled aluminum plate by hand. With robots, a new field takes about five minutes."],[0.2356,"Over a whole night, that difference adds up.",60],[0.3333,"With plates, six to eight fields per night at du Pont. With robots, twenty-five to thirty.",61],[0.5111,"The shutter is open a little less of the night, but the robots observe four times more fields.",62],[0.6844,"And with up to five hundred targets per field, about six times more spectra.",63],[0.8800,"More fields, more spectra, and the freedom to change the plan during the night.",64]],
+ [[0,"Now the shutter opens. Every star and quasar in the field sends its light down the telescope, onto the fiber of its own robot.",83],[0.40,"Each robot feeds only one spectrograph. Stars chosen for APOGEE send it their infrared light; quasars, galaxies and many other stars go to BOSS.",84],[0.78,"So in a single field, both spectrographs work at once, each on its own targets.",85]]];
 const say0=x=>String(x).replace(/≈\s*/g,'about ').replace(/(\d)\s*µm/g,'$1 microns').replace(/µm/g,'microns').replace(/(\d)°/g,'$1 degrees').replace(/→/g,' to ').replace(/α/g,'alpha').replace(/β/g,'beta').replace(/\bFVC\b/g,'F V C').replace(/\bFBI\b/g,'F B I').replace(/\bFPS\b/g,'F P S').replace(/\bGFA\b/g,'G F A').replace(/\bMTPs?\b/g,'M T P').replace(/astrometry\.net/g,'astrometry dot net').replace(/(\d)\s*mm\b/g,'$1 millimetres').replace(/\.\.\.|…/g,'.');
 const NV={lang:'en',on:false,said:new Set(),voice:null,cur:null,clips:{}};
 const NIDX=[];{let n=0;NAR.forEach((L,i)=>{NIDX[i]=L.map(e=>e[2]||++n)})}
+// story order: the plug plates come right after the challenge (stage 2)
+{const re=a=>{const c=a.slice();ORD.forEach((o,i)=>a[i]=c[o])};re(NAR);re(NIDX)}
 function clip(n){const key=NV.lang+n;if(!NV.clips[key]){const a=new Audio(`audio/narration/${NV.lang=='es'?'es/':''}${String(n).padStart(2,'0')}.mp3`);a.preload='auto';a.bad=false;a.onerror=()=>{a.bad=true};NV.clips[key]=a}return NV.clips[key]}
 function setLang(l){NV.lang=l=='es'?'es':'en';$('langb').textContent=NV.lang=='es'?'Voz: Español':'Voice: English';if(NV.on){narReset();NIDX.flat().forEach(clip)}}
 function busy(){return (NV.cur&&!NV.cur.ended&&!NV.cur.bad)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}
@@ -1255,7 +1299,7 @@ function narTick(){if(!NV.on||!play)return;(NAR[st]||[]).forEach(([t0,x],k)=>{co
 function setNar(v){NV.on=!!v;$('narb').textContent='Narration: '+(NV.on?'on':'off');$('narb').classList.toggle('on',NV.on);$('narb').setAttribute('aria-pressed',NV.on);if(NV.on){narReset();NV.said.clear();(NAR[st]||[]).forEach(([t0],k)=>{if(t0<tt-.002)NV.said.add(st+':'+k)})}else{if(window.speechSynthesis)speechSynthesis.cancel();if(NV.cur){NV.cur.pause();NV.cur=null}duck(false)}if(NV.on)NIDX.flat().forEach(clip)}
 
 // ---- Interactive mode: pick a sky configuration and move the robots from folded ----
-const IM={on:false,u:0,goal:0,cf:'mixed',pend:null,list:null,wasPlay:false};
+const IM={on:false,u:0,goal:0,cf:'mixed',pend:null,list:null,wasPlay:false,sh:0};
 const CFG={mixed:['Mixed field','Stars for APOGEE and BOSS, quasars, standards and sky, as in a typical SDSS-V field.'],
  disk:['Milky Way disk','Crowded with stars: almost every robot with an APOGEE fiber gets a red giant or another star.'],
  qso:['Quasar field','Far from the Galactic plane: most fibers go to quasars and X-ray sources for BOSS.'],
@@ -1282,17 +1326,19 @@ function imScene(dt){
  for(const p of L){if(p.ty=='none')continue;X.fillStyle=COL[p.ty];X.globalAlpha=.85;X.beginPath();X.arc(cx+p.tx*s,cy+p.ty2*s,3,0,7);X.fill()}X.globalAlpha=1;
  drawRobots(cx,cy,s,{u:U,col:true,list:L,patrol:.5});
  X.strokeStyle='#ff5a66';X.lineWidth=2;hexPath(cx,cy,335*s);X.stroke();
+ if(IM.u<1||IM.goal<1)IM.sh=0;if(IM.shq&&IM.u>=1&&IM.goal>=1){IM.shq=0;IM.sh=.001}if(IM.goal<1)IM.shq=0;let SH=null;if(IM.sh>0){IM.sh=Math.min(1,IM.sh+dt/7);SH=shutterFX(L,cx,cy,s,IM.sh,0,{gr:11})}
  const [nm,ds]=CFG[IM.cf],x0=1080;txt('Try it yourself',x0,90,{s:22,c:'#9aa1b2'});txt(nm,x0,135,{s:36,w:600,c:'#e8eaf0'});
  const words=ds.split(' ');let line='',yy=180;X.font='400 20px Literata, Georgia, serif';for(const w of words){if(X.measureText(line+w).width>460){txt(line,x0,yy,{s:20,c:'#c9cfdc'});line='';yy+=28}line+=w+' '}txt(line,x0,yy,{s:20,c:'#c9cfdc'});
  const cnt={};for(const p of L)cnt[p.ty]=(cnt[p.ty]||0)+1;let y=yy+60;
  for(const ty of ['apogee','boss','qso','std','sky']){X.fillStyle=COL[ty];X.beginPath();X.arc(x0+10,y-8,9,0,7);X.fill();txt(`${({apogee:'APOGEE stars',boss:'BOSS stars and galaxies',qso:'quasars (BOSS)',std:'standard stars',sky:'blank sky'})[ty]}  ${cnt[ty]||0}`,x0+30,y,{s:22});y+=40}
  txt(`${cnt.none||0} robots with nothing to observe`,x0,y,{s:20,c:'#9aa1b2'});y+=60;
  const moving=Math.abs(IM.u-IM.goal)>1e-3,stt=moving?(IM.goal>IM.u?'Unfolding along collision-free paths…':'Folding back to the safe position…'):IM.u>=1?'Configured: every fiber on its target':'Folded: all robots parked safely';
- txt(stt,x0,y,{s:24,w:600,c:moving?'#ffd166':'#b6ff9e'});
+ txt(SH?'Shutter open: light reaches the fibers':stt,x0,y,{s:24,w:600,c:SH?'#ffe9b8':moving?'#ffd166':'#b6ff9e'});
+ if(SH){txt(`${SH.lA} fibers send light to APOGEE · ${SH.lit-SH.lA} to BOSS`,x0,y+60,{s:19,c:'#e8eaf0'});txt('each robot feeds one spectrograph',x0,y+86,{s:17,c:'#9aa1b2'})}
  X.fillStyle='#1d2433';X.fillRect(x0,y+20,460,12);X.fillStyle=moving?'#ffd166':'#b6ff9e';X.fillRect(x0,y+20,460*IM.u,12);
- txt('Pick a field below, then press Configure.',x0,H-50,{s:18,c:'#9aa1b2'});
+ txt(SH?'Pick another field, or Fold all.':IM.u>=1?'Now press Open the shutter.':'Pick a field below, then press Configure.',x0,H-50,{s:18,c:'#9aa1b2'});
  txt('Fields are illustrative; target mixes are simplified.',x0,H-24,{s:16,c:'#6c7385'})}
-$('tryb').onclick=()=>imToggle(!IM.on);$('imexit').onclick=()=>imToggle(false);$('imfold').onclick=()=>{IM.pend=null;IM.goal=0};$('imgo').onclick=()=>{IM.goal=1};
+$('tryb').onclick=()=>imToggle(!IM.on);$('imexit').onclick=()=>imToggle(false);$('imfold').onclick=()=>{IM.pend=null;IM.goal=0};$('imgo').onclick=()=>{IM.goal=1};$('imsh').onclick=()=>{if(IM.u<1){IM.goal=1;IM.shq=1}else IM.sh=.001};
 document.querySelectorAll('#tryp [data-cf]').forEach(b=>b.onclick=()=>imSet(b.dataset.cf));
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(video&&play&&vt<4){vt+=dt;X.setTransform(cv.width/W,0,0,cv.height/H,0,0);titleCard(cl(Math.min(vt,4-vt)),['SDSS-V · du Pont Telescope · Las Campanas','From field to spectrum','The robotic Focal Plane System (FPS)'],1);requestAnimationFrame(frame);return}
@@ -1301,7 +1347,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v84','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v85','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

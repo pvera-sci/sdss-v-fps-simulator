@@ -2,18 +2,24 @@
 
 An educational, step-by-step animation of the SDSS-V robotic Focal Plane System (FPS) at the 2.5 m du Pont telescope (Las Campanas Observatory). It follows the process from choosing a field to collecting spectra:
 
-1. Choosing the field (robostrategy)
-2. Assigning targets to 500 robots
-3. Moving without collisions (kaiju)
-4. Pointing the telescope
-5. Back-illumination: light runs backwards to the Fiber Viewing Camera
-6. Measure and correct
-7. Why 5 µm?
-8. How precise is that?
-9. Guiding (GFA cameras)
-10. Light enters the fiber
-11. Dispersing the light (BOSS and APOGEE)
-12. Collecting the data
+1. What is SDSS-V?
+2. Before the robots: plug plates
+3. Choosing the field (robostrategy)
+4. Meet the robots, then give them targets
+5. Moving without collisions (kaiju)
+6. Pointing the telescope
+7. Back-illumination: light runs backwards to the Fiber Viewing Camera
+8. Measure and correct
+9. Why 5 µm?
+10. How precise is that?
+11. Opening the shutter: stars and quasars
+12. Light enters the fiber
+13. Guiding (GFA cameras)
+14. To the spectrographs
+15. Dispersing the light (BOSS and APOGEE)
+16. From raw image to spectrum
+17. Collecting the data
+18. A whole night: then and now
 
 Open `index.html` in a browser. Original music (soft strings and gently arpeggiated piano) is generated live in the browser; it has a calm, documentary feel. It is on by default and starts with your first click or key press, since browsers block sound before that; the "Music" button turns it off.
 
@@ -25,10 +31,11 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Kollmeier et al. 2025, SDSS-V: https://arxiv.org/abs/2507.06989
 - Blanton et al. 2025, robostrategy: https://arxiv.org/abs/2505.21328
 - Sayres et al. 2021, kaiju: https://arxiv.org/abs/2012.04721
+- Wilson et al. 2019, APOGEE spectrographs: https://arxiv.org/abs/1902.00928
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v84 · December 2026
+Created by Pablo Vera · v85 · December 2026
 
 ## Real spectra (optional)
 

@@ -984,8 +984,8 @@ const SC=[
    if(t<.16){const h=PL.holes[Math.floor(kd*(PL.holes.length-1))];X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.arc(cx+h[0],cy+h[1],12,0,7);X.stroke()}
    const T=[[.02,'One plate = one field','a drilled aluminum disc'],[.1,'One hole per target','drilled months in advance'],[.18,'Zones for each fiber bundle','drawn on the plate to guide the plugging']];
    T.forEach(([t0,a,b],i)=>{const v=cl((t-t0)/.03);if(v<=0)return;X.globalAlpha=A*v;txt(a,1000,260+i*130,{s:30,w:600,c:'#e8eaf0'});txt(b,1000,296+i*130,{s:22,c:'#9aa1b2'})});X.globalAlpha=1}
-  if(B>0){X.globalAlpha=B;const vx=60,vy=120,vw=960,vh=720,px=540,py=640,sx=1.9,sy=.6;X.save();X.beginPath();X.rect(vx,vy,vw,vh);X.clip();
-   X.fillStyle='#0c1019';X.fillRect(vx,vy,vw,vh);
+  if(B>0){X.globalAlpha=B;const vx=60,vy=120,vw=960,vh=720,px=540,py=640,sx=1.9,sy=.6;X.save();X.beginPath();X.rect(vx,vy,vw,vh);X.clip();X.fillStyle='#0c1019';X.fillRect(vx,vy,vw,vh);
+   X.transform(0,-1,1,0,120,1020);// plate standing vertical, fibers come in from the left
    // plate seen at a low angle, with its zones
    const pg=X.createLinearGradient(0,py-180,0,py+180);pg.addColorStop(0,'#9aa1ab');pg.addColorStop(1,'#e4e7ec');X.fillStyle=pg;X.beginPath();X.ellipse(px,py,300*sx,300*sy,0,0,7);X.fill();
    X.save();X.translate(px,py);X.scale(sx,sy);X.globalAlpha=B*.9;X.drawImage(PL.img,-300,-300);X.restore();X.globalAlpha=B;
@@ -995,7 +995,7 @@ const SC=[
    // fibers, far ones first
    vis.forEach(([x,y,i],j)=>{const s=.55+.6*(y-vy-200)/(py+150-vy-200),plugged=rank[j]/nP<k,c=FC[i%3],top=x+(hf(i)-.5)*260;
     const fy=plugged?y:y-90*s-60*hf(i+2)+8*Math.sin(t*40+i),fx=plugged?x:x+(hf(i+5)-.5)*40;
-    X.strokeStyle='rgba(0,0,0,.35)';X.lineWidth=5*s;X.beginPath();X.moveTo(top,vy-10);X.bezierCurveTo(top+50*Math.sin(i),vy+200,fx+40*Math.cos(i),fy-200*s,fx,fy-16*s);X.stroke();
+    X.strokeStyle='rgba(0,0,0,.35)';X.lineWidth=5*s;X.beginPath();X.moveTo(top,vy-200);X.bezierCurveTo(top+50*Math.sin(i),vy+150,fx+40*Math.cos(i),fy-200*s,fx,fy-16*s);X.stroke();
     X.strokeStyle=c;X.lineWidth=3.4*s;X.stroke();X.strokeStyle='rgba(255,255,255,.25)';X.lineWidth=1*s;X.stroke();
     ferrule(fx,fy,s);if(plugged&&rank[j]/nP>k-.04){X.strokeStyle='#ffd166';X.lineWidth=2;X.beginPath();X.ellipse(x,y,14,6,0,0,7);X.stroke()}});
    // the blue cartridge ring in the foreground
@@ -1004,7 +1004,7 @@ const SC=[
     X.fillStyle='#0c1019';X.beginPath();X.ellipse(px,py,300*sx+6,300*sy+4,0,0,Math.PI);X.lineTo(px-300*sx-6,py-2);X.closePath();X.globalAlpha=B*.0;X.fill();X.globalAlpha=B;
     X.strokeStyle='rgba(255,255,255,.45)';X.lineWidth=3;X.beginPath();X.ellipse(px,py+12,300*sx+40,300*sy+20,0,.35,Math.PI-.35);X.stroke();
     X.strokeStyle='rgba(255,255,255,.15)';X.lineWidth=10;X.beginPath();X.ellipse(px,py+60,300*sx+40,300*sy+20,0,.6,Math.PI-.6);X.stroke()}
-   const vg=X.createRadialGradient(px,vy+vh/2,200,px,vy+vh/2,720);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=vg;X.fillRect(vx,vy,vw,vh);
+   const vg=X.createRadialGradient(px,vy+vh/2,200,px,vy+vh/2,720);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');X.fillStyle=vg;X.fillRect(-300,-300,1700,1500);
    X.restore();X.strokeStyle='#3a4256';X.lineWidth=1;X.strokeRect(vx,vy,vw,vh);
    txt(`plugged: ${Math.round(k*300)} / 300`,1080,300,{s:40,w:600,c:'#ffd166'});
    const T=[[.33,'Plugged by hand','the day before observing'],[.42,'Each fiber into a hole of its zone','300 fibers for APOGEE-South'],[.52,'Then the plate is ready','one plate, one field, one night']];
@@ -1189,7 +1189,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v76 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v77 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1277,7 +1277,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v76','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v77','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

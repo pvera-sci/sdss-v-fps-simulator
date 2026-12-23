@@ -203,6 +203,9 @@ function make(rob, fids) {
   const pts = (n, size) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
     const o = new THREE.Points(g, new THREE.PointsMaterial({size, map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, toneMapped: false})); o.frustumCulled = false; o.renderOrder = 5; S.add(o); return o; };
   const fbiGlow = pts(N + fids.length, 30), starGlow = pts(N, 34);
+  // TARGET-COLOR GLOW (v114, coordinator's choice; to revert, delete this line and the block marked the same way in draw): seen from far above, each configured fiber tip glows in the color of its target
+  const tgtGlow = pts(N, 15); { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(32, 32, 22, 0, 7); x.fill(); x.lineWidth = 5; x.strokeStyle = 'rgba(8,10,16,.9)'; x.stroke();
+    tgtGlow.material = new THREE.PointsMaterial({size: 32, map: new THREE.CanvasTexture(c), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: true, toneMapped: false}); tgtGlow.renderOrder = 6; }
   const fbiSphereGlow = pts(2, 130); { const a = fbiSphereGlow.geometry.attributes; fbiPos.forEach((p, i) => { a.position.setXYZ(i, p[0], p[1] - 40, p[2]); a.color.setXYZ(i, 1, .25, .18); }); }
   const beams = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(N * 6), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(N * 6), 3));
     const o = new THREE.LineSegments(g, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending})); o.frustumCulled = false; S.add(o); return o; })();
@@ -251,6 +254,9 @@ function make(rob, fids) {
       if (f >= 1) { SH.lit++; if (p.ty == 'apogee') SH.lA++; sg.position.setXYZ(ns, ff[0], -ff[1], HT + 1.5); sg.color.setXYZ(ns++, col.r, col.g, col.b); }
     }
     beams.geometry.setDrawRange(0, nb * 2); bg.position.needsUpdate = bg.color.needsUpdate = true; starGlow.geometry.setDrawRange(0, ns); sg.position.needsUpdate = sg.color.needsUpdate = true;
+    // TARGET-COLOR GLOW (v114): only from above and far away (o.tg), so that close views stay realistic
+    { const tg = o.tg || 0, a = tgtGlow.geometry.attributes; let n = 0; if (tg > .01 && fbiK < .5) for (const p of L) { if (p.ty == 'none' || U(p) < .999) continue; const ff = fib(p, p.a1, p.b1); col.set(COL[p.ty]); a.position.setXYZ(n, ff[0], -ff[1], HT + 3); a.color.setXYZ(n++, col.r, col.g, col.b); }
+      tgtGlow.geometry.setDrawRange(0, n); a.position.needsUpdate = a.color.needsUpdate = true; tgtGlow.material.opacity = tg; tgtGlow.visible = n > 0; }
     R.render(S, cam);
     return SH;
   }

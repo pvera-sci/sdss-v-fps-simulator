@@ -35,7 +35,7 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v92 · December 2026
+Created by Pablo Vera · v93 · December 2026
 
 ## Real spectra (optional)
 
@@ -51,4 +51,4 @@ Commit the new `data/spectra.json`; the page then labels them "real SDSS DR19 sp
 
 ## Try it yourself
 
-The interactive mode shows the whole FPS as a 3D model (drag to turn, scroll to zoom): thermal enclosure, focal plate with 500 robots, 60 fiducials and 6 guide cameras, glycol cooling, fiber bundles and the APOGEE gang connector, latched to the du Pont Cassegrain focus. The enclosure turns see-through while the robots move. Component layout follows photos from the du Pont team and Kollmeier et al. 2025 (arXiv:2507.06989); proportions are approximate.
+The interactive mode shows the whole FPS as a 3D model (drag to turn, scroll to zoom): thermal enclosure, focal plate with 500 robots, 60 fiducials and 6 guide cameras, glycol cooling, fiber bundles, the FBI back-illumination spheres, the BOSS slithead box and the APOGEE gang connector, latched to the du Pont Cassegrain focus. The enclosure turns see-through while the robots move. Component layout follows photos from the du Pont team and Kollmeier et al. 2025 (arXiv:2507.06989); proportions are approximate.

@@ -81,6 +81,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 #tryp{flex-basis:100%;display:flex;flex-direction:column;gap:6px}#tryp[hidden]{display:none}
 #tryp .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #tryp .dev{font-variant:small-caps;letter-spacing:.08em;font-size:13px;color:var(--gt);min-width:52px;border:0;padding:0}
+#tryp.ch .row:not(.chrow):not(:has(#chb)){display:none}.sl{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--gt)}.sl input{width:150px;height:32px;accent-color:#c98a3c}
 body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;order:-1}
 #stage.crop canvas{width:152.381%;max-width:none}
 #imstat{display:none}#stage.crop~#imstat{display:block;margin-top:8px}
@@ -90,9 +91,9 @@ body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;
 @media(max-width:640px) and (orientation:portrait){#rot{display:block;margin-top:8px}}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
-<script src="js/map.js?v107"></script>
+<script src="js/map.js?v108"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
-<script type="module" src="js/fps3d.js?v107"></script>
+<script type="module" src="js/fps3d.js?v108"></script>
 </head>
 <body>
 <header>
@@ -133,6 +134,17 @@ body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;
             <button id="imgo">Configure ▶</button>
             <button id="imsh">Open the shutter ✦</button>
             <button id="imfbi">Light the fibers (FBI)</button></div>
+          <div class="row"><span class="dev">Challenge</span>
+            <button id="chb" title="Turn the arms of one robot by hand and try not to hit its neighbors">Move a robot yourself</button></div>
+          <div class="row chrow" id="chrow" hidden><span class="dev">Arms</span>
+            <label class="sl">α <input id="cha" type="range" min="0" max="360" step="1" value="0" aria-label="Alpha arm angle"></label>
+            <label class="sl">β <input id="chbt" type="range" min="0" max="180" step="1" value="0" aria-label="Beta arm opening"></label>
+            <button data-n="a-" aria-label="Alpha arm, small move back">α −</button><button data-n="a+" aria-label="Alpha arm, small move forward">α +</button>
+            <button data-n="b-" aria-label="Beta arm, small move back">β −</button><button data-n="b+" aria-label="Beta arm, small move forward">β +</button>
+            <button id="chun">Unlock</button>
+            <button id="chfold">Fold</button>
+            <button id="chsolve">Solve ▶</button>
+            <button id="chnext">Another robot</button></div>
           <div class="row"><span class="dev">View</span>
             <button id="imxr">See-through</button>
             <button id="imlab" class="on">Labels</button>
@@ -170,7 +182,7 @@ body.im #gfilm,body.im #steps{display:none}body.im .grp.explore{flex-basis:100%;
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v107';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v108';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -1343,7 +1355,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v107 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v108 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1409,7 +1421,7 @@ function genConf0(kind){let sd=({mixed:11,disk:23,qso:37,cluster:51,halo:67})[ki
 function imSet(kind){document.querySelectorAll('#tryp [data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf==kind));
  if(IM.u>0.001){IM.pend=kind;IM.goal=0}else{IM.cf=kind;IM.list=genConf(kind);IM.goal=1}}
 const NARROW=matchMedia('(max-width:700px)');function imCrop(){$('stage').classList.toggle('crop',IM.on&&NARROW.matches&&!document.fullscreenElement)}NARROW.addEventListener('change',imCrop);
-function imToggle(v){IM.on=v;setTimeout(imCrop,0);cv.style.touchAction=v?'none':'';$('tryp').hidden=!v;$('tryb').classList.toggle('on',v);$('tryb').textContent=v?'◀ Back to the film':'Try it yourself';document.body.classList.toggle('im',v);
+function imToggle(v){IM.on=v;if(!v&&IM.ch)chToggle(false);setTimeout(imCrop,0);cv.style.touchAction=v?'none':'';$('tryp').hidden=!v;$('tryb').classList.toggle('on',v);$('tryb').textContent=v?'◀ Back to the film':'Try it yourself';document.body.classList.toggle('im',v);
  if(v){IM.wasPlay=play;setPlay(false);held=false;if(!IM.list)IM.list=genConf(IM.cf);IM.u=0;IM.goal=0;IM.pend=null}else{if(IM.wasPlay)setPlay(true)}}
 // ---------- Try it yourself: the whole FPS as a 3D model you can turn with the mouse ----------
 // Units: mm. Focal plane at z=0, the telescope above (+z). World y = -(sim y) so the top view matches the 2D views.
@@ -1516,7 +1528,7 @@ function camGo(n){const v=VIEWS[n];if(!v)return;let az=v.az;while(az-CAM.az>Math
 function camEv(){const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
  const PT=new Map();let pan=false,lastTap=[0,0,0],pinch=null;
  const two=()=>{const [a,b]=[...PT.values()];return{cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2,d:Math.hypot(a[0]-b[0],a[1]-b[1])||1}};
- cv.addEventListener('pointerdown',e=>{if(!IM.on)return;const [x,y]=pt(e);if(x>1050)return;CAM.to=null;CAM.touched=true;PT.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ cv.addEventListener('pointerdown',e=>{if(!IM.on||IM.ch)return;const [x,y]=pt(e);if(x>1050)return;CAM.to=null;CAM.touched=true;PT.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}
   pan=e.button==1||e.button==2||e.shiftKey;pinch=PT.size==2?two():null;
   if(PT.size==1){const now=performance.now();if(now-lastTap[0]<320&&Math.hypot(e.clientX-lastTap[1],e.clientY-lastTap[2])<30){camZoom(x,y,e.altKey?2:.45,true);lastTap=[0,0,0];PT.clear()}else lastTap=[now,e.clientX,e.clientY]}});
  cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const o=PT.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];PT.set(e.pointerId,[e.clientX,e.clientY]);
@@ -1524,10 +1536,102 @@ function camEv(){const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clien
   else if(pan)camPan(dx,dy);else{const k=TOUCH?.011:.008;CAM.az-=dx*k;CAM.el=cl(CAM.el+dy*k,-1.25,1.55)}});
  const up=e=>{PT.delete(e.pointerId);pinch=PT.size==2?two():null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('contextmenu',e=>{if(IM.on)e.preventDefault()});
- cv.addEventListener('wheel',e=>{if(!IM.on)return;e.preventDefault();CAM.to=null;CAM.touched=true;const [sx,sy]=pt(e);if(e.shiftKey)camPan(-e.deltaX-e.deltaY,0);else camZoom(sx,sy,Math.exp(e.deltaY*(e.ctrlKey?.01:.0012)))},{passive:false});
- addEventListener('keydown',e=>{if(!IM.on||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;if(k=='ArrowLeft')CAM.az+=.12;else if(k=='ArrowRight')CAM.az-=.12;else if(k=='ArrowUp')CAM.el=cl(CAM.el+.1,-1.25,1.55);else if(k=='ArrowDown')CAM.el=cl(CAM.el-.1,-1.25,1.55);else if(k=='+'||k=='=')camZoom(525,450,.8);else if(k=='-')camZoom(525,450,1.25);else return;CAM.to=null;e.preventDefault()})}
+ cv.addEventListener('wheel',e=>{if(!IM.on||IM.ch)return;e.preventDefault();CAM.to=null;CAM.touched=true;const [sx,sy]=pt(e);if(e.shiftKey)camPan(-e.deltaX-e.deltaY,0);else camZoom(sx,sy,Math.exp(e.deltaY*(e.ctrlKey?.01:.0012)))},{passive:false});
+ addEventListener('keydown',e=>{if(!IM.on||IM.ch||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key;if(k=='ArrowLeft')CAM.az+=.12;else if(k=='ArrowRight')CAM.az-=.12;else if(k=='ArrowUp')CAM.el=cl(CAM.el+.1,-1.25,1.55);else if(k=='ArrowDown')CAM.el=cl(CAM.el-.1,-1.25,1.55);else if(k=='+'||k=='=')camZoom(525,450,.8);else if(k=='-')camZoom(525,450,1.25);else return;CAM.to=null;e.preventDefault()})}
 camEv();
+// ---------- Challenge: move one robot by hand among neighbors that are already on their targets ----------
+// What happens at the telescope when robots collide was described by the du Pont team (Pablo Vera); the distances used here are illustrative.
+const CH={C:45,T:3.2,W:4.8,k:9,s:'move',p:null,N:[],a:0,b:0,msg:'',path:null,pi:0,fold:null,puz:null,ix:0,grab:null,hits:0,alarms:0,d:99,nu:1,v:0,tm:0};
+const D2R=Math.PI/180,sdPS=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?cl(((px-ax)*dx+(py-ay)*dy)/l):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
+function sdSS(a,b,c,d){const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);if(o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0)return 0;return Math.min(sdPS(a[0],a[1],c[0],c[1],d[0],d[1]),sdPS(b[0],b[1],c[0],c[1],d[0],d[1]),sdPS(c[0],c[1],a[0],a[1],b[0],b[1]),sdPS(d[0],d[1],a[0],a[1],b[0],b[1]))}
+// arm positions for α (degrees turned from folded) and β (degrees opened from folded)
+function chGeo(p,a,b){const al=A0F+a*D2R,be=Math.PI-b*D2R,A=[p.x,p.y],E=[p.x+L1*Math.cos(al),p.y+L1*Math.sin(al)],F=fib(p,al,be);return{A,E,F}}
+function chDist(p,N,a,b){const g=chGeo(p,a,b);let d=99;for(const n of N){d=Math.min(d,sdSS(g.E,g.F,n.E,n.F),sdSS(g.E,g.F,n.A,n.E),sdSS(g.A,g.E,n.E,n.F))}return d}
+function chNbr(L,p){const N=[];for(const q of L){if(q===p)continue;if(Math.hypot(q.x-p.x,q.y-p.y)>46)continue;const [a,b]=q.ty=='none'?[A0F,Math.PI]:[q.a1,q.b1];N.push({q,A:[q.x,q.y],E:[q.x+L1*Math.cos(a),q.y+L1*Math.sin(a)],F:fib(q,a,b)})}return N}
+const chGoal=p=>[(((p.a1-A0F)/D2R)%360+360)%360,180-p.b1/D2R];
+// shortest collision-free path on a 3° grid (breadth-first search), keeping a margin m from every neighbor
+function chPlan(p,N,a0,b0,m){const NA=120,NB=61,[ga,gb]=chGoal(p),id=(i,j)=>i*NB+j,s0=id(Math.round(a0/3)%NA,cl(Math.round(b0/3),0,NB-1)),g0=id(Math.round(ga/3)%NA,cl(Math.round(gb/3),0,NB-1));
+ const free=new Int8Array(NA*NB),prev=new Int32Array(NA*NB).fill(-1),ok=n=>{if(!free[n])free[n]=chDist(p,N,(n/NB|0)*3,(n%NB)*3)>=m?1:2;return free[n]==1};
+ free[s0]=1;if(!ok(g0))return null;const Q=[s0];prev[s0]=s0;for(let h=0;h<Q.length;h++){const n=Q[h];if(n==g0)break;const i=n/NB|0,j=n%NB;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const jj=j+dj;if(jj<0||jj>=NB)continue;const nn=id((i+di+NA)%NA,jj);if(prev[nn]<0&&ok(nn)){prev[nn]=n;Q.push(nn)}}}
+ if(prev[g0]<0)return null;const P=[[ga,gb]];for(let n=g0;n!=s0;n=prev[n])P.push([(n/NB|0)*3,(n%NB)*3]);P.push([a0,b0]);return P.reverse()}
+// a straight move of both arms from (a0,b0) to (a1,b1): the closest approach, and where it first touches
+function chSweep(p,N,a0,b0,a1,b1){let da=a1-a0;if(da>180)da-=360;if(da<-180)da+=360;const n=Math.max(2,Math.ceil(Math.max(Math.abs(da),Math.abs(b1-b0)))),r={min:99,hit:null};for(let i=0;i<=n;i++){const a=a0+da*i/n,b=b0+(b1-b0)*i/n,d=chDist(p,N,a,b);if(d<r.min)r.min=d;if(d<CH.T&&!r.hit)r.hit=[a,b,i/n]}return r}
+// The fold used here: first the β arm closes, then the α arm turns home. Can it do that from this pose without pushing into a neighbor?
+const chFoldPose=(a,b,f)=>{const a1=a>180?360:0;return f<.5?[a,b*(1-f*2)]:[a+(a1-a)*(f*2-1),0]};
+function chCanFold(p,N,a,b){const n=Math.max(8,Math.ceil((b+Math.min(a,360-a))/1.5));let prevd=chDist(p,N,a,b);for(let i=1;i<=n;i++){const q=chFoldPose(a,b,i/n),d=chDist(p,N,q[0],q[1]);if(d<CH.T&&d<prevd-1e-6)return false;prevd=d}return true}
+// a fast move from one pose to another: where does it end? (same rule as chMove at full coasting)
+function chRun(p,N,a0,b0,a1,b1){let da=a1-a0;if(da>180)da-=360;if(da<-180)da+=360;const db=b1-b0,n=Math.ceil(Math.max(Math.abs(da),Math.abs(db)));let c=-1;for(let i=1;i<=n;i++){const a=((a0+da*i/n)%360+360)%360,b=b0+db*i/n,d=chDist(p,N,a,b);if(d<CH.T)return{s:'hit',a,b};if(c<0&&d<CH.W)c=CH.C;if(c>=0&&c--<=0)return{s:'alarm',a,b}}return{s:c>=0?'alarm':'ok',a:a1,b:b1}}
+function chPick(){if(CH.puz)return;const L=genConf('disk'),out={alarm:[],fold:[],stuck:[]};
+ // can small moves of one arm free it from this pose?
+ const esc=(p,N,h)=>['a+','a-','b+','b-'].some(w=>{let a=h[0],b=h[1];for(let i=0;i<15;i++){const a2=((a+(w=='a+'?2:w=='a-'?-2:0))%360+360)%360,b2=cl(b+(w=='b+'?2:w=='b-'?-2:0),0,180),d0=chDist(p,N,a,b),d=chDist(p,N,a2,b2);if(d<CH.T&&d<d0-1e-6)return false;a=a2;b=b2;if(d>=CH.T&&chCanFold(p,N,a,b))return true}return false});
+ for(const p of L){if(p.ty=='none'||Math.hypot(p.x,p.y)>230)continue;const N=chNbr(L,p),[ga,gb]=chGoal(p);if(chDist(p,N,ga,gb)<CH.W+.4||chDist(p,N,0,0)<CH.W+.4)continue;
+  // three natural ways to go: both arms together, α first, β first
+  let k=null;const r0=chRun(p,N,0,0,ga,gb);if(r0.s=='alarm')k='alarm';else if(r0.s=='hit'&&chCanFold(p,N,r0.a,r0.b))k='fold';
+  for(const m of [[ga,0],[0,gb]]){let r=chRun(p,N,0,0,m[0],m[1]);if(r.s=='ok')r=chRun(p,N,m[0],m[1],ga,gb);if(r.s=='hit'&&!chCanFold(p,N,r.a,r.b)&&esc(p,N,[r.a,r.b])){k='stuck';break}}
+if(!k||out[k].length>=2||!chPlan(p,N,0,0,CH.W))continue;out[k].push(p);if(out.alarm.length&&out.fold.length&&out.stuck.length>=2)break}
+ CH.puz=[...out.fold.slice(0,1),...out.stuck.slice(0,1),...out.alarm.slice(0,1),...out.stuck.slice(1),...out.fold.slice(1),...out.alarm.slice(1)];CH.list=L}
+function chLoad(i){chPick();if(!CH.puz.length){CH.msg='No suitable robot found in this field.';return}CH.ix=(i+CH.puz.length)%CH.puz.length;CH.p=CH.puz[CH.ix];CH.N=chNbr(CH.list,CH.p);CH.a=0;CH.b=0;CH.s='move';CH.path=null;CH.fold=null;CH.nu=1;CH.v=0;CH.hits=0;CH.alarms=0;CH.msg='Turn the arms: bring the fiber to its star without touching a neighbor.';chUI()}
+function chUI(){const mv=CH.s=='move',st=CH.s=='stuck';$('cha').value=Math.round(CH.a);$('chbt').value=Math.round(CH.b);$('cha').disabled=$('chbt').disabled=!mv;document.querySelectorAll('#chrow [data-n]').forEach(b=>b.disabled=!(mv||st));
+ $('chun').disabled=!(CH.s=='alarm'||CH.s=='hit');$('chun').classList.toggle('on',CH.s=='alarm'||CH.s=='hit');$('chfold').disabled=!mv;$('chsolve').disabled=!(mv||CH.s=='done')}
+// move toward a requested pose one degree at a time; stop at the first alarm or contact
+// The alarm stops the motors, but an arm that was moving fast needs a few more degrees to stop: slow approaches end as a false alarm, fast ones as a real contact.
+function chMove(a1,b1){if(CH.s!='move')return;let da=a1-CH.a;if(da>180)da-=360;if(da<-180)da+=360;const db=cl(b1,0,180)-CH.b,n=Math.ceil(Math.max(Math.abs(da),Math.abs(db)));if(!n)return;
+ const now=performance.now(),dtm=Math.max(.016,(now-CH.tm)/1000);CH.tm=now;CH.v=dtm>.4?n/.4:.5*CH.v+.5*n/dtm;let coast=-1;
+ for(let i=1;i<=n;i++){const a=((CH.a+da/n)%360+360)%360,b=cl(CH.b+db/n,0,180),d=chDist(CH.p,CH.N,a,b);CH.a=a;CH.b=b;CH.d=d;
+  if(d<CH.T){CH.s='hit';break}
+  if(coast<0&&d<CH.W){CH.s='alarm';coast=Math.min(CH.C,Math.round(CH.v/8))}
+  if(coast>=0&&coast--<=0)break}
+ if(CH.s=='hit'){CH.hits++;CH.msg='Collision! All 500 robots stop and the configuration fails. Press Unlock.'}
+ else if(CH.s=='alarm'){CH.alarms++;CH.msg='Collision alarm: all 500 robots stop. The arms only came close, it is not a real collision. Press Unlock.'}
+ else{const g=chGeo(CH.p,CH.a,CH.b);if(Math.hypot(g.F[0]-CH.p.tx,g.F[1]-CH.p.ty2)<.7){CH.s='done';CH.msg=CH.hits+CH.alarms?`On target, after ${CH.hits} collision${CH.hits==1?'':'s'} and ${CH.alarms} false alarm${CH.alarms==1?'':'s'}.`:'On target with no alarm. Well done!'}}chUI()}
+function chUnlock(){if(CH.s=='alarm'){CH.s='folding';CH.fold=[CH.a,CH.b,0];CH.msg='Unlock: every robot goes back to the folded position. Nothing to untangle.'}
+ else if(CH.s=='hit'){if(chCanFold(CH.p,CH.N,CH.a,CH.b)){CH.s='folding';CH.fold=[CH.a,CH.b,0];CH.msg='Unlock: this robot can fold back, and so do all the others…'}else{CH.s='stuck';CH.msg='Stuck: it cannot fold back from here. Free it with small moves: α − α + β − β +'}}chUI()}
+function chNudge(w){const da=w=='a+'?2:w=='a-'?-2:0,db=w=='b+'?2:w=='b-'?-2:0;if(CH.s=='move'){chMove(CH.a+da,CH.b+db);return}if(CH.s!='stuck')return;
+ const a=((CH.a+da)%360+360)%360,b=cl(CH.b+db,0,180),d0=chDist(CH.p,CH.N,CH.a,CH.b),d=chDist(CH.p,CH.N,a,b);if(d<CH.T&&d<d0-1e-6){CH.msg='That way pushes into the neighbor. Try the other direction or the other arm.';return}
+ CH.a=a;CH.b=b;CH.d=d;if(d>=CH.T&&chCanFold(CH.p,CH.N,a,b)){CH.s='folding';CH.fold=[a,b,0];CH.msg='Free! Now it can go back to the folded position…'}else CH.msg='A little freer. Keep making small moves.';chUI()}
+function chSolve(){if(CH.s!='move'&&CH.s!='done')return;let P=chPlan(CH.p,CH.N,CH.s=='done'?0:CH.a,CH.s=='done'?0:CH.b,CH.W)||chPlan(CH.p,CH.N,0,0,CH.W);if(!P)return;if(CH.s=='done'){CH.a=0;CH.b=0}CH.path=P;CH.pi=0;CH.s='solving';CH.msg='A planned path: it goes around the neighbors and never comes close.';chUI()}
+function chToggle(v){IM.ch=v;$('tryp').classList.toggle('ch',v);$('chrow').hidden=!v;$('chb').classList.toggle('on',v);$('chb').textContent=v?'◀ Back to the 3D model':'Move a robot yourself';if(v)chLoad(CH.ix)}
+$('chb').onclick=()=>chToggle(!IM.ch);$('cha').oninput=e=>chMove(+e.target.value,CH.b);$('chbt').oninput=e=>chMove(CH.a,+e.target.value);$('chun').onclick=chUnlock;$('chsolve').onclick=chSolve;$('chnext').onclick=()=>chLoad(CH.ix+1);
+$('chfold').onclick=()=>{if(CH.s=='move'&&chCanFold(CH.p,CH.N,CH.a,CH.b)){CH.a=0;CH.b=0;CH.msg='Back at the folded position.';chUI()}};document.querySelectorAll('#chrow [data-n]').forEach(b=>b.onclick=()=>chNudge(b.dataset.n));
+{const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]},mm=(x,y)=>[CH.p.x+(x-525)/CH.k,CH.p.y+(y-450)/CH.k];
+ cv.addEventListener('pointerdown',e=>{if(!IM.on||!IM.ch||CH.s!='move'||!CH.p)return;const [x,y]=pt(e);if(x>1050)return;const m=mm(x,y),g=chGeo(CH.p,CH.a,CH.b);CH.grab=Math.hypot(m[0]-g.F[0],m[1]-g.F[1])<Math.hypot(m[0]-g.E[0],m[1]-g.E[1])?'b':'a';try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+ cv.addEventListener('pointermove',e=>{if(!CH.grab||!IM.ch)return;const m=mm(...pt(e)),g=chGeo(CH.p,CH.a,CH.b);
+  if(CH.grab=='a'){const a=((Math.atan2(m[1]-g.A[1],m[0]-g.A[0])-A0F)/D2R%360+360)%360;chMove(a,CH.b)}else{const th=Math.atan2(m[1]-g.E[1],m[0]-g.E[0]),al=A0F+CH.a*D2R;let be=((th-al)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);if(be>Math.PI)be=2*Math.PI-be;chMove(CH.a,180-be/D2R)}});
+ const up=()=>{CH.grab=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function chScene(dt){bg();const p=CH.p,k=CH.k;if(!p){txt(CH.msg,60,120,{s:24});return}
+ if(CH.s=='folding'){const f=CH.fold;f[2]=Math.min(1,f[2]+dt/2);const e=ease(f[2]),q=chFoldPose(f[0],f[1],e);CH.a=q[0]%360;CH.b=q[1];CH.nu=1-e;if(f[2]>=1){CH.a=0;CH.b=0;CH.s='reconf';CH.msg='All folded. The field is configured again…';chUI()}}
+ if(CH.s=='reconf'){CH.nu=Math.min(1,CH.nu+dt/1.4);if(CH.nu>=1){CH.s='move';CH.msg='Your turn again: find another way to the star, more slowly.';chUI()}}
+ if(CH.s=='solving'){const P=CH.path;CH.pi=Math.min(P.length-1,CH.pi+dt*14);const i=Math.floor(CH.pi),f=CH.pi-i,A=P[i],B=P[Math.min(P.length-1,i+1)];let da=B[0]-A[0];if(da>180)da-=360;if(da<-180)da+=360;CH.a=((A[0]+da*f)%360+360)%360;CH.b=A[1]+(B[1]-A[1])*f;if(CH.pi>=P.length-1){CH.s='done';CH.msg='On target. The real software plans paths like this for all 500 robots at once.';chUI()}}
+ CH.d=chDist(p,CH.N,CH.a,CH.b);
+ X.save();X.beginPath();X.rect(0,0,1050,H);X.clip();const S=(x,y)=>[525+(x-p.x)*k,450+(y-p.y)*k],g=chGeo(p,CH.a,CH.b);
+ // reach of this robot, and the plate
+ {const o=S(p.x,p.y);X.fillStyle='rgba(78,168,255,.06)';X.strokeStyle='rgba(78,168,255,.35)';X.lineWidth=1.5;X.setLineDash([6,8]);X.beginPath();X.arc(o[0],o[1],(L1+L2)*k,0,7);X.fill();X.stroke();X.setLineDash([])}
+ const arm=(a,b,w,c)=>{X.strokeStyle=c;X.lineWidth=w;X.lineCap='round';X.beginPath();X.moveTo(...S(...a));X.lineTo(...S(...b));X.stroke()};
+ for(const q of CH.list){if(Math.abs(q.x-p.x)>70||Math.abs(q.y-p.y)>60)continue;const o=S(q.x,q.y);X.fillStyle='#1b2130';X.beginPath();X.arc(o[0],o[1],5.2*k,0,7);X.fill();X.strokeStyle='#2c3550';X.lineWidth=1;X.stroke()}
+ for(const n of CH.N){const q=n.q,near=Math.min(sdSS(g.E,g.F,n.E,n.F),sdSS(g.E,g.F,n.A,n.E),sdSS(g.A,g.E,n.E,n.F)),c=near<CH.T?'#ff5a5f':near<CH.W?'#ffd166':'#7f889c';
+  let nE=n.E,nF=n.F;if(CH.nu<1&&q.ty!='none'){const [qa,qb]=ang(q,ease(CH.nu));nE=[q.x+L1*Math.cos(qa),q.y+L1*Math.sin(qa)];nF=fib(q,qa,qb)}
+  arm(n.A,nE,4.4*k,'#4a5266');arm(nE,nF,3.6*k,CH.nu<1?'#7f889c':c);if(q.ty!='none'){const f=S(...nF);X.fillStyle=COL[q.ty];X.beginPath();X.arc(f[0],f[1],1.3*k,0,7);X.fill()}}
+ // target star
+ {const t=S(p.tx,p.ty2),c=COL[p.ty]||'#ffd166';X.strokeStyle=c;X.lineWidth=2;X.beginPath();X.arc(t[0],t[1],2.4*k,0,7);X.stroke();X.fillStyle=c;X.shadowColor=c;X.shadowBlur=18;X.beginPath();X.arc(t[0],t[1],.9*k,0,7);X.fill();X.shadowBlur=0;txt('target',t[0]+2.8*k,t[1]-2.2*k,{s:18,c})}
+ if(CH.path&&CH.s=='solving'){X.strokeStyle='rgba(182,255,158,.6)';X.lineWidth=2;X.setLineDash([4,6]);X.beginPath();CH.path.forEach((q,i)=>{const f=S(...chGeo(p,q[0],q[1]).F);i?X.lineTo(f[0],f[1]):X.moveTo(f[0],f[1])});X.stroke();X.setLineDash([])}
+ // the robot you move
+ const hc=CH.s=='hit'||CH.s=='stuck'?'#ff5a5f':CH.s=='alarm'?'#ffd166':'#9fd3ff';arm(g.A,g.E,4.6*k,'#6f86b8');arm(g.E,g.F,3.8*k,hc);
+ {const f=S(...g.F),e=S(...g.E),o=S(...g.A);X.fillStyle='#0b1020';X.beginPath();X.arc(o[0],o[1],1.6*k,0,7);X.fill();X.beginPath();X.arc(e[0],e[1],1.3*k,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(f[0],f[1],1.3*k,0,7);X.fill();
+  txt('α',o[0]-3.6*k,o[1]+3.4*k,{s:22,w:600,c:'#9fd3ff'});txt('β',e[0]+1.8*k,e[1]-1.8*k,{s:22,w:600,c:'#9fd3ff'})}
+ // status banner (also visible on a phone, where the side panel is cropped)
+ {const c=CH.s=='hit'||CH.s=='stuck'?'#ff8f93':CH.s=='alarm'?'#ffd166':CH.s=='done'?'#b6ff9e':'#e8eaf0';X.fillStyle='rgba(8,11,20,.86)';X.fillRect(20,20,1010,64);X.strokeStyle=c;X.lineWidth=1.5;X.strokeRect(20,20,1010,64);X.font='600 23px Literata, Georgia, serif';let m=CH.msg;while(X.measureText(m).width>980&&m.length>10)m=m.slice(0,-2);txt(m,36,60,{s:23,w:600,c})}
+ txt(TOUCH?'drag the arm near the fiber to turn β, near the body to turn α · or use the sliders':'drag the arm near the fiber to turn β, near the body to turn α · or use the sliders and the ± buttons',30,H-24,{s:17,c:'#9aa1b2'});
+ txt(`closest neighbor: ${CH.d>20?'far':CH.d.toFixed(1)+' mm'}`,30,H-50,{s:17,c:CH.d<CH.T?'#ff8f93':CH.d<CH.W?'#ffd166':'#6c7385'});X.restore();
+ const x0=1080;txt('Try it yourself',x0,90,{s:22,c:'#9aa1b2'});txt('Move a robot',x0,135,{s:36,w:600,c:'#e8eaf0'});
+ const para=(t,y,o,xi=0)=>{X.font=`400 ${o.s}px Literata, Georgia, serif`;let line='';for(const w of t.split(' ')){if(X.measureText(line+w).width>470-xi){txt(line,x0+xi,y,o);line='';y+=o.s*1.4}line+=w+' '}txt(line,x0+xi,y,o);return y+o.s*1.4};
+ let y=para('The neighbors are already on their targets. Turn the α and β arms to bring the white fiber to its star without touching them.',180,{s:20,c:'#c9cfdc'})+26;
+ txt('At the telescope',x0,y,{s:22,w:600,c:'#ffd166'});y+=34;
+ for(const [t,on] of [['A collision alarm stops all 500 robots: the configuration fails.',CH.s=='hit'||CH.s=='alarm'],['Sometimes it is a false alarm: the arms only came close, and nothing has to be untangled.',CH.s=='alarm'],['An unlock is run: every robot goes back to the folded position, and the field is configured again.',CH.s=='folding'||CH.s=='reconf'],['If the collision is real and a robot cannot fold back, small moves of its β or α arm free it first.',CH.s=='stuck']]){X.fillStyle=on?'#ffd166':'#3a4256';X.beginPath();X.arc(x0+7,y-7,5,0,7);X.fill();y=para(t,y,{s:18,c:on?'#fff1c9':'#9aa1b2'},22)+8}
+ txt(`Robot ${CH.ix+1} of ${CH.puz.length} · collisions ${CH.hits} · false alarms ${CH.alarms}`,x0,H-76,{s:18,c:'#c9cfdc'});
+ txt('As described by the du Pont team.',x0,H-50,{s:16,c:'#6c7385'});txt('Distances and the planned path are illustrative.',x0,H-24,{s:16,c:'#6c7385'});
+ {const t=`Move a robot. ${CH.msg} Closest neighbor: ${CH.d>20?'far':CH.d.toFixed(1)+' mm'}.`;if(IM.stat!==t){IM.stat=t;$('imstat').textContent=t}}}
 function imScene(dt){
+ if(IM.ch){chScene(dt);return}
  if(CAM.to){const k=Math.min(1,dt*5);let far=0;for(const q of ['az','el','d','tx','ty','tz']){const dv=CAM.to[q]-CAM[q];CAM[q]+=dv*k;far=Math.max(far,Math.abs(dv)/(q=='az'||q=='el'?1:CAM.d))}if(far<.002)CAM.to=null}
  const sp=dt/7;if(IM.u<IM.goal)IM.u=Math.min(IM.goal,IM.u+sp);else if(IM.u>IM.goal)IM.u=Math.max(IM.goal,IM.u-sp*1.4);
  if(IM.pend&&IM.u<=0){IM.cf=IM.pend;IM.pend=null;IM.list=genConf(IM.cf);IM.goal=1}
@@ -1573,7 +1677,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(NV.lock&&NV.on&&!IM.on){X.fillStyle='rgba(5,7,13,.55)';X.fillRect(0,0,W,H);const w=560,x=(W-w)/2,y=H/2-60;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(x,y,w,120);X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(x,y,w,120);txt('▶  Tap to start',W/2,y+58,{s:40,w:600,a:'center',c:'#ffd166'});txt('with narration and music',W/2,y+96,{s:22,a:'center',c:'#c9cfdc'})}
  drawFlash(dt);
  {const crop=$('stage').classList.contains('crop');if(REC.mr){X.globalAlpha=.85;txt('github.com/pvera-sci',(crop?1050:W)-22,34,{s:22,a:'right',c:'#e8eaf0'});X.globalAlpha=1;const t=(performance.now()-REC.t0)/1000|0,l='■ Stop '+(t/60|0)+':'+String(t%60).padStart(2,'0');if(REC.lbl!==l){REC.lbl=l;$('recb').textContent=l}}}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v107','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v108','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

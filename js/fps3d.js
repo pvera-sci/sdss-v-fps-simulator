@@ -172,11 +172,11 @@ function make(rob, fids) {
   fixedAt(cylZ(5.8, 5.8, 20, 20), M.arm, rob, 17);
   // moving parts: the alpha stage turns about the robot axis and carries the slender column of the beta axis; the beta arm on top holds the fibers
   const alphaI = inst(new THREE.BoxGeometry(1, 7.5, 7), M.arm);
-  const colI = inst(cylZ(2.7, 2.9, 52, 14), M.arm);
-  const colFib = inst(cylZ(.55, .55, 48, 6), std(FC.met, 0, .4));
-  const betaI = inst(new THREE.BoxGeometry(1, 3.8, 3.4), M.arm);
+  const colI = inst(cylZ(2.7, 2.9, 40, 14), M.arm);
+  const colFib = inst(cylZ(.55, .55, 36, 6), std(FC.met, 0, .4));
+  const betaI = inst(new THREE.BoxGeometry(1, 3.4, 3), M.arm);
   const betaFib = inst(new THREE.BoxGeometry(1, .7, .5), std(FC.met, 0, .4));
-  const ferI = inst(cylZ(1.9, 2.1, 6, 16), M.ferr);
+  const ferI = inst(cylZ(1.9, 2.1, 9, 16), M.ferr);
   const capI = inst(cylZ(1.25, 1.25, .4, 16), new THREE.MeshBasicMaterial({color: 0xffffff}));
   // fibers from each robot down to the bundles: APOGEE red (robots that have one), BOSS blue, metrology yellow
   const fp = [], fcol = [], metIdx = [];
@@ -207,7 +207,7 @@ function make(rob, fids) {
   const beams = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(N * 6), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(N * 6), 3));
     const o = new THREE.LineSegments(g, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending})); o.frustumCulled = false; S.add(o); return o; })();
 
-  const v3 = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color(), Z = new THREE.Vector3(0, 0, 1), RED = new THREE.Color(1, .16, .1);
+  const v3 = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), col = new THREE.Color(), Z = new THREE.Vector3(0, 0, 1), RED = new THREE.Color(1, .16, .1), Y = new THREE.Vector3(0, 1, 0), q2 = new THREE.Quaternion();
   let fbiK = 0;
   function draw(o) {
     const {V, HA, L, U, ang, fib, L1, L2, A0F, COL, SKC, sh, fbi, dt} = o;
@@ -225,12 +225,13 @@ function make(rob, fids) {
       // alpha arm (from the robot axis to the elbow), beta arm (elbow to fiber tip)
       q.setFromAxisAngle(Z, -a);
       alphaI.setMatrixAt(i, mt.compose(v3.set((p.x + ex) / 2, -(p.y + ey) / 2, 30.5), q, sc.set(L1 + 5, 1, 1)));
-      colI.setMatrixAt(i, mt.compose(v3.set(ex, -ey, 60), I, ONE));
-      colFib.setMatrixAt(i, mt.compose(v3.set(ex + 3.4 * Math.sin(a), -(ey - 3.4 * Math.cos(a)), 60), I, ONE));
-      const bx = ff[0] - ex, by = ff[1] - ey, bl = Math.hypot(bx, by); q.setFromAxisAngle(Z, -Math.atan2(by, bx));
-      betaI.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 4.7), q, sc.set(bl - 1, 1, 1)));
-      betaFib.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 2.8), q, sc.set(bl - 4.5, 1, 1)));
-      ferI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], HT - 3), I, ONE));
+      colI.setMatrixAt(i, mt.compose(v3.set(ex, -ey, 53), I, ONE));
+      colFib.setMatrixAt(i, mt.compose(v3.set(ex + 3.4 * Math.sin(a), -(ey - 3.4 * Math.cos(a)), 52), I, ONE));
+      // the beta arm rises at an angle from the top of the column to the fiber tip, as on the real robot
+      const bx = ff[0] - ex, by = ff[1] - ey, bl = Math.hypot(bx, by), rise = 13, tl = Math.hypot(bl, rise); q.setFromAxisAngle(Z, -Math.atan2(by, bx)).multiply(q2.setFromAxisAngle(Y, -Math.atan2(rise, bl)));
+      betaI.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 12.5), q, sc.set(tl - 3, 1, 1)));
+      betaFib.setMatrixAt(i, mt.compose(v3.set((ex + ff[0]) / 2, -(ey + ff[1]) / 2, HT - 10.4), q, sc.set(tl - 7, 1, 1)));
+      ferI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], HT - 4.5), I, ONE));
       capI.setMatrixAt(i, mt.compose(v3.set(ff[0], -ff[1], HT + .25), I, ONE)); capI.setColorAt(i, col.set(p.ty == 'none' ? '#596178' : COL[p.ty]));
       if (fbiK > .01) { fg.position.setXYZ(nf, ff[0], -ff[1], HT + 1.5); fg.color.setXYZ(nf++, fbiK, .16 * fbiK, .1 * fbiK); capI.setColorAt(i, col.lerp(RED, fbiK)); }
     });

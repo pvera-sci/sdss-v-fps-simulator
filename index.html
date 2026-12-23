@@ -130,7 +130,7 @@ button,select{font-variant:small-caps;letter-spacing:.06em}
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v89';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v90';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -200,8 +200,8 @@ const S=[
   f:[['One field','one drilled aluminum plate'],['Fibers per plate (APOGEE-2S)','300'],['Plugging','by hand, the day before'],['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8, new plates every night'],['Multi-epoch plates','some were observed on more than one night']],
   n:'Drawn after photos from the du Pont team (plate 9924 in its crate, plate 12104, fibers plugged into a plate, a cartridge on the telescope). Hole pattern, zones and cartridge proportions are approximate.'},
  {t:'A whole night: then and now',d:45,c:'Plug plates allowed 6 to 8 fields per night at du Pont; the robots allow about 25 to 30.',
-  x:'With plug plates every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes. At du Pont, APOGEE-2S plates held 300 fibers and a standard visit took eight 500 s exposures, so only 6 to 8 fields fit in a night. With the robots a field change takes about 5 minutes at du Pont and needs no hardware: about 25 to 30 fields of 15 minutes each, with up to 500 targets every time, each on its robot’s BOSS or APOGEE fiber. The shutter is open for a somewhat smaller fraction of the night; the gain is in how many different fields and targets are observed, and in the freedom to change plans.',
-  f:[['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8'],['APOGEE plate','300 fibers; visit 8 × 500 s'],['Plate lead time','months (drill, ship, plug by hand)'],['Field change with robots (du Pont)','≈ 5 min'],['Fields per night (FPS)','≈ 25–30 of 15 min'],['Targets per field (FPS)','up to 500 (298 robots can use APOGEE)']],
+  x:'With plug plates every field needed its own drilled aluminum plate, designed months ahead and plugged by hand the day before, and swapping plates cost 15 to 20 minutes. At du Pont, APOGEE-2S plates held 300 fibers and a standard visit took eight 500 s exposures, so only 6 to 8 fields fit in a night. With the robots a field change takes about 5 minutes at du Pont and needs no hardware: about 25 to 30 fields of 15 minutes each, with up to 500 targets every time, each on its robot’s BOSS or APOGEE fiber: about 5 to 6 times more spectra per night. The shutter is open for a somewhat smaller fraction of the night; the gain is in how many different fields and targets are observed, and in the freedom to change plans.',
+  f:[['Plate swap','≈ 15–20 min'],['Plates per night (du Pont)','≈ 6–8'],['APOGEE plate','300 fibers; visit 8 × 500 s'],['Plate lead time','months (drill, ship, plug by hand)'],['Field change with robots (du Pont)','≈ 5 min'],['Fields per night (FPS)','≈ 25–30 of 15 min'],['Targets per field (FPS)','up to 500 (298 robots can use APOGEE)'],['Spectra per night','≈ 5–6× more than with plates']],
   n:'The night is drawn as 10 hours with fixed blocks; the acquire-and-guide time (3 min) is illustrative, so the counts and percentages are approximate. Sources: Kollmeier et al. 2025, arXiv:2506.15475 and the SDSS-IV APOGEE observing pages.'}
 ,{t:'Opening the shutter: stars and quasars',d:40,c:'Every target in the field sends its light onto the fiber of its own robot, and each robot feeds one spectrograph: APOGEE or BOSS.',
   x:'Once the fibers are in place, the shutter opens. The light of each star, quasar or galaxy in the field falls on the fiber its robot carries. A robot uses only one spectrograph at a time: if its target was chosen for APOGEE, the light goes to its APOGEE fiber (only 298 robots have one); otherwise it goes to BOSS. Sky fibers point at blank sky and help subtract its glow. In a single field both spectrographs observe at once, each with its own set of targets.',
@@ -1138,8 +1138,8 @@ const SC=[
   // comparison table that fills in row by row
   const T=[['Time to change field','15–20 min','≈ 5 min',[18,5,20]],
    ['Fields per night','≈ 6–8','≈ 25–30',[nP,nR,30]],
-   ['Targets per field','300 (APOGEE)','up to 500, one fiber each',[300,500,500]],
-   ['Spectra per night','≈ '+(Math.round(nP*3)/10).toFixed(1)+' thousand','≈ '+Math.round(nR*.5)+' thousand',[nP*300,nR*500,nR*500]],
+   ['Targets per field','300 (APOGEE)','up to 500; ≈ 475 used here',[300,475,500]],
+   ['Spectra per night','≈ '+(Math.round(nP*3)/10).toFixed(1)+' thousand','≈ '+Math.round(nR*.475)+' thousand',[nP*300,nR*475,nR*500]],
    ['Shutter open','≈ '+Math.round(oP/6)+'% of the night','≈ '+Math.round(oR/6)+'% (a bit less)',[oP,oR,600]],
    ['Daytime work','plug every fiber by hand','none: robots move alone',null],
    ['Planning ahead','months (drill, ship, plug)','minutes: new design any time',null],
@@ -1160,7 +1160,7 @@ const SC=[
    for(let i=0;i<nP;i++){const [x,y]=pos(i,1),fr=i==nP-1&&now<600?.6+.4*Math.sin(t*90):1;X.strokeStyle='#4ea8ff';X.globalAlpha=fr;X.lineWidth=2.5;X.fillStyle='rgba(78,168,255,.12)';X.beginPath();X.arc(x,y,24,0,7);X.fill();X.stroke();X.globalAlpha=1}
    for(let i=0;i<nR;i++){const [x,y]=pos(i,0),fr=i==nR-1&&now<600?.6+.4*Math.sin(t*90):1;X.strokeStyle='#7dffb2';X.globalAlpha=fr;X.lineWidth=2;X.fillStyle='rgba(125,255,178,.1)';hexPath(x,y,22);X.fill();X.stroke();X.globalAlpha=1}}
   if(t>.88){const a=ease(seg(.88,.92));X.globalAlpha=a;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(250,120,1100,140);X.strokeStyle='#b6ff9e';X.lineWidth=2;X.strokeRect(250,120,1100,140);
-   txt(`The robots observe ${Math.round(nR/nP)}× more fields`,800,175,{s:28,w:600,a:'center',c:'#b6ff9e'});txt(`and collect about ${Math.round(nR*500/(nP*300))}× more spectra per night, with no daytime plugging.`,800,222,{s:26,a:'center'});X.globalAlpha=1}
+   txt(`The robots observe ${Math.round(nR/nP)}× more fields`,800,175,{s:28,w:600,a:'center',c:'#b6ff9e'});txt(`and collect about 5 to 6× more spectra per night, with no daytime plugging.`,800,222,{s:26,a:'center'});X.globalAlpha=1}
   banner([[0,'One night at du Pont, from dusk to dawn'],[.12,'Plates: each change of field costs 15–20 minutes'],[.22,'Robots: about 5 minutes, so many more fields fit'],[.32,'Side by side, row by row'],[.88,'Result: more fields, more spectra, more flexibility']],t);
  },
  function cielo(t){
@@ -1279,7 +1279,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v89 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v90 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1303,7 +1303,7 @@ const NAR=[
  [[0,"What the detectors record is not yet a spectrum. The pipeline cleans and calibrates the image, fiber by fiber."],[0.1591,"First, the raw image is cleaned of detector noise and cosmic rays.",54],[0.2773,"Then the light of each fiber is traced and added up, row by row.",55],[0.4159,"Arc lamps of helium, argon and neon give every pixel its exact wavelength.",56],[0.5523,"The faint glow of the night sky is measured and subtracted.",57],[0.7000,"Standard stars turn the counts into real brightness.",58],[0.8591,"The result: a calibrated spectrum of a distant quasar.",59]],
  [[0,"The result is one spectrum per target: a red giant seen in the infrared by APOGEE, a distant quasar seen by BOSS."],[.6,"And then the cycle starts again, with a new field."]],
  [[0,"Before the robots, every field needed its own aluminum plate, with a hole drilled for each target, months in advance.",79],[0.2933,"The day before observing, a technician plugged every fiber by hand into its hole, zone by zone.",80],[0.5689,"The plate rode at the Cassegrain focus in a cartridge, together with its bundle of fibers.",81],[0.6933,"Changing field meant swapping the whole cartridge: fifteen to twenty minutes, and only six to eight plates per night.",82],[0.87,"This film shows how the robots at du Pont meet that challenge.",74]],
- [[0,"Finally, a whole night. With plug plates, each new field meant changing a drilled aluminum plate by hand. With robots, a new field takes about five minutes."],[0.2356,"Over a whole night, that difference adds up.",60],[0.3333,"With plates, six to eight fields per night at du Pont. With robots, twenty-five to thirty.",61],[0.5111,"The shutter is open a little less of the night, but the robots observe four times more fields.",62],[0.6844,"And with up to five hundred targets per field, about six times more spectra.",63],[0.8800,"More fields, more spectra, and the freedom to change the plan during the night.",64]],
+ [[0,"Finally, a whole night. With plug plates, each new field meant changing a drilled aluminum plate by hand. With robots, a new field takes about five minutes."],[0.2356,"Over a whole night, that difference adds up.",60],[0.3333,"With plates, six to eight fields per night at du Pont. With robots, twenty-five to thirty.",61],[0.5111,"The shutter is open a little less of the night, but the robots observe four times more fields.",62],[0.6844,"And with up to five hundred targets per field, roughly five to six times more spectra.",63],[0.8800,"More fields, more spectra, and the freedom to change the plan during the night.",64]],
  [[0,"Now the shutter opens. Every star and quasar in the field sends its light down the telescope, onto the fiber of its own robot.",83],[0.40,"Each robot feeds only one spectrograph. Stars chosen for APOGEE send it their infrared light; quasars, galaxies and many other stars go to BOSS.",84],[0.78,"So in a single field, both spectrographs work at once, each on its own targets.",85]]];
 const say0=x=>String(x).replace(/≈\s*/g,'about ').replace(/(\d)\s*µm/g,'$1 microns').replace(/µm/g,'microns').replace(/(\d)°/g,'$1 degrees').replace(/→/g,' to ').replace(/α/g,'alpha').replace(/β/g,'beta').replace(/\bFVC\b/g,'F V C').replace(/\bFBI\b/g,'F B I').replace(/\bFPS\b/g,'F P S').replace(/\bGFA\b/g,'G F A').replace(/\bMTPs?\b/g,'M T P').replace(/astrometry\.net/g,'astrometry dot net').replace(/(\d)\s*mm\b/g,'$1 millimetres').replace(/\.\.\.|…/g,'.');
 const NV={lang:'en',on:false,said:new Set(),voice:null,cur:null,clips:{}};
@@ -1374,7 +1374,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(!IM.on)narTick();curStep=null;{const capOn=false,k=capOn?(H-120)/H:1;if(capOn){X.fillStyle='#000';X.fillRect(0,0,W,H);X.save();X.translate(W*(1-k)/2,0);X.scale(k,k);X.beginPath();X.rect(0,0,W,H);X.clip()}try{if(IM.on)imScene(dt);else SC[st](warp(S[st].w,cl(tt)))}catch(e){console.error(e)}if(capOn)X.restore()}
  if(held&&!play)holdHint();
  drawFlash(dt);
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v89','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v90','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

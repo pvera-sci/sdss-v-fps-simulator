@@ -35,11 +35,11 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v89 · December 2026
+Created by Pablo Vera · v90 · December 2026
 
 ## Real spectra (optional)
 
-Stage 13 ("Collecting the data") shows synthetic spectra unless `data/spectra.json` contains real ones.
+Stage 17 ("Collecting the data") shows synthetic spectra unless `data/spectra.json` contains real ones.
 Download a BOSS `spec-*.fits` and an APOGEE `apStar-*.fits` from the SDSS DR19 Science Archive and run:
 
 ```

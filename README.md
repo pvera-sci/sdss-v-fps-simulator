@@ -35,7 +35,7 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v117 · December 2026
+Created by Pablo Vera · v118 · December 2026
 
 ## Real spectra (optional)
 
@@ -60,3 +60,7 @@ The interactive mode shows the whole FPS as a 3D model (drag to turn, scroll to 
 ## 3D model
 
 The "Try it yourself" model is drawn with WebGL using [three.js](https://threejs.org) (MIT license, bundled in `lib/`). The scene is built in `js/fps3d.js`. If WebGL is not available, the page falls back to a simpler 2D drawing.
+
+## Pace
+
+Since v118 the film runs in about 9:45 (English) or 10:00 (Spanish) instead of 11:37: the pauses between sentences are shorter and the voice plays 8% faster at the same pitch. No sentence, step or text was removed. Add `?pace=0` to the address for the original timing.

@@ -91,10 +91,10 @@ body.im #gfilm,body.im #steps{display:none}body.ph #tryb,body.imo #phb{display:n
 @media(max-width:640px) and (orientation:portrait){#rot{display:block;margin-top:8px}}
 @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
-<script src="js/map.js?v116"></script>
+<script src="js/map.js?v117"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
-<script type="module" src="js/fps3d.js?v116"></script>
-<script type="module" src="js/photon.js?v116"></script>
+<script type="module" src="js/fps3d.js?v117"></script>
+<script type="module" src="js/photon.js?v117"></script>
 </head>
 <body>
 <header>
@@ -199,7 +199,7 @@ body.im #gfilm,body.im #steps{display:none}body.ph #tryb,body.imo #phb{display:n
 </footer>
 <script>
 // Always run the latest version: GitHub Pages lets browsers cache the page for up to 10 min.
-(function(){const B='v116';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
+(function(){const B='v117';if(!/github\.io$/.test(location.hostname))return;fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(!/^v\d+$/.test(v)||v===B)return;const q=new URLSearchParams(location.search);if(q.get('v')===v)return;q.set('v',v);location.replace(location.pathname+'?'+q.toString()+location.hash)}).catch(()=>{})})();
 </script>
 <script>
 {
@@ -1372,7 +1372,7 @@ $('scrub').addEventListener('input',e=>{scrubbing=true;seek(+e.target.value/1000
 $('rw').onclick=()=>jump(-10);$('ff').onclick=()=>jump(10);
 function seekUI(){const g=gNow(),T=TOT();if(!scrubbing)$('scrub').value=Math.round(g/T*1000);$('clock').textContent=`${mmss(g)} / ${mmss(T)}`}
 let vt=0,ot=0;
-function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v116 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
+function titleCard(a,lines,tag){bg();X.globalAlpha=a;if(tag){txt('Pablo Vera · v117 · December 2026',W-40,H-40,{s:22,a:'right',c:'#9aa1b2'})}txt(lines[0],W/2,360,{s:30,a:'center',c:'#ff8a93'});txt(lines[1],W/2,450,{s:64,w:600,a:'center'});txt(lines[2],W/2,520,{s:30,a:'center',c:'#c9cfdc'});X.globalAlpha=1}
 function caption(){const s=S[st],h=114;X.fillStyle='#04060c';X.fillRect(0,H-h,W,h);txt(`${st+1}/${S.length} · ${s.t}`,40,H-h+44,{s:32,w:600,c:'#ff8a93'});txt(curStep||s.c,40,H-h+88,{s:28})}
 function fit(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*9/16*d)}
 const ro=new ResizeObserver(fit);ro.observe(cv);
@@ -1404,7 +1404,7 @@ const NIDX=[];{let n=0;NAR.forEach((L,i)=>{NIDX[i]=L.map(e=>e[2]||++n)})}
 // story order: the plug plates come right after the challenge (stage 2)
 {const re=a=>{const c=a.slice();ORD.forEach((o,i)=>a[i]=c[o])};re(NAR);re(NIDX)}
 function clip(n){const key=NV.lang+n;if(!NV.clips[key]){const a=new Audio(`audio/narration/${NV.lang=='es'?'es/':''}${String(n).padStart(2,'0')}.mp3`);a.preload='auto';a.bad=false;a.onerror=()=>{a.bad=true};NV.clips[key]=a}return NV.clips[key]}
-function setLang(l){NV.lang=l=='es'?'es':'en';$('langb').textContent=NV.lang=='es'?'Voz: Español':'Voice: English';if(NV.on){narReset();NIDX.flat().forEach(clip)}}
+function setLang(l){NV.lang=l=='es'?'es':'en';$('langb').textContent=NV.lang=='es'?'Voz: Español':'Voice: English';if(NV.on){narReset();NIDX.flat().forEach(clip)}if(PH.on)phSync()}
 function busy(){return (NV.cur&&!NV.cur.ended&&!NV.cur.bad)||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))}
 function playLine(n,text){if(NV.cur&&!NV.cur.ended&&!NV.cur.paused&&!NV.cur.bad){const prev=NV.cur;prev.onended=()=>{duck(false);playLine(n,text)};return}const a=clip(n);const fb=()=>{if(n<=22&&NV.lang=='en')say(text)};if(a.bad){fb();return}NV.cur=a;a.currentTime=0;duck(true);a.onended=()=>duck(false);a.play().catch(e=>{duck(false);if(e&&e.name=='NotAllowedError'){NV.cur=null;NV.pend=[n,text];NV.lock=true;return}a.bad=true;fb()})}
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const pref=[/Daniel/,/Google UK English Male/,/Arthur/,/Serena/,/Google US English/,/Samantha/,/Microsoft (Guy|Ryan|Aria|Jenny)/,/en-GB/];for(const r of pref){const v=vs.find(v=>r.test(v.name)||r.test(v.lang));if(v)return v}return vs[0]||null}
@@ -1414,7 +1414,7 @@ function say(text){if(!NV.on||!window.speechSynthesis)return;const u=new SpeechS
  u.onstart=()=>duck(true);u.onend=()=>{if(!speechSynthesis.pending)duck(false)};speechSynthesis.speak(u)}
 function narReset(){NV.said.clear();if(window.speechSynthesis)speechSynthesis.cancel();if(NV.cur){NV.cur.pause();NV.cur=null}duck(false);(NAR[st]||[]).forEach(([t0],k)=>{if(t0<tt-.002)NV.said.add(st+':'+k)})}
 function narTick(){if(!NV.on||!play)return;(NAR[st]||[]).forEach(([t0,x],k)=>{const key=st+':'+k;if(tt>=t0&&!NV.said.has(key)){NV.said.add(key);playLine(NIDX[st][k],x)}})}
-function setNar(v){NV.on=!!v;if(!v){NV.lock=false;NV.pend=null}$('narb').textContent='Narration: '+(NV.on?'on':'off');$('narb').classList.toggle('on',NV.on);$('narb').setAttribute('aria-pressed',NV.on);if(NV.on){narReset();NV.said.clear();(NAR[st]||[]).forEach(([t0],k)=>{if(t0<tt-.002)NV.said.add(st+':'+k)})}else{if(window.speechSynthesis)speechSynthesis.cancel();if(NV.cur){NV.cur.pause();NV.cur=null}duck(false)}if(NV.on)NIDX.flat().forEach(clip)}
+function setNar(v){NV.on=!!v;if(!v){NV.lock=false;NV.pend=null}$('narb').textContent='Narration: '+(NV.on?'on':'off');$('narb').classList.toggle('on',NV.on);$('narb').setAttribute('aria-pressed',NV.on);if(NV.on){narReset();NV.said.clear();(NAR[st]||[]).forEach(([t0],k)=>{if(t0<tt-.002)NV.said.add(st+':'+k)})}else{if(window.speechSynthesis)speechSynthesis.cancel();if(NV.cur){NV.cur.pause();NV.cur=null}duck(false)}if(NV.on)NIDX.flat().forEach(clip);if(PH.on)phSync()}
 
 // ---- Interactive mode: pick a sky configuration and move the robots from folded ----
 const IM={on:false,u:0,goal:0,cf:'mixed',pend:null,list:null,wasPlay:false,sh:0};
@@ -1444,13 +1444,25 @@ const PH={on:false,kind:'quasar',t:0,play:true,T:68,Z:1.49};
 const PHC={quasar:[[0,'A quasar: a giant black hole swallowing gas, outshining its galaxy.'],[3.2,'One photon of ultraviolet light sets out.'],[8,'It travels 9.5 billion years: half of that before the Sun existed.'],[12.5,'The expanding Universe stretches it 2.49 times, from ultraviolet to red.'],[17.5,'Our Galaxy, the Earth, Chile: Las Campanas Observatory.'],[24.5,'The du Pont dome is open.'],[30.5,'It falls on the 2.5 m primary mirror…'],[34,'…bounces off the secondary…'],[37,'…and passes the corrector lens to the focal plane.'],[41,'A robot has placed a 120 µm fiber exactly there.'],[45.2,'The blue fiber carries it to BOSS, next to the robots.'],[54,'A grating spreads the light by color onto the detector.'],[60,'With millions more it draws a line: magnesium, shifted from 279.8 to 697 nm. That shift gives the quasar\'s distance.']],
  star:[[0,'A red giant in the Large Magellanic Cloud, our neighbor galaxy.'],[3.2,'Among its brightest stars. One infrared photon leaves it.'],[6.5,'It crosses 160,000 light-years of almost empty space.'],[12.5,'In the Milky Way, infrared light passes through the dust.'],[17.5,'Chile, Las Campanas: the only SDSS site that sees the Magellanic Clouds.'],[24.5,'The du Pont dome is open.'],[30.5,'It falls on the 2.5 m primary mirror…'],[34,'…bounces off the secondary…'],[37,'…and passes the corrector lens to the focal plane.'],[41,'A robot has placed a 120 µm fiber exactly there.'],[45.2,'The red fiber carries it 46 m to APOGEE, on the first floor.'],[54,'A grating spreads the infrared light onto the detector.'],[60,'With millions more it draws the spectrum. Each dark line is the fingerprint of an element.']]};
 // Each caption stays long enough to be read aloud (about 2.4 words per second): where needed, the flight slows down.
-const PHW={};for(const k in PHC){const C=PHC[k],K=[[0,0]];let r=0;C.forEach((c,i)=>{const s1=i<C.length-1?C[i+1][0]:68;r+=Math.max(s1-c[0],c[1].split(' ').length/2.4+.8);K.push([r,s1])});PHW[k]=K}
+// With the narration on, each caption lasts as long as its recorded sentence (seconds, per language), so the flight follows the voice.
+const PHD={"en":{"cuasar":[5.41,3.5,5.67,5.75,5.17,2.06,3.03,1.85,2.9,4.6,4.02,3.5,8.28],"gigante":[3.92,4.81,4.28,3.94,6.5,4.7,3.58,5.3]},"es":{"cuasar":[5.43,3.16,6.69,6.9,5.36,2.64,3.66,1.75,3.71,4.28,4.6,3.97,9.56],"gigante":[5.49,4.6,3.63,3.45,7.6,5.51,3.92,5.02]}};
+const phCN=(k,i)=>k=='quasar'||(i>4&&i<10)?['cuasar',i+1]:['gigante',i<5?i+1:i-4];
+const PHW={};function phBuild(){for(const k in PHC){const C=PHC[k],K=[[0,0]];let r=0;C.forEach((c,i)=>{const s1=i<C.length-1?C[i+1][0]:68,[n,j]=phCN(k,i);r+=Math.max(s1-c[0],NV.on?PHD[NV.lang][n][j-1]+.45:c[1].split(' ').length/2.4+.8);K.push([r,s1])});PHW[k]=K}}
+function phIdx(t){const K=PHW[PH.kind];let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;return i}
+function phClip(k,i){const [n,j]=phCN(k,i),key='ph'+NV.lang+n+j;if(!NV.clips[key]){const a=new Audio(`audio/photon/${NV.lang}/${n}-${String(j).padStart(2,'0')}.mp3`);a.preload='auto';a.bad=false;a.onerror=()=>{a.bad=true};NV.clips[key]=a}return NV.clips[key]}
+function phTalk(){const a=PH.va;return !!a&&!a.ended&&!a.bad&&(!a.paused||performance.now()-a.t0<4000)}
+function phHush(){if(PH.va){PH.va.onended=null;PH.va.pause();PH.va=null}duck(false)}
+function phSay(i){phHush();const a=phClip(PH.kind,i);if(a.bad)return;PH.va=a;a.t0=performance.now();try{a.currentTime=0}catch(_){}duck(true);a.onended=()=>duck(false);
+ const p=a.play();if(p)p.catch(e=>{if(PH.va!=a)return;if(e&&e.name=='NotAllowedError'){duck(false);PH.va=null;PH.vi=i-1;PH.tap=true;phPlay(false)}else if(e&&e.name!='AbortError'){duck(false);a.bad=true}})}
+// one sentence at a time: the next one starts only when the flight reaches its place and the previous one has ended
+function phVoice(){if(!NV.on||!PH.on||!PH.play)return;const i=phIdx(PH.t);if(i>PH.vi&&!phTalk()){PH.vi=i;phSay(i)}}
+function phSync(){const K=PHW[PH.kind],i=phIdx(PH.t),f=cl((PH.t-K[i][0])/(K[i+1][0]-K[i][0]));phHush();phBuild();const N=PHW[PH.kind];PH.t=N[i][0]+f*(N[i+1][0]-N[i][0]);PH.T=N[N.length-1][0];$('phs').max=PH.T;PH.vi=f>.06?i:i-1;if(NV.on)PHC[PH.kind].forEach((c,j)=>phClip(PH.kind,j))}
 function phTs(t){const K=PHW[PH.kind];let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1];return a[1]+(b[1]-a[1])*cl((t-a[0])/(b[0]-a[0]))}
-function phSet(k){PH.kind=k;PH.T=PHW[k][PHW[k].length-1][0];$('phs').max=PH.T}
-function phPlay(v){PH.play=v;if(v&&PH.t>=PH.T)PH.t=0;$('phpl').textContent=v?'⏸ Pause':'▶ Play'}
+function phSet(k){phHush();phBuild();PH.kind=k;PH.T=PHW[k][PHW[k].length-1][0];$('phs').max=PH.T;PH.vi=-1;if(NV.on)PHC[k].forEach((c,j)=>phClip(k,j))}
+function phPlay(v){PH.play=v;if(v){PH.tap=false;if(PH.t>=PH.T){PH.t=0;PH.vi=-1;phHush()}}$('phpl').textContent=v?'⏸ Pause':'▶ Play';const a=PH.va;if(a&&!a.ended&&!a.bad){if(v){a.t0=performance.now();duck(true);const p=a.play();if(p)p.catch(()=>{})}else{a.pause();duck(false)}}if(v)phVoice()}
 function phToggle(v){if(v&&IM.on)imToggle(false);PH.on=v;$('php').hidden=!v;$('phb').classList.toggle('on',v);$('phb').textContent=v?'◀ Back to the film':'Follow a photon ✦';document.body.classList.toggle('im',v);document.body.classList.toggle('ph',v);
- if(v){PH.wasPlay=play;setPlay(false);held=false;phSet(PH.kind);PH.t=0;phPlay(true);if(window.PH3)PH3.init()}else{$('imstat').textContent='';if(PH.wasPlay)setPlay(true)}}
-$('phb').onclick=()=>phToggle(!PH.on);$('phpl').onclick=()=>phPlay(!PH.play);$('phre').onclick=()=>{PH.t=0;phPlay(true)};$('phs').oninput=e=>{PH.t=+e.target.value};
+ if(v){PH.wasPlay=play;setPlay(false);held=false;phSet(PH.kind);PH.t=0;phPlay(true);if(window.PH3)PH3.init()}else{phHush();$('imstat').textContent='';if(PH.wasPlay)setPlay(true)}}
+$('phb').onclick=()=>phToggle(!PH.on);$('phpl').onclick=()=>phPlay(!PH.play);$('phre').onclick=()=>{phHush();PH.t=0;PH.vi=-1;phPlay(true)};$('phs').oninput=e=>{PH.t=+e.target.value;phHush();const i=phIdx(PH.t);PH.vi=PH.t-PHW[PH.kind][i][0]>.6?i:i-1};
 document.querySelectorAll('#php [data-ph]').forEach(b=>b.onclick=()=>{phSet(b.dataset.ph);document.querySelectorAll('#php [data-ph]').forEach(c=>c.classList.toggle('on',c==b));PH.t=0;phPlay(true)});
 function phWrap(s,mw){const w=s.split(' '),out=[];let l='';for(const x of w){const t=l?l+' '+x:x;if(X.measureText(t).width>mw&&l){out.push(l);l=x}else l=t}if(l)out.push(l);return out}
 function phSpec(k,q){ // the last picture: a synthetic spectrum with the place of our photon
@@ -1463,7 +1475,8 @@ function phSpec(k,q){ // the last picture: a synthetic spectrum with the place o
  txt(q?'our photon · Mg II at 697 nm':'where our photon lands (illustrative)',q?px-22:px+24,q?py-22:yb-12,{s:20,c:'#ffd166',a:q?'right':'left'});
  if(q){txt('C IV',x0+(x1-x0)*(385.7-360)/680+46,yt+40,{s:18,a:'center',c:'#c39bff'});txt('C III]',x0+(x1-x0)*(475.3-360)/680+52,yt+92,{s:18,a:'center',c:'#c39bff'})}X.restore()}
 function phScene(dt){const q=PH.kind=='quasar';if(!window.PH3||!PH3.ok){bg();txt('Follow a photon needs WebGL, which is not available in this browser.',W/2,H/2,{s:28,a:'center',c:'#c5cada'});return}
- if(PH.play){PH.t+=dt;if(PH.t>=PH.T){PH.t=PH.T;phPlay(false)}}const t=phTs(PH.t);if(document.activeElement!=$('phs'))$('phs').value=PH.t;
+ if(PH.play){const K=PHW[PH.kind],i=phIdx(PH.t),tk=NV.on&&phTalk();let nt=PH.t+dt;if(tk&&nt>=K[i+1][0])nt=Math.max(PH.t,K[i+1][0]-.001); // the flight waits for the voice
+  PH.t=nt;if(PH.t>=PH.T){PH.t=PH.T;phPlay(false)}else phVoice()}const t=phTs(PH.t);if(document.activeElement!=$('phs'))$('phs').value=PH.t;
  // stretching of the light on the way (quasar): shown evenly along the trip, which is a simplification
  const e=cl((t-5)/12.5),fz=q?1+PH.Z*e:1,col=q?`hsl(${270-270*e*.985},100%,${66-6*e}%)`:'#ff9a5c';
  const o=PH3.draw({kind:PH.kind,t,col});X.drawImage(PH3.cv,0,0,W,H);
@@ -1486,7 +1499,8 @@ function phScene(dt){const q=PH.kind=='quasar';if(!window.PH3||!PH3.ok){bg();txt
  X.font='400 31px Literata, Georgia, serif';const ls=phWrap(C[i][1],1280);X.globalAlpha=k;ls.forEach((l,j)=>txt(l,W/2,H-62-(ls.length-1-j)*42,{s:31,a:'center'}));X.globalAlpha=1;
  txt('Distances and sizes are compressed; shapes are simplified. '+(q?'Travel time: flat ΛCDM, Planck 2018.':'Distance: 49.6 kpc (Pietrzyński et al. 2019).'),W/2,H-22,{s:16,a:'center',c:'#6c7385'});
  X.fillStyle='#232a3c';X.fillRect(0,H-5,W,5);X.fillStyle='#ffd166';X.fillRect(0,H-5,W*PH.t/PH.T,5);
- if(!PH.play&&PH.t<PH.T){txt('paused · click to continue',W-36,H-22,{s:16,a:'right',c:'#ffd166'})}
+ if(PH.tap&&!PH.play){X.fillStyle='rgba(8,11,20,.92)';X.fillRect(W/2-280,H/2-60,560,120);X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(W/2-280,H/2-60,560,120);txt('▶  Tap to start',W/2,H/2-2,{s:40,w:600,a:'center',c:'#ffd166'});txt('with narration and music',W/2,H/2+36,{s:22,a:'center',c:'#c9cfdc'})}
+ else if(!PH.play&&PH.t<PH.T){txt('paused · click to continue',W-36,H-22,{s:16,a:'right',c:'#ffd166'})}
  if($('imstat').textContent!=C[i][1])$('imstat').textContent=C[i][1]}
 function imCrop(){$('stage').classList.toggle('crop',IM.on&&NARROW.matches&&!document.fullscreenElement)}NARROW.addEventListener('change',imCrop);
 function imToggle(v){if(v&&PH.on)phToggle(false);document.body.classList.toggle('imo',v);IM.on=v;if(!v&&IM.ch)chToggle(false);setTimeout(imCrop,0);cv.style.touchAction=v?'none':'';$('tryp').hidden=!v;$('tryb').classList.toggle('on',v);$('tryb').textContent=v?'◀ Back to the film':'Try it yourself';document.body.classList.toggle('im',v);
@@ -1819,7 +1833,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(NV.lock&&NV.on&&!IM.on&&!PH.on){X.fillStyle='rgba(5,7,13,.55)';X.fillRect(0,0,W,H);const w=560,x=(W-w)/2,y=H/2-60;X.fillStyle='rgba(8,11,20,.92)';X.fillRect(x,y,w,120);X.strokeStyle='#ffd166';X.lineWidth=2;X.strokeRect(x,y,w,120);txt('▶  Tap to start',W/2,y+58,{s:40,w:600,a:'center',c:'#ffd166'});txt('with narration and music',W/2,y+96,{s:22,a:'center',c:'#c9cfdc'})}
  drawFlash(dt);
  {const crop=$('stage').classList.contains('crop');if(REC.mr){X.globalAlpha=.85;txt('github.com/pvera-sci',(crop?1050:W)-22,34,{s:22,a:'right',c:'#e8eaf0'});X.globalAlpha=1;const t=(performance.now()-REC.t0)/1000|0,l='■ Stop '+(t/60|0)+':'+String(t%60).padStart(2,'0');if(REC.lbl!==l){REC.lbl=l;$('recb').textContent=l}}}
- if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v116','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
+ if(video&&ot>0){titleCard(cl(ot),['Created by Pablo Vera · v117','Sources: SDSS-V (Kollmeier et al. 2025)','sdss.org · Blanton et al. 2025 · Jurgenson et al. 2020 · Engelman et al. 2022 · Sayres et al. 2021'])}
  $('prog').style.width=(tt*100)+'%';seekUI();requestAnimationFrame(frame)}
 show(0);setPlay(play);requestAnimationFrame(frame);
 }

@@ -35,7 +35,7 @@ Real numbers cite their source on the page; illustrative parts are marked as sim
 - Jurgenson et al. 2020, SDSS-V focal plane robot positioning metrology
 - Engelman et al. 2022, SDSS-V focal plane system high-precision metrology
 
-Created by Pablo Vera · v116 · December 2026
+Created by Pablo Vera · v117 · December 2026
 
 ## Real spectra (optional)
 
@@ -55,7 +55,7 @@ The interactive mode shows the whole FPS as a 3D model (drag to turn, scroll to 
 
 ## Follow a photon
 
-"Follow a photon" (Explore group) is one continuous 3D flight, from a quasar or a red giant, through the du Pont telescope and a robot's fiber, to a line in the spectrum. The scene is in `js/photon.js`. Distances and sizes are compressed and shapes are simplified; the spectra are synthetic. The quasar's light-travel time (9.5 billion years at z = 1.49) uses a flat ΛCDM cosmology with H0 = 67.4 km/s/Mpc and Ωm = 0.315 (Planck 2018). The red giant is in the Large Magellanic Cloud, at 49.6 kpc, about 160,000 light-years (Pietrzyński et al. 2019); it is an example, not a catalogued star.
+"Follow a photon" (Explore group) is one continuous 3D flight, from a quasar or a red giant, through the du Pont telescope and a robot's fiber, to a line in the spectrum. The scene is in `js/photon.js`. Distances and sizes are compressed and shapes are simplified; the spectra are synthetic. The quasar's light-travel time (9.5 billion years at z = 1.49) uses a flat ΛCDM cosmology with H0 = 67.4 km/s/Mpc and Ωm = 0.315 (Planck 2018). The red giant is in the Large Magellanic Cloud, at 49.6 kpc, about 160,000 light-years (Pietrzyński et al. 2019); it is an example, not a catalogued star. The narration (English and Spanish, one clip per sentence in `audio/photon/`) drives the pace: the flight waits for each sentence to end.
 
 ## 3D model
 
